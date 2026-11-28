@@ -7,8 +7,8 @@ progress on your own computer.
 
 Built as a slimmed-down fork of [HKUDS/DeepTutor](https://github.com/HKUDS/DeepTutor) (Apache-2.0). See [Attribution](#attribution).
 
-> **Not affiliated with DECA Inc.** Learn DECA is an independent, unofficial study tool made by a student. "DECA" and the
-> DECA diamond are trademarks of DECA Inc. No DECA exam content is included: you bring your own sample exam.
+> **Not affiliated with DECA Inc.** Learn DECA is an independent, unofficial study tool made by a student. "DECA" is a
+> trademark of DECA Inc. The logo is original. No DECA exam content is included: you bring your own sample exam.
 
 ## What it does
 
@@ -30,6 +30,27 @@ Built as a slimmed-down fork of [HKUDS/DeepTutor](https://github.com/HKUDS/DeepT
 Download the installer for your computer from the project's Releases page, open it, and sign in to Claude Code once
 (`claude`, then `/login`) if you have not already. The app needs a Claude Pro or Max subscription (or an API key in
 Settings) for explanations and chat. Everything else works offline.
+
+## Which AI it uses
+
+Pick one in Settings (or the first-run setup). No API key is needed for the first three:
+
+- **Claude**, through your Claude Pro or Max subscription (the Claude Code app, signed in with `claude` then `/login`).
+- **ChatGPT**, through your ChatGPT subscription (install Codex with `npm i -g @openai/codex`, then `codex login`).
+- **Grok**, through your Grok subscription (install xAI's Grok CLI, then `grok login`). It can't read picture questions.
+- **API keys** for Anthropic, OpenAI and other providers, if you would rather pay per use. The chat window also supports
+  many OpenAI-compatible providers in Settings, Language models.
+
+Whichever model is connected is told, on every turn, that this app is for DECA preparation only.
+
+## Token use
+
+A chat message used to cost about 10,000 tokens of your plan before the model said a word, almost all of it menus for tools
+a DECA tutor never uses. Learn DECA keeps the prompt small: one tool, a two-line loop instruction, the DECA scope, no
+generated chat titles or "ideas for you" suggestions, and the Claude connection runs with its own environment notes and
+command lists switched off. Set `DECA_ALL_TOOLS=1` (full tool set), `DECA_LLM_TITLES=1` or `NEXT_PUBLIC_DECA_IDEAS=1` to
+turn any of those back on. The "answer first, no preamble" reply rule follows the spirit of
+[ponytail](https://github.com/DietrichGebert/ponytail) (MIT), rewritten for tutoring and applied to every connected model.
 
 ## Privacy and security
 

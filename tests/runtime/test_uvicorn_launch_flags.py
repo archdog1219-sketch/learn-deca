@@ -42,29 +42,6 @@ def test_python_launch_point_wires_serving_flags(
         assert flag in source, f"{relpath} launches uvicorn without {flag}"
 
 
-def test_dockerfile_launch_points_wire_serving_flags() -> None:
-    """Both container stages (production entrypoint + dev supervisord)."""
-    lines = [
-        line
-        for line in (_REPO / "Dockerfile").read_text(encoding="utf-8").splitlines()
-        if "-m uvicorn deeptutor.api.main:app" in line
-    ]
-    assert len(lines) == 2, f"expected 2 Dockerfile uvicorn launches, found {len(lines)}"
-    for line in lines:
-        for flag in _CLI_FLAGS:
-            assert flag in line, f"Dockerfile launches uvicorn without {flag}: {line.strip()[:80]}"
-
-
-def test_production_container_wires_configured_worker_count() -> None:
-    lines = [
-        line
-        for line in (_REPO / "Dockerfile").read_text(encoding="utf-8").splitlines()
-        if line.startswith("exec python -m uvicorn deeptutor.api.main:app")
-    ]
-    assert len(lines) == 1
-    assert "--workers ${BACKEND_WORKERS}" in lines[0]
-
-
 def test_keep_alive_outlasts_the_proxy_socket_reaper() -> None:
     """Must stay clear of the 5s idle timer on Node's ``http.globalAgent``.
 

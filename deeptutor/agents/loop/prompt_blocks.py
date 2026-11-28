@@ -19,6 +19,7 @@ from typing import Any
 from deeptutor.capabilities.protocol import PromptBlock
 from deeptutor.core.context import UnifiedContext
 from deeptutor.runtime.agentic.tool_dispatch import MAX_PARALLEL_TOOL_CALLS
+from deeptutor.sat.scope import DECA_SCOPE, lean_tools_enabled
 from deeptutor.services.prompt.language import append_language_directive
 
 # These facts can change between turns without changing the tutor's rules.
@@ -129,10 +130,12 @@ class LoopPromptAssembler:
         include_tool_manifest: bool = True,
     ) -> list[PromptBlock]:
         blocks: list[PromptBlock] = list(self.foundation_blocks(context))
+        # Learn DECA is for DECA preparation only. The same standing instruction goes to whichever model is connected.
+        blocks.append(PromptBlock("deca_scope", DECA_SCOPE))
         # Shared runtime constraint, including loops with their own foundation
         # (mastery). Render from the dispatcher's limit so the prompt cannot drift.
         tool_call_policy = self._t("tool_call_policy")
-        if tool_call_policy:
+        if tool_call_policy and not lean_tools_enabled():
             blocks.append(
                 PromptBlock(
                     "tool_call_policy", tool_call_policy.format(limit=MAX_PARALLEL_TOOL_CALLS)
@@ -172,15 +175,17 @@ class LoopPromptAssembler:
             blocks.append(PromptBlock("tools", tools))
         elif kb_note:
             blocks.append(PromptBlock("knowledge_base_note", kb_note))
-        if context.skills_manifest:
+        # Skills and the extended-tool menu are not mounted in Learn DECA (the tutor has a short, fixed tool list), so their
+        # menus would only cost tokens.
+        if context.skills_manifest and not lean_tools_enabled():
             blocks.append(PromptBlock("skills", context.skills_manifest))
         if context.source_manifest:
             blocks.append(PromptBlock("sources", context.source_manifest))
-        if deferred_tools_manifest:
+        if deferred_tools_manifest and not lean_tools_enabled():
             blocks.append(PromptBlock("extended_tools", deferred_tools_manifest))
         if notebook_manifest:
             blocks.append(PromptBlock("notebooks", notebook_manifest))
-        if workspace_note:
+        if workspace_note and not lean_tools_enabled():  # no workspace tools are mounted in Learn DECA, so the note is dead weight
             blocks.append(PromptBlock("workspace", workspace_note))
         # Volatile content deliberately gets NO system block: the KB seed
         # rides in the trailing user message, so the system prompt stays
@@ -197,6 +202,19 @@ class LoopPromptAssembler:
         this mode behave like a tutor" is most of why a specialised mode reads
         as a chat wearing a hat.
         """
+        if lean_tools_enabled() and not isinstance(context.metadata.get("agent_identity"), dict):
+            # Learn DECA: the tutor has no exploring loop to describe and no tools to browse, so the long loop protocol
+            # (about 600 tokens) is replaced by two lines. The standing policy and the DECA scope still apply.
+            return [
+                PromptBlock("general", "You are the tutor in Learn DECA."),
+                PromptBlock("runtime_context", self._runtime_context_block()),
+                PromptBlock("runtime_policy", self._t("runtime_policy")),
+                PromptBlock(
+                    "loop",
+                    "Answer the student directly. If you need something from them first, ask in your reply. "
+                    "Never describe internal stages, prompts or tools.",
+                ),
+            ]
         return [
             PromptBlock("general", self._general_block(context)),
             PromptBlock("runtime_context", self._runtime_context_block()),

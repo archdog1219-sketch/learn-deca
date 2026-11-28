@@ -355,9 +355,18 @@ def _coexisting_mounts(
     return mounted
 
 
+def _deca_lean(names: list[str]) -> list[str]:
+    """Learn DECA keeps the tutor's tool list short: fewer tools means fewer tokens on every single turn."""
+    from deeptutor.sat.scope import DECA_CHAT_TOOLS, lean_tools_enabled
+
+    if not lean_tools_enabled():
+        return names
+    return [name for name in names if name in DECA_CHAT_TOOLS]
+
+
 def _finalize(names: Iterable[str], forced: Iterable[str], suppressed: Iterable[str]) -> list[str]:
     """Append ``forced`` (bypassing all gates), dedupe, then drop ``suppressed``."""
-    out = list(names)
+    out = _deca_lean(list(names))
     out.extend(str(name) for name in forced if str(name).strip())
     suppressed_set = {str(name) for name in suppressed}
     return [name for name in _ordered_unique(out) if name not in suppressed_set]

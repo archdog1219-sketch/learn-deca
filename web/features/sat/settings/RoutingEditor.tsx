@@ -13,6 +13,13 @@ const TIER_HINT: Record<Alias, string> = {
 }
 
 /** Mirrors DEFAULT_ROUTES in deeptutor/sat/llm.py. Opus tasks ask for confirmation before running. */
+const MODE_LABEL: Record<AuthMode, string> = {
+  claude_code: 'Claude (your Pro or Max subscription)',
+  chatgpt_cli: 'ChatGPT (your ChatGPT subscription, through Codex)',
+  grok_cli: 'Grok (your Grok subscription, through the Grok CLI)',
+  api_key: 'API key (pay per use)',
+}
+
 const TASKS: { id: string; label: string; fallback: Alias; asksFirst?: boolean }[] = [
   { id: 'explain', label: 'Explanations', fallback: 'haiku' },
   { id: 'hint', label: 'Hints', fallback: 'haiku' },
@@ -62,8 +69,8 @@ export function RoutingEditor() {
         </p>
       )}
       <fieldset className="space-y-2">
-        <legend className="font-medium">How the tutor reaches Claude</legend>
-        {(['claude_code', 'api_key'] as AuthMode[]).map(mode => (
+        <legend className="font-medium">Which AI the tutor uses</legend>
+        {(['claude_code', 'chatgpt_cli', 'grok_cli', 'api_key'] as AuthMode[]).map(mode => (
           <label key={mode} className="flex items-center gap-2 text-sm">
             <input
               type="radio"
@@ -71,7 +78,7 @@ export function RoutingEditor() {
               checked={routing.auth_mode === mode}
               onChange={() => void save({ ...routing, auth_mode: mode })}
             />
-            {mode === 'claude_code' ? 'Claude Code (your Pro or Max subscription)' : 'API key (pay per use)'}
+            {MODE_LABEL[mode]}
           </label>
         ))}
       </fieldset>

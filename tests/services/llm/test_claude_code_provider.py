@@ -541,7 +541,7 @@ async def test_regeneration_replaces_old_cli_transcript(monkeypatch):
     assert FakeClient.instances[1].prompts == ["User:\nEdited"]
     options = FakeClient.instances[1].options.kwargs
     assert options["permission_mode"] == "dontAsk"
-    assert options["extra_args"] == {"strict-mcp-config": None}
+    assert options["extra_args"] == {"strict-mcp-config": None, "disable-slash-commands": None, "exclude-dynamic-system-prompt-sections": None}
     await provider.aclose()
 
 

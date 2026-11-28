@@ -2125,7 +2125,7 @@ async def fetch_models_from_provider(payload: FetchModelsPayload):
     binding = (payload.binding or "").strip().lower() or "openai"
     canonical = canonical_provider_name(binding)
     is_copilot = canonical == "github_copilot"
-    if not base_url and canonical not in {"codebuddy", "claude_code"} and not is_copilot:
+    if not base_url and canonical not in {"codebuddy", "claude_code", "chatgpt_cli", "grok_cli"} and not is_copilot:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="base_url is required for this provider.",
@@ -2145,6 +2145,9 @@ async def fetch_models_from_provider(payload: FetchModelsPayload):
             api_key = profile.get("api_key") if profile else None
         if not api_format and profile:
             api_format = str(profile.get("api_format") or "")
+
+    if canonical in ("chatgpt_cli", "grok_cli"):
+        return {"models": ["default"]}
 
     if canonical == "claude_code":
         from deeptutor.services.llm.provider_core.claude_code_provider import (

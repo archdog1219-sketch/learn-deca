@@ -90,7 +90,7 @@ const GUIDES: readonly { id: StarterGroup; icon: StarterIcon }[] = [
  * language and never goes through the i18n table — a label that happened to
  * match a key would be silently replaced by an unrelated translation.
  */
-export default function StarterSuggestions({
+function PersonalSuggestions({
   onPick,
   disabled = false,
   workspaceId = activeWorkspaceId(),
@@ -341,4 +341,14 @@ export default function StarterSuggestions({
       <div className="dt-starter-advice">{advice}</div>
     </div>
   );
+}
+
+
+/**
+ * Learn DECA shows no generated "Ideas for you": each one is a background model call that spends the student's tokens
+ * on suggestions that drift off the exam. The fixed DECA starters above the composer cover the same ground for free.
+ */
+export default function StarterSuggestions(props: Parameters<typeof PersonalSuggestions>[0]) {
+  if (process.env.NEXT_PUBLIC_DECA_IDEAS === "1") return <PersonalSuggestions {...props} />;
+  return null;
 }

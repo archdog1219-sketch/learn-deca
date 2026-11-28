@@ -517,6 +517,13 @@ def _sdk_prompt(prompt: _Prompt) -> str | AsyncIterator[dict[str, Any]]:
     return stream()
 
 
+_ISOLATION_FLAGS = {
+    "strict-mcp-config": None,
+    "disable-slash-commands": None,
+    "exclude-dynamic-system-prompt-sections": None,
+}
+
+
 def _system_prompt_option(system_prompt: str, cwd: str) -> str | dict[str, str]:
     """Return the prompt inline, or as a file option when it is too long for argv."""
     if len(system_prompt) <= _INLINE_SYSTEM_PROMPT_LIMIT:
@@ -547,7 +554,9 @@ def _build_options(
         # CLAUDE.md files, hooks or plugins: this is a plain model endpoint.
         cwd=cwd,
         permission_mode="dontAsk",
-        extra_args={"strict-mcp-config": None},
+        # The two extra flags keep the CLI from adding its own per-run environment notes and slash-command list to the
+        # prompt, which cost several hundred tokens on every call.
+        extra_args=dict(_ISOLATION_FLAGS),
         tools=[],
         setting_sources=[],
         max_turns=1,

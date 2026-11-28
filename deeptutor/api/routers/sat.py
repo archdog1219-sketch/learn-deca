@@ -22,6 +22,7 @@ from deeptutor.sat.bankimport import parse_bank_pdf
 from deeptutor.sat.bankjobs import ImportJob, ImportJobs
 from deeptutor.sat.deca_exam import is_deca_exam
 from deeptutor.sat.claude_status import check_claude_code
+from deeptutor.sat.subscriptions import check_subscription
 from deeptutor.sat.diagnostic import build_diagnostic
 from deeptutor.sat.grading import grade
 from deeptutor.sat.case import CaseError, CaseStudy, generate_case, review_case
@@ -107,7 +108,7 @@ def _public(q: BankQuestion, services: SatServices) -> PublicQuestion:
 class ProfileUpdate(BaseModel):
     onboarded: bool | None = None
     source: str | None = None
-    auth_mode: Literal["claude_code", "api_key"] | None = None
+    auth_mode: Literal["claude_code", "api_key", "chatgpt_cli", "grok_cli"] | None = None
     tutor_style: str | None = None
 
     @field_validator("tutor_style")
@@ -125,6 +126,7 @@ def _profile_payload() -> dict:
         "tutor_style": p.tutor_style,
         "styles": {k: {"label": v["label"], "blurb": v["blurb"]} for k, v in STYLES.items()},
         "claude": {"installed": status.installed, "logged_in": status.logged_in, "detail": status.detail},
+        "subscriptions": {mode: vars(check_subscription(mode)) for mode in ("chatgpt_cli", "grok_cli")},
     }
 
 

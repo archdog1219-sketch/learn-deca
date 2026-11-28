@@ -55,7 +55,7 @@ OPUS_TASKS = frozenset({SatTask.DEEP_EXPLAIN, SatTask.PDF_PARSE})
 class Routing(BaseModel):
     per_task: dict[str, str] = {}
     pin_all: str | None = None
-    auth_mode: Literal["claude_code", "api_key"] = "claude_code"
+    auth_mode: Literal["claude_code", "api_key", "chatgpt_cli", "grok_cli"] = "claude_code"
 
 
 class OpusNotConfirmed(Exception):
@@ -182,6 +182,7 @@ async def complete(
     routing: Routing | None = None,
     usage: UsageLog | None = None,
     _client: Any = None,
+    _cli_runner: Any = None,
 ) -> Completion:
     routing = routing or load_routing()
     alias = resolve_model(task, routing)
@@ -193,6 +194,15 @@ async def complete(
         out_tok = _estimate_tokens(text)
         (usage or UsageLog(sat_db_path())).add(task.value, alias, in_tok, out_tok)
         return Completion(text=text, model=alias, input_tokens=in_tok, output_tokens=out_tok)
+    if routing.auth_mode in ("chatgpt_cli", "grok_cli"):
+        from deeptutor.sat import subscriptions
+
+        call = subscriptions.call_codex_cli if routing.auth_mode == "chatgpt_cli" else subscriptions.call_grok_cli
+        done = await call(_cli_runner or subscriptions.default_runner, "default", system, messages, images)
+        in_tok = done.input_tokens or _estimate_tokens(system + "".join(str(m["content"]) for m in messages))
+        out_tok = done.output_tokens or _estimate_tokens(done.text)
+        (usage or UsageLog(sat_db_path())).add(task.value, done.model, in_tok, out_tok)
+        return Completion(text=done.text, model=done.model, input_tokens=in_tok, output_tokens=out_tok)
     client = _client or _default_client
     payload: dict[str, Any] = {
         "prompt": str(messages[-1]["content"]),
