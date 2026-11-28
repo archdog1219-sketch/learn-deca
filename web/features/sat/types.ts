@@ -1,4 +1,4 @@
-export type AuthMode = 'claude_code' | 'api_key'
+export type AuthMode = 'claude_code' | 'api_key' | 'chatgpt_cli' | 'grok_cli'
 
 export interface ClaudeStatus {
   installed: boolean
@@ -12,6 +12,8 @@ export interface SatProfile {
   tutor_style: string
   styles: Record<string, { label: string; blurb: string }>
   claude: ClaudeStatus
+  /** Sign-in status of the ChatGPT and Grok command-line apps. */
+  subscriptions?: Record<string, { installed: boolean; logged_in: boolean; detail: string }>
 }
 export interface Choice {
   label: string

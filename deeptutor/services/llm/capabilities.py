@@ -103,6 +103,24 @@ PROVIDER_CAPABILITIES: dict[str, dict[str, object]] = {
         "system_in_messages": True,
         "has_thinking_tags": False,
     },
+    # ChatGPT and Grok subscriptions run through the vendor's command-line app as a plain text model.
+    "chatgpt_cli": {
+        "supports_response_format": False,
+        "supports_streaming": False,
+        "supports_tools": False,
+        "supports_vision": True,
+        "vision_url_supported": False,
+        "system_in_messages": True,
+        "has_thinking_tags": False,
+    },
+    "grok_cli": {
+        "supports_response_format": False,
+        "supports_streaming": False,
+        "supports_tools": False,
+        "supports_vision": False,
+        "system_in_messages": True,
+        "has_thinking_tags": False,
+    },
     "claude_code": {
         "supports_response_format": False,
         "supports_streaming": True,
@@ -737,7 +755,7 @@ def get_effective_temperature(
 #: supplies, so each request carries the turn's own session id. Stated here
 #: rather than tested inline: the chat loop and the explore capability both
 #: need it, and neither should have to name a provider to run a turn.
-SESSION_SCOPED_BINDINGS: frozenset[str] = frozenset({"codebuddy", "openai_codex", "claude_code"})
+SESSION_SCOPED_BINDINGS: frozenset[str] = frozenset({"codebuddy", "openai_codex", "claude_code", "chatgpt_cli", "grok_cli"})
 
 
 def threads_session_id(binding: str | None) -> bool:

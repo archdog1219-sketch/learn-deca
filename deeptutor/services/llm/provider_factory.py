@@ -124,6 +124,10 @@ def _build_runtime_provider(
             default_model=llm_config.model,
             configure_env=configure_env,
         )
+    elif backend in ("chatgpt_cli", "grok_cli"):
+        from deeptutor.services.llm.provider_core.cli_subscription_provider import CliSubscriptionProvider
+
+        provider = CliSubscriptionProvider(backend, default_model=llm_config.model)
     elif backend == "claude_code":
         from deeptutor.services.llm.provider_core.claude_code_provider import ClaudeCodeProvider
 

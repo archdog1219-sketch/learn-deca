@@ -45,3 +45,53 @@ def test_real_titles_survive_the_error_guard() -> None:
         "",
     ):
         assert not _looks_like_error_payload(title), title
+
+
+import pytest  # noqa: E402
+
+
+class _Store:
+    def __init__(self):
+        self.titles = []
+
+    async def get_session(self, sid):
+        return {"title": "New conversation"}
+
+    async def get_messages(self, sid):
+        return [{"role": "user", "content": "How do I find the break-even point for a small business?"}, {"role": "assistant", "content": "Divide fixed costs by the contribution margin."}]
+
+    async def update_session_title(self, sid, title):
+        self.titles.append(title)
+        return True
+
+
+class _Titles:
+    pass
+
+
+@pytest.mark.asyncio
+async def test_learn_deca_names_a_chat_from_the_first_message_without_a_model_call(monkeypatch):
+    """A title used to cost a whole extra model call (about two thousand tokens through Claude Code) on every new chat."""
+    from deeptutor.services.session.turns.title_service import SessionTitleService
+
+    monkeypatch.delenv("DECA_LLM_TITLES", raising=False)
+    import deeptutor.services.llm as llm
+
+    called = []
+
+    async def boom(*args, **kwargs):
+        called.append(1)
+        raise RuntimeError("the title must not call the model")
+        yield ""
+
+    monkeypatch.setattr(llm, "stream", boom)
+    svc = SessionTitleService()
+    svc.store = _Store()
+
+    async def publish(*a, **k):
+        return {}
+
+    svc._publish_live_event = publish
+    await svc._maybe_generate_session_title(execution=object(), session_id="s1", ui_language="en")
+    assert not called
+    assert svc.store.titles == ["How do I find the break-even point for a small business?"[:50] + "..."]

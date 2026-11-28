@@ -22,6 +22,10 @@ if TYPE_CHECKING:
     from deeptutor.services.session.protocol import SessionStoreProtocol
 
 
+class _SkipModelTitle(Exception):
+    """Not an error: the title is made without calling the model."""
+
+
 class SessionTitleService:
     if TYPE_CHECKING:
         store: SessionStoreProtocol
@@ -75,7 +79,12 @@ class SessionTitleService:
             return
 
         title = ""
+        # Learn DECA names a chat from the first message. An LLM-written title is a whole extra model call on every new
+        # chat, which is a lot of tokens for a label. ``DECA_LLM_TITLES=1`` brings the model-written title back.
+        use_model = os.getenv("DECA_LLM_TITLES") == "1"
         try:
+            if not use_model:
+                raise _SkipModelTitle
             from deeptutor.services.llm import stream as llm_stream
 
             zh = str(ui_language or "").lower().startswith("zh")
@@ -139,6 +148,8 @@ class SessionTitleService:
                 logger.debug("Title model streamed an error payload — falling back")
                 raw_title = ""
             title = _sanitize_session_title(raw_title)
+        except _SkipModelTitle:
+            pass
         except asyncio.TimeoutError:
             logger.debug("Title LLM call timed out — falling back")
         except Exception:
