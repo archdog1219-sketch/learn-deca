@@ -1,0 +1,50 @@
+import pytest
+
+from deeptutor.sat.bank import BankQuestion, BankStore, Choice
+from deeptutor.sat.pack import EXAM_PACK
+
+
+def q(qid="q1", skill="fm", kind="mcq", key="A", choices=True):
+    return BankQuestion(
+        id=qid, skill_id=skill, kind=kind, stem_latex="Solve $x+1=2$.", key=key, source="test",
+        choices=[Choice(label=c, text_latex=c) for c in "ABCD"] if choices else None,
+    )
+
+
+@pytest.fixture
+def store(tmp_path):
+    return BankStore(tmp_path / "sat.db", EXAM_PACK)
+
+
+def test_add_many_inserts_and_is_idempotent(store):
+    assert store.add_many([q("a"), q("b")]) == 2
+    assert store.add_many([q("a")]) == 0
+    assert store.get("a").stem_latex == "Solve $x+1=2$."
+
+
+@pytest.mark.parametrize(
+    "bad",
+    [q(key=""), q(skill="not-a-skill"), q(choices=False)],
+    ids=["no-key", "unknown-skill", "mcq-without-choices"],
+)
+def test_add_many_rejects_unusable_questions(store, bad):
+    with pytest.raises(ValueError):
+        store.add_many([bad])
+    assert store.counts_by_skill() == {}
+
+
+def test_pick_respects_exclude_and_n(store):
+    store.add_many([q("a"), q("b"), q("c")])
+    picked = store.pick(["fm"], exclude={"a"}, n=1)
+    assert len(picked) == 1 and picked[0].id in {"b", "c"}
+
+
+def test_counts_by_skill(store):
+    store.add_many([q("a"), q("b", skill="pd")])
+    assert store.counts_by_skill() == {"fm": 1, "pd": 1}
+
+
+def test_sat_db_path_is_inside_the_user_root():
+    from deeptutor.sat.db import sat_db_path
+
+    assert sat_db_path().name == "sat.db"

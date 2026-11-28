@@ -1,0 +1,10 @@
+Learn DECA
+Copyright 2026 the Learn DECA authors.
+
+This product is a modified fork of DeepTutor (https://github.com/HKUDS/DeepTutor),
+Copyright the DeepTutor authors, licensed under the Apache License, Version 2.0.
+Changes include: DECA exam import, mastery roadmap, mock exam, case coach, a rebranded interface, removal of
+unrelated modules from the default build, and local-only server hardening. See LICENSE and THIRD_PARTY_NOTICES.md.
+
+"DECA" and the DECA diamond emblem are trademarks of DECA Inc. This project is not affiliated with, endorsed by, or
+sponsored by DECA Inc.
