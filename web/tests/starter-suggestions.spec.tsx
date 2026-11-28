@@ -2,6 +2,9 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import StarterSuggestions from '@/components/chat/home/StarterSuggestions'
 
+// These tests cover the generated-ideas feature, which Learn DECA ships switched off.
+vi.hoisted(() => { process.env.NEXT_PUBLIC_DECA_IDEAS = '1' })
+
 const fetcher = vi.hoisted(() => vi.fn())
 vi.mock('@/lib/api', () => ({ apiFetch: fetcher, apiUrl: (path: string) => path }))
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }))

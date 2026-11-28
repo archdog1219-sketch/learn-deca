@@ -28,7 +28,7 @@ SYSTEM = (
     "Extract every complete multiple-choice business or finance exam question from the provided pages as a JSON "
     'array (and nothing else). Each item: {"skill_id": str, "kind": "mcq", "difficulty": null, "passage_latex": null, '
     '"stem_latex": str, "choices": [{"label": "A", "text_latex": str}], "key": str, "rationale_text": str|null}. '
-    "Write any formula in LaTeX inside $...$ and escape dollar amounts as \\$. "
+    "Write formulas and numbers as plain text exactly as printed (dollar amounts as $90,000), never LaTeX. "
     "Use the answer key shown in the document; if none is shown, set key to an empty string. "
     f"skill_id must be one of:\n{_SKILLS}"
 )

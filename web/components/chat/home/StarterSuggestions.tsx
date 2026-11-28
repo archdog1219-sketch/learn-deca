@@ -90,7 +90,13 @@ const GUIDES: readonly { id: StarterGroup; icon: StarterIcon }[] = [
  * language and never goes through the i18n table — a label that happened to
  * match a key would be silently replaced by an unrelated translation.
  */
-function PersonalSuggestions({
+/**
+ * Learn DECA shows no generated "Ideas for you": each one is a background model call that spends the student's tokens on
+ * suggestions that drift off the exam. The fixed DECA starter chips cover the same ground for free.
+ */
+const GENERATED_IDEAS = process.env.NEXT_PUBLIC_DECA_IDEAS === "1";
+
+export default function StarterSuggestions({
   onPick,
   disabled = false,
   workspaceId = activeWorkspaceId(),
@@ -129,6 +135,7 @@ function PersonalSuggestions({
   );
 
   useEffect(() => {
+    if (!GENERATED_IDEAS) return; // no generated ideas: no request, no model call
     const generation = ++generationRef.current;
     const controller = new AbortController();
     setView({ kind: "loading" });
@@ -204,7 +211,9 @@ function PersonalSuggestions({
 
   const suggestion = view.kind === "ready" ? view.item : null;
   let advice: ReactNode = null;
-  if (view.kind === "working") {
+  if (!GENERATED_IDEAS) {
+    advice = null;
+  } else if (view.kind === "working") {
     advice = (
       <span className="dt-starter-advice-status">
         <Loader2 size={12} strokeWidth={1.8} className="animate-spin" />
@@ -341,14 +350,4 @@ function PersonalSuggestions({
       <div className="dt-starter-advice">{advice}</div>
     </div>
   );
-}
-
-
-/**
- * Learn DECA shows no generated "Ideas for you": each one is a background model call that spends the student's tokens
- * on suggestions that drift off the exam. The fixed DECA starters above the composer cover the same ground for free.
- */
-export default function StarterSuggestions(props: Parameters<typeof PersonalSuggestions>[0]) {
-  if (process.env.NEXT_PUBLIC_DECA_IDEAS === "1") return <PersonalSuggestions {...props} />;
-  return null;
 }
