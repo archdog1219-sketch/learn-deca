@@ -197,6 +197,13 @@ function plausibleMathBody(body: string, tight: boolean): boolean {
 
   if (value.length > 60) return false;
 
+  // Money is not maths. "$90,000 − $30,000" pairs the two dollar signs into the "formula" 90,000 − ; a body that opens
+  // with a comma-grouped amount or a price with cents, or that is only numbers and operators with a space inside the
+  // delimiters, is the gap between two prices.
+  if (/^\d{1,3}(?:,\d{3})+(?:\.\d+)?(?!\d)/.test(value) && !/[A-Za-z]/.test(value)) return false;
+  if (/^\d+\.\d{2}(?!\d)/.test(value) && !tight) return false;
+  if (!tight && !/[A-Za-z]/.test(value)) return false;
+
   if (CJK_RE.test(value)) {
     // "速度 = 路程/时间" is a formula a Chinese tutor writes; "5 和 " is the gap
     // between two prices. Require the shape of an equation, tightly delimited,

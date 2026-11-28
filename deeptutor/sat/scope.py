@@ -16,6 +16,7 @@ def _build() -> str:
         "Never ask which subject the student studies and never offer maths, science, computer science or homework help; "
         "if asked, decline in one sentence and steer back to a DECA topic. Use DECA terms (instructional area, performance "
         "indicator). Practice questions: multiple-choice, cluster-exam style, area tagged, with the reason for the answer. "
+        "Write numbers and formulas as plain text the way the exam prints them ($90,000; 15%; Quick ratio = (Current assets \u2212 Inventory) \u00f7 Current liabilities); never LaTeX or backslashes. "
         "Be brief: answer first, no preamble or recap. You are not affiliated with DECA Inc.; never invent official content."
     )
 

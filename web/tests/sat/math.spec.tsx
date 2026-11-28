@@ -3,7 +3,7 @@ import { render, screen, waitFor } from '@testing-library/react'
 import { expect, it, vi } from 'vitest'
 import SimpleMarkdownRenderer from '@/components/common/SimpleMarkdownRenderer'
 import type { MarkdownRendererProps } from '@/components/common/markdown-renderer-types'
-import { SatMath, hasRawMath } from '@/features/sat/SatMath'
+import { SatMath } from '@/features/sat/SatMath'
 import { initI18n } from '@/i18n/init'
 
 vi.mock('next/dynamic', () => ({
@@ -11,26 +11,16 @@ vi.mock('next/dynamic', () => ({
 }))
 initI18n('en')
 
-it('typesets delimited math with KaTeX', async () => {
-  const { container } = render(<SatMath text="Solve $x^2=4$." />)
-  await waitFor(() => expect(container.querySelector('.katex')).not.toBeNull())
+it('shows dollar amounts and formulas exactly as the exam prints them, never as typeset math', async () => {
+  const text = 'Current assets are $90,000 and inventory is $30,000, so Quick ratio = ($90,000 − $30,000) ÷ $40,000 = 1.5'
+  const { container } = render(<SatMath text={text} />)
+  await waitFor(() => expect(container.textContent).toContain('Quick ratio = ($90,000'))
+  expect(container.textContent).toContain('$90,000 and inventory is $30,000')
+  expect(container.querySelector('.katex')).toBeNull()
   expect(screen.queryByTestId('sat-format-issue')).toBeNull()
 })
 
-it('flags plain-text math instead of showing it raw', () => {
-  render(<SatMath text="(x*2x)^2 = y" />)
-  expect(screen.getByTestId('sat-format-issue')).toBeInTheDocument()
-})
-
-it.each([
-  ['x^2 = 4', true],
-  ['(x*2x)^2', true],
-  ['sqrt(16)', true],
-  ['$x^2 = 4$', false],
-  ['It costs $5 and $10.', false],
-  ['use `a*b^2` here', false],
-  ['**bold** and * bullet', false],
-  ['plain words only', false],
-])('hasRawMath(%j) is %s', (text, expected) => {
-  expect(hasRawMath(text)).toBe(expected)
+it('never shows a formatting warning for ordinary exam text', () => {
+  render(<SatMath text="Break-even units = Fixed costs ÷ (Price − Variable cost) and x^2 appears in no DECA answer" />)
+  expect(screen.queryByTestId('sat-format-issue')).toBeNull()
 })

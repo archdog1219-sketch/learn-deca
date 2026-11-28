@@ -55,24 +55,20 @@ async def test_all_correct_answers_share_one_explanation(tmp_path, q):
 
 
 @pytest.mark.asyncio
-async def test_output_is_math_linted(tmp_path, q):
-    svc = ExplanationService(tmp_path / "sat.db", llm=FakeLLM("x^2 = 4"))
-    assert "$x^2 = 4$" in (await svc.explain(q, "A")).text
-
-
-@pytest.mark.asyncio
-async def test_unfixable_math_triggers_exactly_one_rewrite(tmp_path, q):
-    llm = FakeLLM("(x*2x)^2 = y", "So $(x \\cdot 2x)^2 = y$.")
+async def test_explanations_are_plain_text_and_never_cost_a_second_model_call(tmp_path, q):
+    """The DECA exam prints plain text ($90,000, 15%, words), so there is nothing to typeset or re-write."""
+    text = "Quick ratio = (Current assets \u2212 Inventory) \u00f7 Current liabilities = $60,000 \u00f7 $40,000 = 1.5"
+    llm = FakeLLM(text)
     out = await ExplanationService(tmp_path / "sat.db", llm=llm).explain(q, "A")
-    assert [c[0] for c in llm.calls] == [SatTask.EXPLAIN, SatTask.MATH_REWRITE]
-    assert out.text == "So $(x \\cdot 2x)^2 = y$."
+    assert out.text == text and [c[0] for c in llm.calls] == [SatTask.EXPLAIN]
 
 
-@pytest.mark.asyncio
-async def test_a_rewrite_that_is_still_raw_does_not_loop(tmp_path, q):
-    llm = FakeLLM("(x*2x)^2 = y")
-    out = await ExplanationService(tmp_path / "sat.db", llm=llm).explain(q, "A")
-    assert len(llm.calls) == 2 and out.text
+def test_the_tutor_is_told_to_write_numbers_the_way_the_exam_prints_them():
+    from deeptutor.sat.explain import CHAT_SYSTEM_TAIL
+    from deeptutor.sat.explain_base import BASE_SYSTEM
+
+    for text in (BASE_SYSTEM, CHAT_SYSTEM_TAIL):
+        assert "plain text" in text and "$90,000" in text and "Never use LaTeX" in text
 
 
 @pytest.mark.asyncio

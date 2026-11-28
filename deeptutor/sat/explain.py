@@ -1,4 +1,4 @@
-"""Explanations are written only after the student answers, linted, and cached."""
+"""Explanations are written only after the student answers, and cached."""
 
 from __future__ import annotations
 
@@ -11,7 +11,6 @@ from deeptutor.sat.bank import BankQuestion
 from deeptutor.sat.db import connect
 from deeptutor.sat.explain_base import BASE_SYSTEM
 from deeptutor.sat.grading import grade
-from deeptutor.sat.mathlint import lint_math
 from deeptutor.sat.llm import SatTask
 from deeptutor.sat.style import DEFAULT_STYLE, STYLES, style_system
 
@@ -20,17 +19,13 @@ logger = logging.getLogger(__name__)
 SYSTEM = BASE_SYSTEM
 #: What the app sends as the answer when the student taps "I don't know".
 DONT_KNOW = "IDK"
-REWRITE_SYSTEM = (
-    "Rewrite the text with identical meaning, but write every mathematical expression in LaTeX inside $...$. "
-    "No plain-text math (no *, no bare ^). Return only the rewritten text."
-)
 
 
 CHAT_SYSTEM_TAIL = (
     "You wrote the explanation below for this student, and they are now asking follow-up questions about it. "
     "Answer only what they ask, in a few sentences, as the same tutor. Stay consistent with the correct answer "
     "given; if the student's idea is right, say so, and if it is wrong, say exactly where it breaks. "
-    "Write every mathematical expression in LaTeX inside $...$."
+    "Write numbers and formulas as plain text the way the DECA exam prints them: $90,000, 15%, 3 to 1, and formulas in words or symbols such as Quick ratio = (Current assets − Inventory) ÷ Current liabilities. Never use LaTeX, backslashes or dollar-sign math."
 )
 MAX_HISTORY = 12
 
@@ -90,16 +85,11 @@ class ExplanationService:
         done = await self._llm(task, style_system(style), [{"role": "user", "content": self._prompt(q, student_answer)}],
             images=images, confirmed=confirmed,
         )
-        linted = lint_math(done.text)
-        model = done.model
-        if linted.needs_rewrite:
-            redo = await self._llm(SatTask.MATH_REWRITE, REWRITE_SYSTEM, [{"role": "user", "content": linted.text}])
-            linted = lint_math(redo.text)
-            if linted.needs_rewrite:
-                logger.warning("math lint still failing after one rewrite for %s", q.id)
+        # The DECA exam is plain text, so there is nothing to typeset and no second "fix the maths" model call.
+        text, model = done.text, done.model
         with connect(self._path) as conn:
-            conn.execute("INSERT OR REPLACE INTO explanations VALUES (?,?,?)", (key, linted.text, model))
-        return Explanation(text=linted.text, model=model, cached=False)
+            conn.execute("INSERT OR REPLACE INTO explanations VALUES (?,?,?)", (key, text, model))
+        return Explanation(text=text, model=model, cached=False)
 
     async def chat(
         self,
@@ -124,8 +114,4 @@ class ExplanationService:
         )
         system = f"{style_system(style)}\n{CHAT_SYSTEM_TAIL}"
         done = await self._llm(SatTask.TUTOR_CHAT, system, [{"role": "user", "content": prompt}], images=images)
-        linted = lint_math(done.text)
-        if linted.needs_rewrite:
-            redo = await self._llm(SatTask.MATH_REWRITE, REWRITE_SYSTEM, [{"role": "user", "content": linted.text}])
-            linted = lint_math(redo.text)
-        return Explanation(text=linted.text, model=done.model, cached=False)
+        return Explanation(text=done.text, model=done.model, cached=False)
