@@ -40,8 +40,21 @@ def _redact(text: str, key: str) -> str:
     return text.replace(key, "***") if key else text
 
 
+def _check_url(helper: HelperModel) -> None:
+    """Only web addresses, and never send a key over plain http to another computer."""
+    from urllib.parse import urlparse
+
+    parts = urlparse(helper.base_url.strip())
+    if parts.scheme not in ("http", "https") or not parts.hostname:
+        raise HelperError("The helper's server address must start with http:// or https://.")
+    local = parts.hostname in ("localhost", "127.0.0.1", "::1")
+    if helper.api_key and parts.scheme == "http" and not local:
+        raise HelperError("A key is only sent over https, or to a server on this computer.")
+
+
 async def call_helper(helper: HelperModel, system: str, messages: list[dict[str, Any]], *, http: httpx.AsyncClient | None = None) -> Completion:
-    url = helper.base_url.rstrip("/") + "/chat/completions"
+    _check_url(helper)
+    url = helper.base_url.strip().rstrip("/") + "/chat/completions"
     headers = {"content-type": "application/json", **({"authorization": f"Bearer {helper.api_key}"} if helper.api_key else {})}
     payload = {"model": helper.model, "messages": [{"role": "system", "content": system}, *[{"role": m["role"], "content": str(m["content"])} for m in messages]], "stream": False}
     owned = http is None

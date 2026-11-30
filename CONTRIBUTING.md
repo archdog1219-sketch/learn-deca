@@ -48,8 +48,7 @@ Releases, `main`, repository settings and secrets stay with the project lead.
 - **Maintainer:** you've been a triager, or you've landed several substantial
   PRs in one area.
 
-If that sounds like you, email
-[bingxizhao39@gmail.com](mailto:bingxizhao39@gmail.com) with:
+If that sounds like you, open an issue titled "Maintainer request" with:
 
 - Links to the PRs you've opened on DeepTutor
 - Open source projects you maintain or have maintained

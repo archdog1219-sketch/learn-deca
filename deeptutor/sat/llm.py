@@ -105,7 +105,12 @@ def load_routing(path: Path | None = None) -> Routing:
 def save_routing(routing: Routing, path: Path | None = None) -> None:
     path = path or _routing_path()
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(routing.model_dump(), indent=2), encoding="utf-8")
+    # The helper model's key may be in here, so only this user can read the file.
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, "w", encoding="utf-8") as out:
+        out.write(json.dumps(routing.model_dump(), indent=2))
+    os.replace(tmp, path)
 
 
 def resolve_model(task: SatTask, routing: Routing) -> str:
