@@ -6,9 +6,9 @@ import { UsageMeter } from '@/features/sat/settings/UsageMeter'
 export default function SatSettingsPage() {
   return (
     <div className="space-y-6">
-      <h1 className="text-xl font-semibold">Models and usage</h1>
+      <h1 className="text-xl font-semibold">Your AI tutor</h1>
       <p className="text-sm text-[var(--muted-foreground,#6b7280)]">
-        Haiku is fastest and lightest, Sonnet is balanced, Opus is the most capable. Opus tasks always ask before running.
+        If you are not sure, leave this as it is. Under Advanced, smaller models answer faster and use less of your plan; the biggest one always asks before it runs.
       </p>
       <RoutingEditor />
       <section className="space-y-2">

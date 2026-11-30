@@ -172,6 +172,18 @@ export function PracticeSession({ mode, skillIds, domainId, track, onAnswered, o
             <MistakeReason attemptId={result.attempt_id} />
           )}
           {question && <OfficialExplanation questionId={question.id} result={result} />}
+          {question?.generated && (
+            <button
+              type="button"
+              onClick={() => {
+                void satApi.removeQuestion(question.id).catch(() => undefined)
+                void loadNext()
+              }}
+              className="text-sm underline"
+            >
+              This AI-made question looks wrong: remove it
+            </button>
+          )}
           {explanation ? (
             <>
               <ExplanationPanel explanation={explanation} />

@@ -9,7 +9,7 @@ vi.mock('next/dynamic', () => ({
   default: () => (props: MarkdownRendererProps) => <SimpleMarkdownRenderer {...props} />,
 }))
 
-const api = vi.hoisted(() => ({ mockStart: vi.fn(), mockSubmit: vi.fn(), mockHistory: vi.fn() }))
+const api = vi.hoisted(() => ({ mockStart: vi.fn(), mockSubmit: vi.fn(), mockHistory: vi.fn(), explain: vi.fn() }))
 vi.mock('@/features/sat/api', async () => {
   const actual = await vi.importActual<typeof import('@/features/sat/api')>('@/features/sat/api')
   return { ...actual, satApi: api }
@@ -141,11 +141,11 @@ it('shows the score, each area worst first, and every miss with the right answer
   expect(areas[0]).toContain('Professional Development')
   expect(areas[0]).toContain('0 of 1')
   expect(areas[1]).toContain('Financial Analysis')
-  const misses = within(screen.getByRole('list', { name: 'Missed questions' })).getAllByRole('listitem')
+  const misses = Array.from(screen.getByRole('list', { name: 'Missed questions' }).children) as HTMLElement[]
   expect(misses[0]).toHaveTextContent('Second stem')
-  expect(misses[0]).toHaveTextContent('Your answer: A')
-  expect(misses[0]).toHaveTextContent('Correct answer: C')
-  expect(misses[1]).toHaveTextContent('No answer')
+  expect(misses[0]).toHaveTextContent('Your answer')
+  expect(misses[0]).toHaveTextContent('Correct answer')
+  expect(misses[1]).toHaveTextContent("You didn't answer this one")
   fireEvent.click(screen.getByRole('button', { name: 'Take another mock exam' }))
   expect(await screen.findByRole('button', { name: 'Start mock exam' })).toBeInTheDocument()
 })
@@ -156,4 +156,28 @@ it('explains a bank that has no questions yet', async () => {
   render(<MockExam />)
   fireEvent.click(await screen.findByRole('button', { name: 'Start mock exam' }))
   expect(await screen.findByText(/Import a DECA sample exam/)).toBeInTheDocument()
+})
+
+
+it('a missed question shows every choice with yours and the right one marked, and explains on request', async () => {
+  api.explain.mockResolvedValue({ text: 'The trap: you picked the current ratio.', model: 'haiku', cached: false })
+  await begin()
+  fireEvent.click(screen.getByRole('button', { name: 'Submit exam' }))
+  await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Submit' })) })
+  const first = (Array.from((await screen.findByRole('list', { name: 'Missed questions' })).children) as HTMLElement[])[0]
+  const choices = within(within(first).getByRole('list', { name: 'Answer choices' })).getAllByRole('listitem')
+  expect(choices.length).toBeGreaterThanOrEqual(3)
+  expect(choices.find(c => c.getAttribute('data-state') === 'correct')).toHaveTextContent('C.')
+  expect(choices.find(c => c.getAttribute('data-state') === 'yours')).toHaveTextContent('A.')
+  fireEvent.click(within(first).getByRole('button', { name: 'Explain this one' }))
+  expect(await screen.findByText(/you picked the current ratio/)).toBeInTheDocument()
+  expect(api.explain).toHaveBeenCalledWith(expect.objectContaining({ answer: 'A', deep: false }))
+})
+
+it('opens the submit confirmation above the question so it cannot be missed', async () => {
+  await begin()
+  fireEvent.click(screen.getByRole('button', { name: 'Submit exam' }))
+  const dialog = screen.getByRole('dialog', { name: 'Submit the exam' })
+  const card = screen.getByText('Question 1 of 3').closest('div')!.parentElement!
+  expect(dialog.compareDocumentPosition(card) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
 })

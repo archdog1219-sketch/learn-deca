@@ -100,6 +100,17 @@ class BankStore:
             row = conn.execute("SELECT png FROM bank_images WHERE question_id=? AND kind=?", (qid, kind)).fetchone()
         return bytes(row[0]) if row else None
 
+    def remove_generated(self, qid: str) -> bool | None:
+        """Delete an AI-written question. Returns None if it is an official question (never removed here), False if it is gone already."""
+        q = self.get(qid)
+        if q is None:
+            return False
+        if not q.generated:
+            return None
+        with connect(self._path) as conn:
+            conn.execute("DELETE FROM bank_questions WHERE id=?", (qid,))
+        return True
+
     def get(self, qid: str) -> BankQuestion | None:
         with connect(self._path) as conn:
             row = conn.execute("SELECT payload_json FROM bank_questions WHERE id=?", (qid,)).fetchone()
