@@ -9,14 +9,17 @@ import type { AnswerResult } from '../types'
 export function OfficialExplanation({
   questionId,
   result,
+  aiMade = false,
 }: {
   questionId: string
   result: AnswerResult
+  /** The question was written by the tutor, so its explanation is not an official one. */
+  aiMade?: boolean
 }) {
   if (!result.rationale_text && !result.rationale_image && !result.indicator) return null
   return (
-    <section aria-label="Official explanation" className="space-y-2 rounded-md border p-3">
-      <h3 className="text-sm font-semibold">Official explanation</h3>
+    <section aria-label={aiMade ? "Explanation" : "Official explanation"} className="space-y-2 rounded-md border p-3">
+      <h3 className="text-sm font-semibold">{aiMade ? "Why this answer (written by your tutor)" : "Official explanation"}</h3>
       {result.indicator && (
         <p className="text-xs font-medium text-[var(--muted-foreground,#6b7280)]">{`Tests: ${result.indicator}`}</p>
       )}

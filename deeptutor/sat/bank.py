@@ -117,12 +117,14 @@ class BankStore:
         return BankQuestion.model_validate_json(row[0]) if row else None
 
     def pick(
-        self, skill_ids: list[str], *, exclude: set[str], n: int, difficulty: str | None = None
+        self, skill_ids: list[str], *, exclude: set[str], n: int, difficulty: str | None = None, official_only: bool = False
     ) -> list[BankQuestion]:
         if not skill_ids or n <= 0:
             return []
         marks = ",".join("?" * len(skill_ids))
         extra, args = ("AND difficulty=?", [*skill_ids, difficulty]) if difficulty else ("", list(skill_ids))
+        if official_only:
+            extra += " AND COALESCE(json_extract(payload_json, '$.generated'), 0) = 0"
         with connect(self._path) as conn:
             ids = [
                 r[0]
@@ -134,7 +136,8 @@ class BankStore:
             rows = [conn.execute("SELECT payload_json FROM bank_questions WHERE id=?", (i,)).fetchone() for i in ids]
         return [BankQuestion.model_validate_json(r[0]) for r in rows]
 
-    def counts_by_skill(self) -> dict[str, int]:
+    def counts_by_skill(self, official_only: bool = False) -> dict[str, int]:
+        where = "WHERE COALESCE(json_extract(payload_json, '$.generated'), 0) = 0" if official_only else ""
         with connect(self._path) as conn:
-            rows = conn.execute("SELECT skill_id, COUNT(*) FROM bank_questions GROUP BY skill_id").fetchall()
+            rows = conn.execute(f"SELECT skill_id, COUNT(*) FROM bank_questions {where} GROUP BY skill_id").fetchall()
         return {r[0]: r[1] for r in rows}
