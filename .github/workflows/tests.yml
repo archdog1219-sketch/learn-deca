@@ -1,41 +1,9 @@
 name: Tests
 
+# The full upstream matrix (three operating systems, five Python versions, nightly) is kept for maintainers to run by hand from the Actions tab.
+# Everyday checks run from ci.yml, which is small and quick.
 on:
   workflow_dispatch:
-  schedule:
-    - cron: "17 3 * * *"
-  push:
-    branches:
-      - main
-      - dev
-      - preview
-    paths:
-      - "deeptutor/**"
-      - "deeptutor_cli/**"
-      - "tests/**"
-      - "requirements/**"
-      - "requirements.txt"
-      - "pyproject.toml"
-      - "web/**"
-      - "packages/chat-engine/**"
-      - "apps/desktop/**"
-      - ".github/workflows/tests.yml"
-  pull_request:
-    branches:
-      - main
-      - dev
-      - preview
-    paths:
-      - "deeptutor/**"
-      - "deeptutor_cli/**"
-      - "tests/**"
-      - "requirements/**"
-      - "requirements.txt"
-      - "pyproject.toml"
-      - "web/**"
-      - "packages/chat-engine/**"
-      - "apps/desktop/**"
-      - ".github/workflows/tests.yml"
 
 # A new push supersedes every earlier run for the same PR/branch. Without this,
 # each fix-up commit leaves the previous full matrix running to completion,

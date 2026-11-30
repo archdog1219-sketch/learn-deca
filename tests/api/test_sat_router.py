@@ -712,3 +712,12 @@ def test_review_queue_serves_missed_questions_until_they_are_right(env):
     assert client.post("/api/sat/review/next", json={"exclude": ["a"]}).status_code == 404
     client.post("/api/sat/practice/answer", json={"question_id": "a", "answer": services.bank.get("a").key})
     assert client.get("/api/sat/review/summary").json() == {"open": 0}
+
+
+def test_the_bank_can_be_browsed_without_revealing_answers(env):
+    client, services, _ = env
+    services.bank.add_many([question("a"), question("b")])
+    got = client.get("/api/sat/bank/browse", params={"limit": 1}).json()
+    assert got["total"] == 2 and len(got["items"]) == 1 and "key" not in got["items"][0]
+    assert client.get("/api/sat/bank/browse", params={"source": "ai"}).json()["total"] == 0
+    assert client.get("/api/sat/bank/browse", params={"source": "nonsense"}).status_code == 422

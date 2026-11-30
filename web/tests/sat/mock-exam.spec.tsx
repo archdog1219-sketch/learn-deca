@@ -141,11 +141,18 @@ it('shows the score, each area worst first, and every miss with the right answer
   expect(areas[0]).toContain('Professional Development')
   expect(areas[0]).toContain('0 of 1')
   expect(areas[1]).toContain('Financial Analysis')
-  const misses = Array.from(screen.getByRole('list', { name: 'Missed questions' }).children) as HTMLElement[]
+  // The wrong answers come first; the skipped ones are one click away, so a mostly blank exam is not a wall of "skipped".
+  let misses = Array.from(screen.getByRole('list', { name: 'Missed questions' }).children) as HTMLElement[]
+  expect(misses).toHaveLength(1)
   expect(misses[0]).toHaveTextContent('Second stem')
   expect(misses[0]).toHaveTextContent('Your answer')
   expect(misses[0]).toHaveTextContent('Correct answer')
-  expect(misses[1]).toHaveTextContent("You didn't answer this one")
+  fireEvent.click(screen.getByRole('button', { name: /^Skipped \(1\)/ }))
+  misses = Array.from(screen.getByRole('list', { name: 'Missed questions' }).children) as HTMLElement[]
+  expect(misses).toHaveLength(1)
+  expect(misses[0]).toHaveTextContent("You didn't answer this one")
+  fireEvent.click(screen.getByRole('button', { name: /^All \(2\)/ }))
+  expect(screen.getByRole('list', { name: 'Missed questions' }).children).toHaveLength(2)
   fireEvent.click(screen.getByRole('button', { name: 'Take another mock exam' }))
   expect(await screen.findByRole('button', { name: 'Start mock exam' })).toBeInTheDocument()
 })

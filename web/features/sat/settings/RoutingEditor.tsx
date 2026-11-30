@@ -11,6 +11,8 @@ const TIER_HINT: Record<Alias, string> = {
   sonnet: 'balanced',
   opus: 'most capable, uses the most',
 }
+/** What students see for each model size. The names (haiku, sonnet, opus) are the AI company's own, so they stay in small print. */
+const TIER_NAME: Record<Alias, string> = { haiku: 'Fast', sonnet: 'Balanced', opus: 'Deepest' }
 
 /** Mirrors DEFAULT_ROUTES in deeptutor/sat/llm.py. Opus tasks ask for confirmation before running. */
 const MODE_LABEL: Record<AuthMode, { name: string; help: string }> = {
@@ -23,12 +25,10 @@ const MODE_LABEL: Record<AuthMode, { name: string; help: string }> = {
 const TASKS: { id: string; label: string; fallback: Alias; asksFirst?: boolean }[] = [
   { id: 'explain', label: 'Explanations', fallback: 'haiku' },
   { id: 'hint', label: 'Hints', fallback: 'haiku' },
-  { id: 'math_rewrite', label: 'Math formatting fixes', fallback: 'haiku' },
-  { id: 'tutor_chat', label: 'Tutor chat and board feedback', fallback: 'sonnet' },
-  { id: 'diagram', label: 'Whiteboard diagrams', fallback: 'sonnet' },
-  { id: 'import_vision', label: 'Reading scanned pages', fallback: 'sonnet' },
+    { id: 'tutor_chat', label: 'Tutor chat', fallback: 'sonnet' },
+    { id: 'import_vision', label: 'Reading scanned pages', fallback: 'sonnet' },
   { id: 'deep_explain', label: 'Deeper explanations', fallback: 'opus', asksFirst: true },
-  { id: 'pdf_parse', label: 'Reading question-bank PDFs', fallback: 'opus', asksFirst: true },
+  { id: 'pdf_parse', label: 'Reading question PDFs', fallback: 'opus', asksFirst: true },
 ]
 
 export function RoutingEditor() {
@@ -102,7 +102,7 @@ export function RoutingEditor() {
           <option value="">No, choose per task</option>
           {ALIASES.map(a => (
             <option key={a} value={a}>
-              {a} ({TIER_HINT[a]})
+              {TIER_NAME[a]} ({TIER_HINT[a]})
             </option>
           ))}
         </select>
@@ -134,7 +134,7 @@ export function RoutingEditor() {
                 >
                   {ALIASES.map(a => (
                     <option key={a} value={a}>
-                      {a}
+                      {TIER_NAME[a]}
                     </option>
                   ))}
                 </select>

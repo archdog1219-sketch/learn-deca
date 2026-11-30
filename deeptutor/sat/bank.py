@@ -111,6 +111,32 @@ class BankStore:
             conn.execute("DELETE FROM bank_questions WHERE id=?", (qid,))
         return True
 
+    def browse(
+        self, *, skill_id: str | None = None, source: str | None = None, text: str | None = None, offset: int = 0, limit: int = 20
+    ) -> tuple[list[BankQuestion], int]:
+        """A page of the bank for looking through it: by area, by official-style or AI-made, and by words in the question. Newest first."""
+        where, args = ["1=1"], []
+        if skill_id:
+            where.append("skill_id=?")
+            args.append(skill_id)
+        if source == "ai":
+            where.append("COALESCE(json_extract(payload_json, '$.generated'), 0) = 1")
+        elif source == "official":
+            where.append("COALESCE(json_extract(payload_json, '$.generated'), 0) = 0")
+        if text and text.strip():
+            where.append(
+                "(json_extract(payload_json, '$.stem_latex') LIKE ? ESCAPE '\\' OR json_extract(payload_json, '$.passage_latex') LIKE ? ESCAPE '\\')"
+            )
+            escaped = text.strip().replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+            args.extend([f"%{escaped}%", f"%{escaped}%"])
+        clause = " AND ".join(where)
+        with connect(self._path) as conn:
+            total = conn.execute(f"SELECT COUNT(*) FROM bank_questions WHERE {clause}", args).fetchone()[0]
+            rows = conn.execute(
+                f"SELECT payload_json FROM bank_questions WHERE {clause} ORDER BY rowid DESC LIMIT ? OFFSET ?", [*args, max(1, min(limit, 100)), max(0, offset)]
+            ).fetchall()
+        return [BankQuestion.model_validate_json(r[0]) for r in rows], total
+
     def get(self, qid: str) -> BankQuestion | None:
         with connect(self._path) as conn:
             row = conn.execute("SELECT payload_json FROM bank_questions WHERE id=?", (qid,)).fetchone()

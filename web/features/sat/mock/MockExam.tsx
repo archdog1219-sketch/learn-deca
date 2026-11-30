@@ -7,6 +7,7 @@ import type { Explanation, MockExam as Exam, MockHistoryRow, MockResult, PublicQ
 import { ExplanationPanel } from '../practice/ExplanationPanel'
 
 type Phase = 'start' | 'running' | 'results'
+type MissFilter = 'wrong' | 'skipped' | 'all'
 
 const clock = (seconds: number) => {
   const s = Math.max(0, seconds)
@@ -67,6 +68,7 @@ const spoken = (seconds: number) => `${Math.floor(seconds / 60)} min ${seconds %
 
 /** A timed run through the exam: no feedback until the end, flag questions to come back to, submit or run out of time. */
 export function MockExam() {
+  const [filter, setFilter] = useState<MissFilter | null>(null)
   const [phase, setPhase] = useState<Phase>('start')
   const [history, setHistory] = useState<MockHistoryRow[]>([])
   const [minutes, setMinutes] = useState(90)
@@ -201,6 +203,10 @@ export function MockExam() {
 
   if (phase === 'results' && result && exam) {
     const byId = new Map(exam.questions.map(q => [q.id, q]))
+    const wrongCount = result.misses.filter(m => m.student_answer !== null).length
+    // Show the questions you got wrong first; a 100-question exam with most left blank would otherwise be a wall of "skipped".
+    const shownFilter = filter ?? (wrongCount > 0 ? 'wrong' : 'all')
+    const shownMisses = result.misses.filter(m => (shownFilter === 'all' ? true : shownFilter === 'wrong' ? m.student_answer !== null : m.student_answer === null))
     const areas = [...result.by_area].sort((a, b) => a.correct / a.n - b.correct / b.n || b.n - a.n)
     return (
       <section className="space-y-6">
@@ -223,8 +229,19 @@ export function MockExam() {
         {result.misses.length > 0 && (
           <div className="space-y-2">
             <h2 className="text-lg font-semibold">Questions to review</h2>
+            <div role="group" aria-label="Show" className="flex flex-wrap gap-2 text-sm">
+              {([
+                ['wrong', `Wrong answers (${wrongCount})`],
+                ['skipped', `Skipped (${result.misses.length - wrongCount})`],
+                ['all', `All (${result.misses.length})`],
+              ] as const).map(([id, label]) => (
+                <button key={id} type="button" aria-pressed={shownFilter === id} onClick={() => setFilter(id)} className={`rounded-full border px-3 py-1 ${shownFilter === id ? 'border-[var(--primary,#2563eb)] bg-[var(--primary,#2563eb)]/10 font-medium' : ''}`}>
+                  {label}
+                </button>
+              ))}
+            </div>
             <ul aria-label="Missed questions" className="space-y-3">
-              {result.misses.map(m => (
+              {shownMisses.map(m => (
                 <MissedCard key={m.question_id} question={byId.get(m.question_id)} yourAnswer={m.student_answer} correct={m.correct_answer} />
               ))}
             </ul>
