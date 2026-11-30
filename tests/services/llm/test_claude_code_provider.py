@@ -362,7 +362,7 @@ def test_claude_code_registry_alias_and_factory() -> None:
         )
     )
 
-    assert isinstance(provider, ClaudeCodeProvider)
+    assert isinstance(getattr(provider, "_inner", provider), ClaudeCodeProvider)
 
 
 @pytest.mark.asyncio

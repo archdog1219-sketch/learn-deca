@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import Link from 'next/link'
+import { PlanBanner } from '@/features/sat/PlanBanner'
 import { UsageMeter } from '@/features/sat/settings/UsageMeter'
 
 export default function SatLayout({ children }: { children: ReactNode }) {
@@ -17,6 +18,7 @@ export default function SatLayout({ children }: { children: ReactNode }) {
           </nav>
           <UsageMeter />
         </header>
+        <PlanBanner />
         {children}
       </div>
     </div>

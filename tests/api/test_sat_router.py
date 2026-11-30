@@ -641,3 +641,59 @@ def test_a_student_can_remove_a_bad_ai_question_but_never_an_official_one(env):
     assert services.bank.get(gen) is None
     assert client.post("/api/sat/bank/question/official/remove").status_code == 409
     assert services.bank.get("official") is not None
+
+
+# ---- helper model settings ----------------------------------------------------------------------------------
+
+def test_the_helper_key_is_saved_but_never_sent_back(env):
+    client, services, _ = env
+    body = {"per_task": {}, "pin_all": None, "auth_mode": "claude_code", "helper": {"base_url": "https://x.example/v1", "model": "m", "api_key": "sk-very-secret-1234"}}
+    put = client.put("/api/sat/settings/routing", json=body).json()
+    assert put["helper"]["api_key"] == "" and put["helper"]["api_key_set"] is True
+    got = client.get("/api/sat/settings/routing").json()
+    assert "sk-very-secret-1234" not in json.dumps(got) and got["helper"]["api_key_set"] is True
+    assert sat_llm.load_routing().helper.api_key == "sk-very-secret-1234"
+    # saving again with the key box left empty keeps the saved key
+    again = {**body, "helper": {"base_url": "https://x.example/v1", "model": "m2", "api_key": ""}}
+    client.put("/api/sat/settings/routing", json=again)
+    assert sat_llm.load_routing().helper.api_key == "sk-very-secret-1234" and sat_llm.load_routing().helper.model == "m2"
+
+
+def test_removing_the_helper_forgets_the_key(env):
+    client, services, _ = env
+    client.put("/api/sat/settings/routing", json={"per_task": {}, "pin_all": None, "auth_mode": "claude_code", "helper": {"base_url": "https://x/v1", "model": "m", "api_key": "sk-abcdefghij"}})
+    client.put("/api/sat/settings/routing", json={"per_task": {}, "pin_all": None, "auth_mode": "claude_code", "helper": None})
+    assert sat_llm.load_routing().helper is None
+
+
+def test_the_presets_are_listed_and_the_helper_can_be_tested(env, monkeypatch):
+    client, services, _ = env
+    assert {"ollama", "gemini", "nvidia"} <= {p["id"] for p in client.get("/api/sat/settings/helper/presets").json()["presets"]}
+    from deeptutor.sat import helper as helper_mod
+    from deeptutor.sat.llm import Completion
+
+    async def fine(helper, system, messages, **kw):
+        return Completion(text="OK", model="gemma3", input_tokens=5, output_tokens=1)
+
+    monkeypatch.setattr(helper_mod, "call_helper", fine)
+    got = client.post("/api/sat/settings/helper/test", json={"base_url": "http://localhost:11434/v1", "model": "gemma3"}).json()
+    assert got == {"ok": True, "model": "gemma3"}
+
+    async def broken(helper, system, messages, **kw):
+        raise helper_mod.HelperError("The helper model could not be reached.")
+
+    monkeypatch.setattr(helper_mod, "call_helper", broken)
+    r = client.post("/api/sat/settings/helper/test", json={"base_url": "http://localhost:1/v1", "model": "m"})
+    assert r.status_code == 502 and "could not be reached" in r.json()["detail"]["hint"]
+
+
+def test_plan_status_says_when_the_plan_ran_out(env):
+    from deeptutor.sat import fallback
+
+    client, services, _ = env
+    fallback.clear()
+    assert client.get("/api/sat/plan-status").json()["limit_active"] is False
+    fallback.mark_limit()
+    got = client.get("/api/sat/plan-status").json()
+    fallback.clear()
+    assert got["limit_active"] is True and got["seconds_left"] > 0 and got["helper_set"] is False

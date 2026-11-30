@@ -80,7 +80,22 @@ export interface Explanation {
   model: string
   cached: boolean
 }
+export interface HelperSettings {
+  base_url: string
+  model: string
+  api_key: string
+  api_key_set?: boolean
+}
+export interface HelperPreset {
+  id: string
+  label: string
+  base_url: string
+  model: string
+  needs_key: boolean
+  help: string
+}
 export interface Routing {
+  helper?: HelperSettings | null
   per_task: Record<string, string>
   pin_all: string | null
   auth_mode: AuthMode

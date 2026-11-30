@@ -172,6 +172,11 @@ def _build_runtime_provider(
         max_tokens=llm_config.max_tokens,
         reasoning_effort=llm_config.reasoning_effort,
     )
+    if backend in ("claude_code", "chatgpt_cli", "grok_cli"):
+        # Plan-based providers can run out; a free helper model (if set up) keeps the tutor going.
+        from deeptutor.services.llm.provider_core.limit_fallback_provider import LimitFallbackProvider
+
+        provider = LimitFallbackProvider(provider)
     return provider
 
 

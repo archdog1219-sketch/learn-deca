@@ -88,3 +88,9 @@ def test_a_dont_know_answer_is_told_to_the_tutor_in_words():
                      choices=[Choice(label=c, text_latex=c) for c in "ABCD"])
     prompt = ExplanationService._prompt(q, DONT_KNOW)
     assert "did not know" in prompt and DONT_KNOW not in prompt.replace("did not know", "")
+
+
+def test_explanations_lead_with_the_answer_and_stay_short():
+    from deeptutor.sat.explain_base import BASE_SYSTEM
+
+    assert "no preamble" in BASE_SYSTEM and "100 words" in BASE_SYSTEM

@@ -1,5 +1,6 @@
 'use client'
 
+import { HelperEditor } from '@/features/sat/settings/HelperEditor'
 import { RoutingEditor } from '@/features/sat/settings/RoutingEditor'
 import { UsageMeter } from '@/features/sat/settings/UsageMeter'
 
@@ -11,6 +12,7 @@ export default function SatSettingsPage() {
         If you are not sure, leave this as it is. Under Advanced, smaller models answer faster and use less of your plan; the biggest one always asks before it runs.
       </p>
       <RoutingEditor />
+      <HelperEditor />
       <section className="space-y-2">
         <h2 className="text-lg font-semibold">Usage so far</h2>
         <UsageMeter />
