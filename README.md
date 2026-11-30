@@ -34,8 +34,19 @@ Learn DECA does **not** ship any DECA exam content. The questions in an official
 
 ## Install
 
-Download the installer for your computer from the project's **Releases** page and open it. The installers are **not signed**, so your computer will
-warn you the first time: that is expected. Check that the download came from this repository's Releases page. Then choose your AI in the first-run setup.
+Go to the **Releases** page on the right of this repository and download the file for your computer:
+
+| Your computer | Download |
+| --- | --- |
+| Mac with Apple chip (2020 or newer) | `Learn-DECA-MacOS-Apple-Silicon-v….dmg` |
+| Mac with an Intel chip | `Learn-DECA-MacOS-Intel-v….dmg` |
+| Windows | `Learn-DECA-Windows-v…-Setup.exe` (or the `-Portable.zip`) |
+
+Open it and follow the steps. You do not need Python, Node or any developer tools. The first time you open the app, your computer may warn you that it
+is from an unidentified developer, because the installers are not signed by Apple or Microsoft:
+**Mac:** right-click the app, choose *Open*, then *Open* again. **Windows:** choose *More info*, then *Run anyway*.
+The installers are built automatically on GitHub from this repository's source (see `.github/workflows/desktop-release.yml`), so what you download
+is what the code here builds. Then pick your AI in the first-run setup.
 
 ## Build it yourself
 

@@ -13,6 +13,8 @@ Do not open a public issue for a vulnerability. You should hear back within a we
 - **Websites cannot reach it.** Every request, including WebSocket connections, is refused if its `Host` is not a local
   name (this stops DNS rebinding) or if it carries an `Origin` that is not this computer (this stops a website you have
   open from sending requests or opening a chat connection). Tools like `curl` send no `Origin` and still work.
+- **No developer tools in the installed app.** The shortcuts and the right-click "Inspect" are switched off, and the window refuses to embed pages, open
+  other windows or go anywhere but its own pages. The server adds security headers to every page.
 - **The window is locked down.** Electron runs with `contextIsolation` and `sandbox` on and `nodeIntegration` off. It only
   navigates to its own pages; other links open in your normal browser. Only the app's own window may use the few
   desktop commands it exposes. The Electron features that let a local attacker run code as the app (`RunAsNode`,

@@ -6,9 +6,9 @@ import { agentMarker, edition, runtimeLayout, runtimePath, targetId } from '../s
 import { canonicalManifest, verifyManifest } from '../src/bundles.mjs';
 
 test('each build target is named in full and in short', () => {
-  assert.deepEqual(edition('darwin', 'arm64'), { full: 'DECA Tutor for MacOS with Apple Silicon', short: 'MacOS (Apple Silicon)' });
-  assert.deepEqual(edition('darwin', 'x64'), { full: 'DECA Tutor for MacOS with Intel Silicon', short: 'MacOS (Intel)' });
-  assert.deepEqual(edition('win32', 'x64'), { full: 'DECA Tutor for Windows', short: 'Windows' });
+  assert.deepEqual(edition('darwin', 'arm64'), { full: 'Learn DECA for MacOS with Apple Silicon', short: 'MacOS (Apple Silicon)' });
+  assert.deepEqual(edition('darwin', 'x64'), { full: 'Learn DECA for MacOS with Intel Silicon', short: 'MacOS (Intel)' });
+  assert.deepEqual(edition('win32', 'x64'), { full: 'Learn DECA for Windows', short: 'Windows' });
 });
 
 test('the user agent marker carries platform and architecture for the web UI', () => {

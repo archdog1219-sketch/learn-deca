@@ -6,6 +6,7 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { installBundle, bundleConfig, startupRuntime } from './bundles.mjs';
 import { externalURL } from './config.mjs';
+import { addSecurityHeaders, hardenWebContents } from './hardening.mjs';
 import { resolveLanguage, translate } from './i18n.mjs';
 import { WINDOWS, agentMarker, edition, targetId } from './platform.mjs';
 import { killTree } from './processes.mjs';
@@ -128,14 +129,14 @@ async function openContent(url) {
   hideContent();
   const origin = new URL(url).origin;
   view = new WebContentsView({ webPreferences: {
-    contextIsolation: true, sandbox: true, nodeIntegration: false, webSecurity: true,
+    contextIsolation: true, sandbox: true, nodeIntegration: false, webSecurity: true, devTools: !app.isPackaged,
     partition: 'persist:deeptutor',
   } });
   const content = view.webContents;
   content.setWindowOpenHandler(({ url: target }) => {
     if (target.startsWith(origin + '/') || target.startsWith(`blob:${origin}/`)) {
       return { action: 'allow', overrideBrowserWindowOptions: {
-        webPreferences: { contextIsolation: true, sandbox: true, nodeIntegration: false, webSecurity: true },
+        webPreferences: { contextIsolation: true, sandbox: true, nodeIntegration: false, webSecurity: true, devTools: !app.isPackaged },
       } };
     }
     if (externalURL(target)) void shell.openExternal(target);
@@ -394,6 +395,11 @@ else {
   const coreSession = session.fromPartition('persist:deeptutor');
   // The web UI reads this marker to name the client, e.g. "Learn DECA for MacOS with Apple Silicon".
   coreSession.setUserAgent(`${coreSession.getUserAgent()} ${agentMarker(app.getVersion())}`);
+  // Pages from the app's own server get extra security headers, and every page the app ever creates (now or later) is locked down:
+  // no developer tools in a packaged app, no embedded webviews, no navigation away from the app.
+  const isLocalPage = url => { try { return state.url ? new URL(url).origin === new URL(state.url).origin : false; } catch { return false; } };
+  addSecurityHeaders(coreSession, isLocalPage);
+  app.on('web-contents-created', (_event, contents) => hardenWebContents(contents, { isLocal: isLocalPage, packaged: app.isPackaged }));
   coreSession.setPermissionCheckHandler((_contents, permission) => permission === 'clipboard-sanitized-write');
   coreSession.setPermissionRequestHandler(async (contents, permission, callback, details) => {
     if (permission === 'clipboard-sanitized-write') return callback(true);
@@ -405,7 +411,7 @@ else {
     title: 'Learn DECA', width: 1360, height: 920, minWidth: 900, minHeight: 620,
     backgroundColor: BACKGROUND[ui.theme],
     ...(WINDOWS ? {} : { titleBarStyle: 'hiddenInset', trafficLightPosition: { x: 18, y: 16 } }),
-    webPreferences: { preload: path.join(sourceDirectory, 'preload.cjs'), contextIsolation: true, sandbox: true, nodeIntegration: false },
+    webPreferences: { preload: path.join(sourceDirectory, 'preload.cjs'), contextIsolation: true, sandbox: true, nodeIntegration: false, devTools: !app.isPackaged },
   });
   window.webContents.on('will-navigate', event => event.preventDefault());
   window.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
