@@ -71,9 +71,6 @@ Tests: `python -m pytest tests/sat tests/api/test_sat_router.py tests/api/test_s
 The desktop installers are built on GitHub's own machines from this source by `.github/workflows/desktop-release.yml`, so each download is exactly what this code
 builds. To build one locally, see `apps/desktop`. Contributions are welcome: read [CONTRIBUTING.md](CONTRIBUTING.md) first.
 
-## Credits and license
-
-Learn DECA started from the open-source [DeepTutor](https://github.com/HKUDS/DeepTutor) project (Apache License 2.0), whose chat engine and model connections it
-still uses. Everything specific to DECA, including the exam practice, mock exams, case studies, question bank, helper model and privacy filter, is new.
+## License
 
 Licensed under the Apache License 2.0. See [LICENSE](LICENSE), [NOTICE](NOTICE) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
