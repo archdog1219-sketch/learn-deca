@@ -612,10 +612,11 @@ class MockStartBody(BaseModel):
 @router.post("/exam/mock/start")
 async def mock_start(body: MockStartBody, services: SatServices = Services):
     """Draw a mock exam in the bank's own area mix. The timer lives in the page; nothing is stored until submit."""
-    quota = allocate(services.bank.counts_by_skill(), body.n)
+    # A mock is a rehearsal of the real exam, so it uses only questions from the sample exams, never the tutor's AI-made ones.
+    quota = allocate(services.bank.counts_by_skill(official_only=True), body.n)
     if not quota:
-        raise _error(404, "bank_empty", "No questions yet. Import a DECA sample exam in the Question bank.")
-    drawn = [q for skill, k in quota.items() for q in services.bank.pick([skill], exclude=set(), n=k)]
+        raise _error(404, "bank_empty", "No official-style questions yet. Import a DECA sample exam in the Question bank.")
+    drawn = [q for skill, k in quota.items() for q in services.bank.pick([skill], exclude=set(), n=k, official_only=True)]
     random.shuffle(drawn)
     return {"n": len(drawn), "minutes": body.minutes, "questions": [_public(q, services).model_dump() for q in drawn]}
 

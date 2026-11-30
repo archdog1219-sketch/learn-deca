@@ -181,7 +181,7 @@ export function PracticeSession({ mode, skillIds, domainId, track, review, onAns
           {!result.correct && result.attempt_id && mode === 'practice' && (
             <MistakeReason attemptId={result.attempt_id} />
           )}
-          {question && <OfficialExplanation questionId={question.id} result={result} />}
+          {question && <OfficialExplanation questionId={question.id} result={result} aiMade={question.generated} />}
           {question?.generated && (
             <button
               type="button"

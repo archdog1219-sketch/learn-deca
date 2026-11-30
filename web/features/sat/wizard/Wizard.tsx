@@ -1,5 +1,6 @@
 'use client'
 
+import { Loading } from '../Loading'
 import React, { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { satApi } from '../api'
@@ -30,7 +31,7 @@ export function Wizard() {
     }
   }, [])
 
-  if (!profile) return <p className="text-sm">Loading…</p>
+  if (!profile) return <Loading label="Opening your study space…" />
 
   const finish = async () => {
     await satApi.updateProfile({ onboarded: true })
