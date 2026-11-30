@@ -19,7 +19,7 @@ def test_the_scope_says_to_stay_on_topic_and_never_to_ask_which_subject():
     assert "only" in low and "decline" in low
     assert "never ask" in low and "subject" in low
     assert "not affiliated" in low and "brief" in low
-    assert len(DECA_SCOPE) < 1400                       # it is sent on every turn, so it has to stay short
+    assert len(DECA_SCOPE) < 1600                       # it is sent on every turn, so it has to stay short
 
 
 def test_every_system_prompt_carries_the_scope_right_after_the_identity():
@@ -114,6 +114,6 @@ def test_the_whole_system_prompt_stays_small_in_learn_deca(monkeypatch):
     lean = assembler.render(assembler.blocks(context=Ctx(), tool_manifest="- ask_user: ask the student a question"))
     monkeypatch.setenv("DECA_ALL_TOOLS", "1")
     full = assembler.render(assembler.blocks(context=Ctx(), tool_manifest=""))
-    assert len(lean) / 4 < 800, len(lean) / 4
+    assert len(lean) / 4 < 850, len(lean) / 4  # includes the short privacy rule
     assert len(lean) < 0.6 * len(full)
     assert "DECA" in lean

@@ -284,7 +284,9 @@ async def complete(
     """Ask the AI. If the student's plan has run out and a free helper is set up, the helper answers instead."""
     from deeptutor.sat import fallback
     from deeptutor.sat import helper as helper_mod
+    from deeptutor.sat.privacy import PRIVACY_RULE, scrub
 
+    system = f"{system}\n\n{PRIVACY_RULE}"
     routing = routing or load_routing()
     helper = _usable_helper(routing)
     can_fall_back = helper is not None and not images and os.environ.get("SAT_FAKE_LLM") != "1"
@@ -296,18 +298,22 @@ async def complete(
         (usage or UsageLog(sat_db_path())).add(task.value, "helper:" + done.model, in_tok, out_tok)
         return Completion(text=done.text, model="helper:" + done.model, input_tokens=in_tok, output_tokens=out_tok)
 
+    def clean(done: Completion) -> Completion:
+        done.text = scrub(done.text)  # nothing personal ever reaches the student, whatever the model said
+        return done
+
     if can_fall_back and fallback.limit_active():
         try:
-            return await via_helper()
+            return clean(await via_helper())
         except helper_mod.HelperError:
             pass  # helper is down too: try the main model once more below
     try:
-        return await _complete_main(task, system, messages, images=images, confirmed=confirmed, routing=routing, usage=usage, _client=_client, _cli_runner=_cli_runner, _helper_http=_helper_http)
+        return clean(await _complete_main(task, system, messages, images=images, confirmed=confirmed, routing=routing, usage=usage, _client=_client, _cli_runner=_cli_runner, _helper_http=_helper_http))
     except ClaudeUnavailable as exc:
         if exc.reason == "usage_limit" and can_fall_back:
             fallback.mark_limit()
             try:
-                return await via_helper()
+                return clean(await via_helper())
             except helper_mod.HelperError:
                 pass
         raise

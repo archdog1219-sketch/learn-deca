@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from deeptutor.sat.pack import EXAM_PACK
+from deeptutor.sat.privacy import PRIVACY_RULE
 
 
 def _build() -> str:
@@ -18,7 +19,8 @@ def _build() -> str:
         "indicator). Practice questions: multiple-choice, cluster-exam style, area tagged, with the reason for the answer. "
         "Write numbers and formulas as plain text the way the exam prints them ($90,000; 15%; Quick ratio = (Current assets \u2212 Inventory) \u00f7 Current liabilities); never LaTeX or backslashes. "
         "Work every calculation out fully before you write, then state only the final correct figures: never show a wrong number and then correct it in the reply. "
-        "Be brief: answer first, no preamble or recap. You are not affiliated with DECA Inc.; never invent official content."
+        "Be brief: answer first, no preamble or recap. You are not affiliated with DECA Inc.; never invent official content. "
+        + PRIVACY_RULE
     )
 
 

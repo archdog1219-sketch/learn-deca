@@ -55,7 +55,7 @@ async def test_a_usage_limit_error_hands_the_turn_to_the_helper_and_later_turns_
         seen.append(t)
 
     out = await p.chat_stream(MSGS, on_content_delta=delta)
-    assert out.content == "helper says hi" and seen == ["helper says hi"] and inner.calls == 1
+    assert out.content == "helper says hi" and "".join(seen) == "helper says hi" and inner.calls == 1
     assert (await p.chat(MSGS)).content == "helper says hi" and inner.calls == 1
 
 
@@ -83,3 +83,25 @@ async def test_a_dead_helper_leaves_the_original_error():
     p = LimitFallbackProvider(Inner(exc=RuntimeError("usage limit")), helper_loader=lambda: HELPER)
     with pytest.raises(RuntimeError):
         await p.chat(MSGS)
+
+
+# ---- nothing personal gets out ---------------------------------------------------------------------------------
+
+@pytest.mark.asyncio
+async def test_a_reply_that_contains_an_email_is_scrubbed_in_the_final_text_and_while_streaming():
+    class Leaky(Inner):
+        async def chat_stream(self, messages, on_content_delta=None, **kw):
+            for piece in ["Your email is jane", "doe@gm", "ail.com, ok? "]:
+                if on_content_delta:
+                    await on_content_delta(piece)
+            return LLMResponse(content="Your email is janedoe@gmail.com, ok? ")
+
+    seen = []
+
+    async def delta(t):
+        seen.append(t)
+
+    p = LimitFallbackProvider(Leaky(), helper_loader=lambda: None)
+    out = await p.chat_stream(MSGS, on_content_delta=delta)
+    assert "janedoe" not in out.content and "janedoe" not in "".join(seen) and "gmail" not in "".join(seen)
+    assert "".join(seen).startswith("Your email is [personal info removed]")
