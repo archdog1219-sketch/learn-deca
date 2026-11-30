@@ -721,3 +721,25 @@ def test_the_bank_can_be_browsed_without_revealing_answers(env):
     assert got["total"] == 2 and len(got["items"]) == 1 and "key" not in got["items"][0]
     assert client.get("/api/sat/bank/browse", params={"source": "ai"}).json()["total"] == 0
     assert client.get("/api/sat/bank/browse", params={"source": "nonsense"}).status_code == 422
+
+
+def test_areas_are_listed_with_counts_and_only_areas_from_your_questions_can_be_renamed(env):
+    from learndeca.sat.pack import register_area
+
+    client, services, _ = env
+    register_area("pr")
+    got = {a["id"]: a for a in client.get("/api/sat/areas").json()["areas"]}
+    assert got["pr"]["renamable"] is True and got["fi"]["renamable"] is False and got["pr"]["questions"] == 0
+    assert client.post("/api/sat/areas/pr/name", json={"name": "Promotion"}).status_code == 200
+    assert {a["id"]: a["name"] for a in client.get("/api/sat/areas").json()["areas"]}["pr"] == "Promotion"
+    assert client.post("/api/sat/areas/fi/name", json={"name": "Hacked"}).status_code == 404
+
+
+def test_the_cluster_is_saved_and_shapes_what_the_tutor_is_told(env):
+    from learndeca.sat.scope import deca_scope
+
+    client, *_ = env
+    assert client.get("/api/sat/profile").json()["cluster"] == "Finance"
+    got = client.post("/api/sat/profile", json={"cluster": "Marketing"}).json()
+    assert got["cluster"] == "Marketing" and "Marketing" in got["clusters"]
+    assert "preparing for the Marketing career cluster" in deca_scope()

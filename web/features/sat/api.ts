@@ -73,8 +73,11 @@ export const satApi = {
     onboarded?: boolean
     auth_mode?: string
     tutor_style?: string
+    cluster?: string
   }) =>
     call<SatProfile>('/profile', send('POST', body)),
+  areas: () => call<{ areas: { id: string; name: string; domain: string; questions: number; renamable: boolean }[] }>('/areas'),
+  nameArea: (id: string, name: string) => call<{ ok: boolean }>(`/areas/${encodeURIComponent(id)}/name`, send('POST', { name })),
   startBankImport: (file: File, confirmedOpus: boolean) => {
     const form = new FormData()
     form.append('file', file)

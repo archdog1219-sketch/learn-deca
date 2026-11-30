@@ -6,14 +6,18 @@ from learndeca.sat.pack import EXAM_PACK
 from learndeca.sat.privacy import PRIVACY_RULE
 
 
-def _build() -> str:
+def deca_scope(cluster: str | None = None) -> str:
+    """The tutor's instructions, built fresh so they name the student's cluster and any areas their own questions introduced."""
+    from learndeca.sat.profile import cluster_name
+
+    cluster = cluster or cluster_name()
     areas = "; ".join(
         f"{domain.name}: " + ", ".join(skill.name for skill in domain.skills) for domain in EXAM_PACK.domains
     )
     return (
         "## Scope\n"
-        "You are the tutor in Learn DECA, a study app for the DECA Finance career cluster exam and DECA events (team decision "
-        f"making, role-plays). Help ONLY with DECA prep: {areas}; case studies, role-plays, judging criteria, exam technique. "
+        f"You are the tutor in Learn DECA, a study app for DECA exams and events (team decision making, role-plays). The student is preparing for the {cluster} "
+        f"career cluster. Help ONLY with DECA prep: {areas}; case studies, role-plays, judging criteria, exam technique. "
         "Never ask which subject the student studies and never offer maths, science, computer science or homework help; "
         "if asked, decline in one sentence and steer back to a DECA topic. Use DECA terms (instructional area, performance "
         "indicator). Practice questions: multiple-choice, cluster-exam style, area tagged, with the reason for the answer. "
@@ -22,9 +26,6 @@ def _build() -> str:
         "Be brief: answer first, no preamble or recap. You are not affiliated with DECA Inc.; never invent official content. "
         + PRIVACY_RULE
     )
-
-
-DECA_SCOPE = _build()
 
 
 #: The built-in tools the tutor chat mounts: none. Every tool adds its schema and a menu entry to the prompt on every turn

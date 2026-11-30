@@ -35,8 +35,14 @@ class Generated:
     problems: list[str] = field(default_factory=list)
 
 
-SYSTEM = (
-    "You write multiple-choice questions in the style of the DECA Finance career cluster exam. Reply with ONLY JSON: "
+def _system() -> str:
+    from learndeca.sat.profile import cluster_name
+
+    return _SYSTEM.replace("{cluster}", cluster_name())
+
+
+_SYSTEM = (
+    "You write multiple-choice questions in the style of the DECA {cluster} career cluster exam. Reply with ONLY JSON: "
     '{"questions": [{"stem_latex": str, "difficulty": "easy"|"medium"|"hard", "indicator": "XX: a performance indicator in a few words", '
     '"choices": [{"label": "A", "text_latex": str}, ... four choices A to D], "key": "A"|"B"|"C"|"D", '
     '"rationale_text": "2 or 3 sentences: why the key is right and which tempting choice is the trap"}]}. '
@@ -78,7 +84,7 @@ async def generate_questions(llm, bank: BankStore, skill_id: str, n: int) -> Gen
         raise GenerateError("That isn't one of the exam areas.") from None
     n = max(1, min(MAX_BATCH, int(n)))
     ask = f"Write {n} new questions for the instructional area '{skill.name}' (id {skill.id}). Mix the difficulties."
-    done = await llm(SatTask.QUESTION_GENERATE, SYSTEM, [{"role": "user", "content": ask}])
+    done = await llm(SatTask.QUESTION_GENERATE, _system(), [{"role": "user", "content": ask}])
     blob = outer_json_object(done.text)
     try:
         items = json.loads(blob)["questions"] if blob else None

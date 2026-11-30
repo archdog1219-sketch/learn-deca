@@ -2,17 +2,19 @@
 
 import Link from 'next/link'
 import { StartHere } from '@/features/sat/home/StartHere'
+import { useCluster } from '@/features/sat/useCluster'
 import { MistakePanel } from '@/features/sat/home/MistakePanel'
 import { SkillMapView } from '@/features/sat/home/SkillMapView'
 
 export default function SatHomePage() {
+  const cluster = useCluster()
   return (
     <div className="space-y-8">
       <div className="flex items-center justify-between">
         <h1 className="text-xl font-semibold">Your progress</h1>
         <div className="flex flex-wrap gap-2">
           {[
-            ['finance', 'Study finance'],
+            ['finance', `Study ${cluster}`],
             ['core', 'Study foundations'],
             ['mixed', 'Study everything'],
           ].map(([section, label]) => (

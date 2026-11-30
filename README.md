@@ -1,6 +1,7 @@
 # Learn DECA
 
-**Practice for the DECA Finance exam with an AI tutor that runs on the account you already have.**
+**Practice for any DECA career-cluster exam with an AI tutor that runs on the account you already have.**
+Finance, Marketing, Hospitality and Tourism, Business Management and Administration, Entrepreneurship, Personal Financial Literacy: you choose your cluster and import your own sample exam.
 Free to use, private by design, and everything you do stays on your own computer.
 
 > Learn DECA is an independent study tool made by a student. It is not made, endorsed or sponsored by DECA Inc.
@@ -15,10 +16,17 @@ Free to use, private by design, and everything you do stays on your own computer
   and go through what you got wrong.
 - **Rehearse case studies.** The tutor writes a realistic business case. You write your answer and get scored on four judging criteria, with your own numbers
   checked against the case.
-- **Build your own bank.** Import a sample exam PDF you are allowed to use (it is read on your computer, with no AI), or have the tutor write practice
+- **Build your own bank.** Import a sample exam PDF for your cluster that you are allowed to use (it is read on your computer, with no AI), or have the tutor write practice
   questions. AI-written questions are labelled and never appear in mock exams.
 - **Keep going when your AI plan runs out.** Connect a free helper (a model on your own computer, or a free key) and hints, short explanations and the tutor
   keep working until your plan resets.
+
+## Works for every cluster
+
+Learn DECA is not tied to one exam. In **Settings** you pick your cluster, and the questions you import decide the rest: every DECA question carries a performance-indicator
+code (such as `FI:093` or `MP:012`), and the first two letters name its instructional area. The app files each question under its area, and when it meets a code it
+has not seen, it creates that area for you (you can rename it). Practice, review, mock exams, progress and the tutor then work for that exam, and the tutor and the
+case studies it writes are aimed at your cluster. The Finance and business-core areas come built in; every other cluster's areas appear as you import.
 
 ## Get it
 

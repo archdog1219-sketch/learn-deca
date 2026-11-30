@@ -41,7 +41,7 @@ async def test_a_case_is_generated_with_a_scenario_issues_tasks_and_areas():
     assert case.title.startswith("Riverbend") and len(case.issues) == 2 and case.areas == ["fi", "cr"]
     task, system, messages, _ = llm.calls[0]
     assert task == SatTask.CASE_GENERATE and "credit unions" in messages[-1]["content"]
-    assert "Financial Services Team Decision Making" in system
+    assert "Team Decision Making" in system
 
 
 @pytest.mark.asyncio

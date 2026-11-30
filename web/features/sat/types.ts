@@ -10,6 +10,9 @@ export interface SatProfile {
   source: string | null
   auth_mode: AuthMode
   tutor_style: string
+  /** The DECA career cluster being studied, and the choices offered. */
+  cluster?: string
+  clusters?: string[]
   styles: Record<string, { label: string; blurb: string }>
   claude: ClaudeStatus
   /** Sign-in status of the ChatGPT and Grok command-line apps. */

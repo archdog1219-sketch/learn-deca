@@ -19,7 +19,7 @@ from typing import Any
 from learndeca.capabilities.protocol import PromptBlock
 from learndeca.core.context import UnifiedContext
 from learndeca.runtime.agentic.tool_dispatch import MAX_PARALLEL_TOOL_CALLS
-from learndeca.sat.scope import DECA_SCOPE, lean_tools_enabled
+from learndeca.sat.scope import deca_scope, lean_tools_enabled
 from learndeca.services.prompt.language import append_language_directive
 
 # These facts can change between turns without changing the tutor's rules.
@@ -131,7 +131,7 @@ class LoopPromptAssembler:
     ) -> list[PromptBlock]:
         blocks: list[PromptBlock] = list(self.foundation_blocks(context))
         # Learn DECA is for DECA preparation only. The same standing instruction goes to whichever model is connected.
-        blocks.append(PromptBlock("deca_scope", DECA_SCOPE))
+        blocks.append(PromptBlock("deca_scope", deca_scope()))
         # Shared runtime constraint, including loops with their own foundation
         # (mastery). Render from the dispatcher's limit so the prompt cannot drift.
         tool_call_policy = self._t("tool_call_policy")

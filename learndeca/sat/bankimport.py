@@ -23,15 +23,17 @@ from learndeca.sat.db import connect, sat_db_path
 from learndeca.sat.llm import SatTask
 from learndeca.sat.pack import EXAM_PACK
 
-_SKILLS = "\n".join(f"- {s.id}: {s.name}" for s in EXAM_PACK.skills())
-SYSTEM = (
-    "Extract every complete multiple-choice business or finance exam question from the provided pages as a JSON "
-    'array (and nothing else). Each item: {"skill_id": str, "kind": "mcq", "difficulty": null, "passage_latex": null, '
-    '"stem_latex": str, "choices": [{"label": "A", "text_latex": str}], "key": str, "rationale_text": str|null}. '
-    "Write formulas and numbers as plain text exactly as printed (dollar amounts as $90,000), never LaTeX. "
-    "Use the answer key shown in the document; if none is shown, set key to an empty string. "
-    f"skill_id must be one of:\n{_SKILLS}"
-)
+def _system() -> str:
+    """The reading instructions, naming every area as it stands now (areas found in earlier imports included)."""
+    skills = "\n".join(f"- {s.id}: {s.name}" for s in EXAM_PACK.skills())
+    return (
+        "Extract every complete multiple-choice business or finance exam question from the provided pages as a JSON "
+        'array (and nothing else). Each item: {"skill_id": str, "kind": "mcq", "difficulty": null, "passage_latex": null, '
+        '"stem_latex": str, "choices": [{"label": "A", "text_latex": str}], "key": str, "rationale_text": str|null}. '
+        "Write formulas and numbers as plain text exactly as printed (dollar amounts as $90,000), never LaTeX. "
+        "Use the answer key shown in the document; if none is shown, set key to an empty string. "
+        f"skill_id must be one of:\n{skills}"
+    )
 
 
 @dataclass
@@ -145,11 +147,11 @@ async def parse_bank_pdf(
             else:
                 if plan.has_text:
                     body = "\n\n".join(f"--- page {i + 1} ---\n{texts[i]}" for i in plan.pages)
-                    done = await llm(SatTask.PDF_PARSE, SYSTEM, [{"role": "user", "content": body}], confirmed=confirmed_opus)
+                    done = await llm(SatTask.PDF_PARSE, _system(), [{"role": "user", "content": body}], confirmed=confirmed_opus)
                 else:
                     png = await asyncio.to_thread(_render_png, pdf_path, plan.pages[0])
                     done = await llm(
-                        SatTask.IMPORT_VISION, SYSTEM,
+                        SatTask.IMPORT_VISION, _system(),
                         [{"role": "user", "content": f"Extract the questions on {label} (image attached)."}],
                         images=[png],
                     )

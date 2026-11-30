@@ -1,6 +1,6 @@
 # Learn DECA: user guide
 
-Learn DECA helps you prepare for the DECA Finance career cluster exam. It is free. It uses the AI account you already have, and keeps everything you do on your own computer.
+Learn DECA helps you prepare for DECA exams in any career cluster (Finance, Marketing, Hospitality and Tourism, Business Management and Administration, Entrepreneurship and more). It is free. It uses the AI account you already have, and keeps everything you do on your own computer.
 
 ## 1. Install
 
@@ -38,17 +38,24 @@ Everything except the tutor, explanations and question-writing works with no AI 
 or a free Gemini, Groq or NVIDIA key. Click **Test it**, then **Save**. Hints and short explanations then use the helper, and if your plan runs out the helper
 takes over until it resets. A hosted helper (Gemini and the others) receives the text of your questions, so use Ollama if that matters to you.
 
-## 3. Fill your question bank
+## 3. Choose your cluster
+
+Open **Your AI** at the top, then **Your DECA cluster**, and pick the cluster you are preparing for (or type another event's name). The tutor, the practice questions it writes and the case
+studies then aim at your exam.
+
+## 4. Fill your question bank
 
 The app starts with no exam questions, because the questions in DECA sample exams belong to their publishers. Two ways to get questions:
 
-- **Import a sample exam you have the right to use.** Go to **Question bank**, choose the PDF and add it. It is read on your own computer, with no AI.
+- **Import a sample exam you have the right to use.** Go to **Question bank**, choose the PDF for your cluster and add it. It is read on your own computer, with no AI.
+  Every question's performance-indicator code (such as `MP:012`) names its exam area. Areas the app has not seen before are created for you and listed under **Name your exam areas**: rename them
+  (for example MP to Market Planning) so you and the tutor can tell them apart.
 - **Make more questions.** On **Question bank**, choose an exam area and how many, then **Make questions**. The tutor writes exam-style questions.
   They are labelled **AI-made** and are never used in mock exams. If one looks wrong, use **Remove** (in the bank list or after answering it).
 
 **What is in your bank** lets you search and filter by area and by AI-made, and remove AI-made questions.
 
-## 4. Study
+## 5. Study
 
 - **Progress.** Your accuracy by exam area, and the reasons you give for missing questions. Start with *Study finance*, *Study foundations* or *Study everything*.
 - **Practice.** One question at a time. After you answer you see the right answer and any official explanation. **Explain** asks the tutor why, in plain words,
@@ -60,7 +67,7 @@ The app starts with no exam questions, because the questions in DECA sample exam
   The scoring is our own reconstruction of how judges think, not DECA's official rubric.
 - **Chat.** Ask the tutor anything about DECA prep. It stays on DECA topics, and it will not share personal information.
 
-## 5. Your data and privacy
+## 6. Your data and privacy
 
 - Your answers, progress and chats are stored on your computer only:
   - **Mac:** `~/Library/Application Support/DECA Tutor/`
@@ -69,7 +76,7 @@ The app starts with no exam questions, because the questions in DECA sample exam
 - Questions you send to the tutor go to your own AI provider, and to your helper if you set one. Nothing is sent to the people who made Learn DECA.
 - Don't type other people's personal details into the chat.
 
-## 6. If something goes wrong
+## 7. If something goes wrong
 
 | Problem | What to try |
 | --- | --- |
@@ -82,6 +89,6 @@ The app starts with no exam questions, because the questions in DECA sample exam
 
 Report problems at the **Issues** tab. For a security problem, use the **Security** tab and choose **Report a vulnerability**, not a public issue.
 
-## 7. Not affiliated
+## 8. Not affiliated
 
 Learn DECA is an independent study tool made by a student. It is not made, endorsed or sponsored by DECA Inc. "DECA" is a trademark of DECA Inc.

@@ -1,5 +1,6 @@
 'use client'
 
+import { useCluster } from '@/features/sat/useCluster'
 import { CalendarDays } from 'lucide-react'
 
 import { useId, useState, startTransition, type ReactNode } from 'react'
@@ -227,6 +228,7 @@ export function CategoryBody({
   learningSessions?: LearningSessions
 }) {
   const { t } = useTranslation()
+  const cluster = useCluster()
   if (collapsed) return null
   return (
     <div
@@ -237,7 +239,7 @@ export function CategoryBody({
     >
       {nav.category === 'home' && (
         <>
-          <Section title="DECA Finance">
+          <Section title={`DECA ${cluster}`}>
             <NavigationRow href="/sat/home" label="Progress" icon={LayoutDashboard} />
             <NavigationRow href="/sat/practice" label="Practice" icon={Target} />
             <NavigationRow href="/sat/mock" label="Mock exam" icon={Timer} />

@@ -114,6 +114,7 @@ class ProfileUpdate(BaseModel):
     source: str | None = None
     auth_mode: Literal["claude_code", "api_key", "chatgpt_cli", "grok_cli"] | None = None
     tutor_style: str | None = None
+    cluster: str | None = Field(default=None, max_length=60)
 
     @field_validator("tutor_style")
     @classmethod
@@ -127,7 +128,7 @@ def _profile_payload() -> dict:
     p, routing, status = sat_profile.load_profile(), sat_llm.load_routing(), check_claude_code()
     return {
         "onboarded": p.onboarded, "source": p.source, "auth_mode": routing.auth_mode,
-        "tutor_style": p.tutor_style,
+        "tutor_style": p.tutor_style, "cluster": sat_profile.cluster_name(), "clusters": list(sat_profile.CLUSTERS),
         "styles": {k: {"label": v["label"], "blurb": v["blurb"]} for k, v in STYLES.items()},
         "claude": {"installed": status.installed, "logged_in": status.logged_in, "detail": status.detail},
         "subscriptions": {mode: vars(check_subscription(mode)) for mode in ("chatgpt_cli", "grok_cli")},
@@ -148,6 +149,8 @@ async def set_profile(body: ProfileUpdate):
         p.source = body.source
     if body.tutor_style is not None:
         p.tutor_style = body.tutor_style
+    if body.cluster is not None and " ".join(body.cluster.split()):
+        p.cluster = " ".join(body.cluster.split())[:60]
     sat_profile.save_profile(p)
     if body.auth_mode is not None:
         routing = sat_llm.load_routing()
@@ -709,6 +712,30 @@ async def case_review(body: CaseReviewBody, services: SatServices = Services):
 class GenerateBody(BaseModel):
     skill_id: str
     n: int = Field(default=5, ge=1, le=50)
+
+
+class AreaName(BaseModel):
+    name: str = Field(min_length=1, max_length=60)
+
+
+@router.get("/areas")
+async def list_areas(services: SatServices = Services):
+    """Every exam area, with how many questions it has. Areas found in the student's own questions can be renamed."""
+    from learndeca.sat.pack import CUSTOM_DOMAIN_NAME, load_custom_areas
+
+    counts = services.bank.counts_by_skill()
+    custom = load_custom_areas()
+    return {"areas": [{"id": s.id, "name": s.name, "domain": d.name, "questions": counts.get(s.id, 0), "renamable": s.id in custom and d.name == CUSTOM_DOMAIN_NAME}
+                      for d in EXAM_PACK.domains for s in d.skills]}
+
+
+@router.post("/areas/{area_id}/name")
+async def name_area(area_id: str, body: AreaName):
+    from learndeca.sat.pack import rename_area
+
+    if not rename_area(area_id, body.name):
+        raise _error(404, "unknown_area", "Only areas found in your own questions can be renamed.")
+    return {"ok": True}
 
 
 @router.get("/bank/browse")

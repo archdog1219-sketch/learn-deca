@@ -2,10 +2,12 @@
 
 import React, { useEffect, useState } from 'react'
 import Link from 'next/link'
+import { useCluster } from '../useCluster'
 import { satApi } from '../api'
 
 /** Shown until the first answer: what to do first, so a new student is never left looking at empty bars. */
 export function StartHere() {
+  const cluster = useCluster()
   const [empty, setEmpty] = useState(false)
   useEffect(() => {
     satApi
@@ -23,7 +25,7 @@ export function StartHere() {
       <ol className="m-0 list-decimal space-y-1 pl-5 text-[15px]">
         <li>
           <Link href="/sat/practice?section=finance" className="font-medium underline">
-            Practice Finance questions
+            {`Practice ${cluster} questions`}
           </Link>{' '}
           and read the explanation after each one.
         </li>

@@ -4,7 +4,9 @@ from __future__ import annotations
 
 from learndeca.agents.loop.prompt_blocks import LoopPromptAssembler
 from learndeca.sat.pack import EXAM_PACK
-from learndeca.sat.scope import DECA_SCOPE
+from learndeca.sat.scope import deca_scope
+
+DECA_SCOPE = deca_scope()
 
 
 def test_the_scope_names_the_exam_and_every_instructional_area():

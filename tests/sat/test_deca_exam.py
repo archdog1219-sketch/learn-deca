@@ -86,8 +86,8 @@ def test_dollar_signs_and_blanks_are_escaped_so_they_do_not_become_math_or_markd
     assert "\\$1,200" in q.stem_latex and "\\_\\_\\_\\_\\_" in q.stem_latex
 
 
-def test_an_area_code_we_do_not_know_files_under_other_topics():
-    assert by_number(parse_deca_pages(PAGES, source_name="s.pdf").questions)[3].skill_id == "other"
+def test_an_area_code_we_do_not_know_becomes_an_area_of_its_own():
+    assert by_number(parse_deca_pages(PAGES, source_name="s.pdf").questions)[3].skill_id == "zz"
 
 
 def test_ids_are_stable_across_reads_and_differ_between_questions():
@@ -130,7 +130,7 @@ def test_import_reads_a_real_pdf_into_the_bank_and_reports_progress(tmp_path):
     result = import_deca_exam(pdf, store, progress=lambda done, total, added: seen.append((done, total, added)))
     assert result.added == 3 and result.problems == []
     assert seen and seen[-1][2] == 3
-    assert store.counts_by_skill() == {"pd": 1, "fi": 1, "other": 1}
+    assert store.counts_by_skill() == {"pd": 1, "fi": 1, "zz": 1}
     got = store.get(result.question_ids[1])
     assert got.indicator == "FI:093 Explain the nature of balance sheets" and got.key == "C"
 
@@ -141,3 +141,10 @@ def test_importing_the_same_exam_twice_adds_nothing_new(tmp_path):
     assert import_deca_exam(pdf, store).added == 3
     assert import_deca_exam(pdf, store).added == 0
     assert sum(store.counts_by_skill().values()) == 3
+
+
+def test_a_sample_exam_for_another_cluster_files_its_questions_under_new_areas():
+    from learndeca.sat.pack import EXAM_PACK
+
+    q = by_number(parse_deca_pages(PAGES, source_name="s.pdf").questions)[3]
+    assert q.skill_id == "zz" and EXAM_PACK.skill("zz").name == "ZZ"   # not "other": the area exists now and can be renamed

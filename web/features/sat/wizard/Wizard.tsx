@@ -57,7 +57,7 @@ export function Wizard() {
         <section className="space-y-4">
           <h2 className="text-lg font-semibold">Add your sample exam</h2>
           <p className="text-sm text-[var(--muted-foreground,#6b7280)]">
-            Choose the DECA Finance cluster sample exam PDF (the one that includes its answer key). It is read on
+            Choose a DECA sample exam PDF for your cluster (the one that includes its answer key). It is read on
             your computer, so it costs no Claude usage. You can add more exams later in the Question bank.
           </p>
           <BankUploader />

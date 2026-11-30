@@ -2,14 +2,15 @@
 
 import React from 'react'
 import type { PracticeTrack } from '../types'
-
-const CHOICES: { track: PracticeTrack; title: string; blurb: string }[] = [
-  { track: 'finance', title: 'Study finance', blurb: 'Financial Analysis, Financial-Information Management, Risk Management, Economics and Business Law.' },
-  { track: 'core', title: 'Study business foundations', blurb: 'Professional Development, Emotional Intelligence, Communication, Customer Relations, Operations and more.' },
-  { track: 'mixed', title: 'Study everything', blurb: 'The whole Finance cluster exam, finance first, then the foundations.' },
-]
+import { useCluster } from '../useCluster'
 
 export function TrackSetup({ onStart }: { onStart: (track: PracticeTrack) => void }) {
+  const cluster = useCluster()
+  const CHOICES: { track: PracticeTrack; title: string; blurb: string }[] = [
+    { track: 'finance', title: `Study ${cluster}`, blurb: `The exam areas for your cluster, including any found in the questions you imported.` },
+    { track: 'core', title: 'Study business foundations', blurb: 'Professional Development, Emotional Intelligence, Communication, Customer Relations, Operations and more.' },
+    { track: 'mixed', title: 'Study everything', blurb: `The whole ${cluster} exam: your cluster's areas first, then the foundations.` },
+  ]
   return (
     <section aria-label="Choose what to practice" className="space-y-4">
       <p className="text-sm text-[var(--muted-foreground,#6b7280)]">

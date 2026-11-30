@@ -312,3 +312,15 @@ def _isolate_usage_ledger(monkeypatch, tmp_path):
     from learndeca.services.llm import usage_ledger
 
     monkeypatch.setattr(usage_ledger, "ledger_path", lambda: tmp_path / "usage.sqlite3")
+
+
+@pytest.fixture(autouse=True)
+def _private_exam_areas(tmp_path, monkeypatch):
+    """Areas found in imported questions are saved to a settings file; a test must never write the real one."""
+    try:
+        from learndeca.sat import pack as _pack
+    except Exception:  # pragma: no cover - the exam package is not importable in this environment
+        yield
+        return
+    monkeypatch.setattr(_pack, "_areas_path", lambda: tmp_path / "sat_areas.json")
+    yield

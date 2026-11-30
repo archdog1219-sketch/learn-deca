@@ -18,7 +18,7 @@ import threading
 import pypdfium2 as pdfium
 
 from learndeca.sat.bank import BankQuestion, BankStore, Choice
-from learndeca.sat.pack import EXAM_PACK
+from learndeca.sat.pack import register_area
 
 _QUESTION_HEADER = re.compile(r"^Test\s+(\d+)\b.*\bEXAM\s+\d+\s*$", re.I)
 _KEY_HEADER = re.compile(r"^Test\s+(\d+)\b.*\bEXAM\s*[—–-]+\s*KEY\b", re.I)
@@ -29,7 +29,6 @@ _KEY_START = re.compile(r"^(\d{1,3})\.\s+([A-D])\s*$")
 _SOURCE = re.compile(r"^SOURCE:\s*(.*)$")
 _INDICATOR = re.compile(r"^([A-Z]{2}):(\d{3})\s*(.*)$")
 _MD_SPECIAL = re.compile(r"([\\`*_$<>~|#\[\]])")
-_KNOWN_AREAS = {s.id for s in EXAM_PACK.skills()}
 OTHER = "other"
 
 
@@ -132,7 +131,7 @@ def parse_deca_pages(pages: list[str], *, source_name: str) -> DecaResult:
     if not keys:
         result.problems.append("No answer key found. Is this a DECA sample exam PDF that includes its key?")
         return result
-    source = f"DECA Finance sample exam (Test {test_no})" if test_no else f"DECA exam {source_name}"
+    source = f"DECA sample exam (Test {test_no})" if test_no else f"DECA exam {source_name}"
     for n, q in _parse_questions(question_lines).items():
         if len(q["choices"]) != 4:
             result.problems.append(f"Question {n}: expected 4 choices, found {len(q['choices'])}; skipped.")
@@ -143,11 +142,12 @@ def parse_deca_pages(pages: list[str], *, source_name: str) -> DecaResult:
             continue
         stem = _md(_join(q["stem"]))
         choices = [Choice(label=label, text_latex=_md(_join(parts))) for label, parts in q["choices"]]
-        area = key["indicator"][:2].lower() if key["indicator"] else OTHER
+        # A two-letter prefix the app has not seen (any other DECA cluster's areas) becomes an area of its own, named by its code until the student renames it.
+        area = (register_area(key["indicator"][:2]) if key["indicator"] else None) or OTHER
         digest = hashlib.sha1("|".join([stem, *[c.text_latex for c in choices]]).encode()).hexdigest()[:10]
         result.questions.append(
             BankQuestion(
-                id=f"deca-{digest}", skill_id=area if area in _KNOWN_AREAS else OTHER, kind="mcq", stem_latex=stem,
+                id=f"deca-{digest}", skill_id=area, kind="mcq", stem_latex=stem,
                 choices=choices, key=key["key"], source=source,
                 rationale_text=_md(key["rationale"]) or None, indicator=key["indicator"],
             )

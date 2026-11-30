@@ -1,5 +1,6 @@
 'use client'
 
+import { ClusterEditor } from '@/features/sat/settings/ClusterEditor'
 import { HelperEditor } from '@/features/sat/settings/HelperEditor'
 import { RoutingEditor } from '@/features/sat/settings/RoutingEditor'
 import { UsageMeter } from '@/features/sat/settings/UsageMeter'
@@ -11,6 +12,7 @@ export default function SatSettingsPage() {
       <p className="text-sm text-[var(--muted-foreground,#6b7280)]">
         If you are not sure, leave this as it is. Under Advanced, smaller models answer faster and use less of your plan; the biggest one always asks before it runs.
       </p>
+      <ClusterEditor />
       <RoutingEditor />
       <HelperEditor />
       <section className="space-y-2">

@@ -125,7 +125,7 @@ it('says so when every area is mastered or skipped', () => {
 it('starts from three clear choices', () => {
   const onStart = vi.fn()
   render(<TrackSetup onStart={onStart} />)
-  for (const name of ['Study finance', 'Study business foundations', 'Study everything']) fireEvent.click(screen.getByRole('button', { name: new RegExp(name) }))
+  for (const name of ['Study Finance', 'Study business foundations', 'Study everything']) fireEvent.click(screen.getByRole('button', { name: new RegExp(name) }))
   expect(onStart.mock.calls).toEqual([['finance'], ['core'], ['mixed']])
 })
 
@@ -193,7 +193,7 @@ it('opens on the three choices, and once you start only the roadmap and the ques
   api.next.mockResolvedValue(question)
   api.profile.mockResolvedValue({ tutor_style: 'coach', styles: { coach: { label: 'Coach', blurb: '' } } })
   render(<PracticePage />)
-  fireEvent.click(await screen.findByRole('button', { name: /Study finance/ }))
+  fireEvent.click(await screen.findByRole('button', { name: /Study Finance/ }))
   expect(await screen.findByText('Course mastery: 12%')).toBeInTheDocument()
   await screen.findByText(/option A/)
   expect(api.mastery).toHaveBeenLastCalledWith('finance')
