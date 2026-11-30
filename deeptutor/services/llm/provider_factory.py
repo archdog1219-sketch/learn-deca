@@ -173,7 +173,8 @@ def _build_runtime_provider(
         reasoning_effort=llm_config.reasoning_effort,
     )
     if backend in ("claude_code", "chatgpt_cli", "grok_cli"):
-        # Plan-based providers can run out; a free helper model (if set up) keeps the tutor going.
+        # These run through the student's own signed-in account, so the model can see details such as its email. Every reply is scrubbed of
+        # personal details, and when the plan runs out a free helper model (if set up) takes over.
         from deeptutor.services.llm.provider_core.limit_fallback_provider import LimitFallbackProvider
 
         provider = LimitFallbackProvider(provider)

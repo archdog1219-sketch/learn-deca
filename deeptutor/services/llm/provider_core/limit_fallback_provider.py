@@ -53,6 +53,34 @@ class LimitFallbackProvider(LLMProvider):
         return LLMResponse(content=done.text, finish_reason="stop", usage=usage)
 
     async def _run(self, method: str, messages: list[dict[str, Any]], kwargs: dict[str, Any]) -> LLMResponse:
+        """Run the turn with nothing personal allowed out: text is scrubbed as it streams and again in the final reply."""
+        from deeptutor.sat.privacy import StreamScrubber, scrub
+
+        scrubbers: dict[str, tuple[StreamScrubber, Any]] = {}
+        for name in ("on_content_delta", "on_reasoning_delta"):
+            original = kwargs.get(name)
+            if original is not None:
+                scrubbers[name] = (StreamScrubber(), original)
+
+                async def safe(piece: str, _name: str = name) -> None:
+                    scrubber, send = scrubbers[_name]
+                    out = scrubber.feed(piece)
+                    if out:
+                        await send(out)
+
+                kwargs = {**kwargs, name: safe}
+        result = await self._run_unscrubbed(method, messages, kwargs)
+        for scrubber, send in scrubbers.values():
+            tail = scrubber.flush()
+            if tail:
+                await send(tail)
+        if result.content:
+            result.content = scrub(result.content)
+        if getattr(result, "reasoning_content", None):
+            result.reasoning_content = scrub(result.reasoning_content)
+        return result
+
+    async def _run_unscrubbed(self, method: str, messages: list[dict[str, Any]], kwargs: dict[str, Any]) -> LLMResponse:
         from deeptutor.sat import fallback
 
         helper = self._helper()
