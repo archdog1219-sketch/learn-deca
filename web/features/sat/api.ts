@@ -16,6 +16,7 @@ import type {
   MistakeSummary,
   PublicQuestion,
   Routing,
+  HelperPreset,
   SatProfile,
   SkillRow,
   UsageTotals,
@@ -90,6 +91,7 @@ export const satApi = {
   generateQuestions: (skill_id: string, n: number) =>
     call<{ added: number; ids: string[]; problems: string[] }>('/bank/generate', send('POST', { skill_id, n })),
   removeQuestion: (id: string) => call<{ removed: boolean }>(`/bank/question/${encodeURIComponent(id)}/remove`, send('POST', {})),
+  planStatus: () => call<{ limit_active: boolean; seconds_left: number; helper_set: boolean }>('/plan-status'),
   bankCounts: () => call<Record<string, number>>('/bank/counts'),
   skillMap: () => call<{ skills: SkillRow[] }>('/skillmap'),
   diagnostic: () =>
@@ -121,6 +123,8 @@ export const satApi = {
   unskipDomain: (domainId: string) =>
     call<{ ok: boolean }>('/mastery/unskip', send('POST', { domain_id: domainId })),
   routing: () => call<Routing>('/settings/routing'),
+  helperPresets: () => call<{ presets: HelperPreset[] }>('/settings/helper/presets'),
+  helperTest: (body: { base_url: string; model: string; api_key?: string }) => call<{ ok: boolean; model: string }>('/settings/helper/test', send('POST', body)),
   saveRouting: (routing: Routing) => call<Routing>('/settings/routing', send('PUT', routing)),
   usage: () => call<UsageTotals>('/usage'),
   mockStart: (body: { n?: number; minutes?: number } = {}) =>

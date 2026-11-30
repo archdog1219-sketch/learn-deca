@@ -54,7 +54,16 @@ DEFAULT_ROUTES: dict[SatTask, Alias] = {
 OPUS_TASKS = frozenset({SatTask.DEEP_EXPLAIN, SatTask.PDF_PARSE})
 
 
+class HelperModel(BaseModel):
+    """A free or local OpenAI-compatible model for quick jobs (see deeptutor.sat.helper)."""
+
+    base_url: str
+    model: str
+    api_key: str = ""
+
+
 class Routing(BaseModel):
+    helper: HelperModel | None = None
     per_task: dict[str, str] = {}
     pin_all: str | None = None
     auth_mode: Literal["claude_code", "api_key", "chatgpt_cli", "grok_cli"] = "claude_code"
@@ -174,7 +183,7 @@ async def _default_client(**kwargs: Any) -> str:
     return await llm_complete(**kwargs)
 
 
-async def complete(
+async def _complete_main(
     task: SatTask,
     system: str,
     messages: list[dict[str, Any]],
@@ -185,6 +194,7 @@ async def complete(
     usage: UsageLog | None = None,
     _client: Any = None,
     _cli_runner: Any = None,
+    _helper_http: Any = None,
 ) -> Completion:
     routing = routing or load_routing()
     alias = resolve_model(task, routing)
@@ -196,6 +206,17 @@ async def complete(
         out_tok = _estimate_tokens(text)
         (usage or UsageLog(sat_db_path())).add(task.value, alias, in_tok, out_tok)
         return Completion(text=text, model=alias, input_tokens=in_tok, output_tokens=out_tok)
+    if routing.helper and routing.helper.base_url.strip() and routing.helper.model.strip():
+        from deeptutor.sat import helper as helper_mod
+
+        if task in helper_mod.HELPER_TASKS:
+            try:
+                done = await helper_mod.call_helper(routing.helper, system, messages, http=_helper_http)
+                in_tok = done.input_tokens or _estimate_tokens(system + "".join(str(m["content"]) for m in messages))
+                (usage or UsageLog(sat_db_path())).add(task.value, "helper:" + done.model, in_tok, done.output_tokens or _estimate_tokens(done.text))
+                return Completion(text=done.text, model="helper:" + done.model, input_tokens=in_tok, output_tokens=done.output_tokens)
+            except helper_mod.HelperError:
+                pass  # the helper is down or unhappy: the main model answers instead
     if routing.auth_mode in ("chatgpt_cli", "grok_cli"):
         from deeptutor.sat import subscriptions
 
@@ -235,3 +256,53 @@ async def complete(
     out_tok = _estimate_tokens(text)
     (usage or UsageLog(sat_db_path())).add(task.value, alias, in_tok, out_tok)
     return Completion(text=text, model=alias, input_tokens=in_tok, output_tokens=out_tok)
+
+
+def _usable_helper(routing: Routing) -> HelperModel | None:
+    h = routing.helper
+    return h if h and h.base_url.strip() and h.model.strip() else None
+
+
+async def complete(
+    task: SatTask,
+    system: str,
+    messages: list[dict[str, Any]],
+    *,
+    images: list[bytes] | None = None,
+    confirmed: bool = False,
+    routing: Routing | None = None,
+    usage: UsageLog | None = None,
+    _client: Any = None,
+    _cli_runner: Any = None,
+    _helper_http: Any = None,
+) -> Completion:
+    """Ask the AI. If the student's plan has run out and a free helper is set up, the helper answers instead."""
+    from deeptutor.sat import fallback
+    from deeptutor.sat import helper as helper_mod
+
+    routing = routing or load_routing()
+    helper = _usable_helper(routing)
+    can_fall_back = helper is not None and not images and os.environ.get("SAT_FAKE_LLM") != "1"
+
+    async def via_helper() -> Completion:
+        done = await helper_mod.call_helper(helper, system, messages, http=_helper_http)  # type: ignore[arg-type]
+        in_tok = done.input_tokens or _estimate_tokens(system + "".join(str(m["content"]) for m in messages))
+        out_tok = done.output_tokens or _estimate_tokens(done.text)
+        (usage or UsageLog(sat_db_path())).add(task.value, "helper:" + done.model, in_tok, out_tok)
+        return Completion(text=done.text, model="helper:" + done.model, input_tokens=in_tok, output_tokens=out_tok)
+
+    if can_fall_back and fallback.limit_active():
+        try:
+            return await via_helper()
+        except helper_mod.HelperError:
+            pass  # helper is down too: try the main model once more below
+    try:
+        return await _complete_main(task, system, messages, images=images, confirmed=confirmed, routing=routing, usage=usage, _client=_client, _cli_runner=_cli_runner, _helper_http=_helper_http)
+    except ClaudeUnavailable as exc:
+        if exc.reason == "usage_limit" and can_fall_back:
+            fallback.mark_limit()
+            try:
+                return await via_helper()
+            except helper_mod.HelperError:
+                pass
+        raise

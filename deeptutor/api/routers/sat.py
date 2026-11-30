@@ -712,15 +712,64 @@ async def bank_question_remove(question_id: str, services: SatServices = Service
 
 # ---- routing, usage --------------------------------------------------
 
+def _routing_view(routing: Routing) -> dict:
+    """The routing settings for the browser. The helper's key is never sent back, only whether one is saved."""
+    out = routing.model_dump()
+    if routing.helper:
+        out["helper"] = {**out["helper"], "api_key": "", "api_key_set": bool(routing.helper.api_key)}
+    return out
+
+
 @router.get("/settings/routing")
 async def get_routing():
-    return sat_llm.load_routing().model_dump()
+    return _routing_view(sat_llm.load_routing())
 
 
 @router.put("/settings/routing")
 async def put_routing(body: Routing):
+    if body.helper and not body.helper.api_key:
+        old = sat_llm.load_routing().helper
+        if old and old.api_key and old.base_url == body.helper.base_url:
+            body.helper.api_key = old.api_key   # the key box was left empty: keep the saved key
     sat_llm.save_routing(body)
-    return body.model_dump()
+    return _routing_view(body)
+
+
+@router.get("/settings/helper/presets")
+async def helper_presets():
+    from deeptutor.sat.helper import PRESETS
+
+    return {"presets": PRESETS}
+
+
+class HelperTestBody(BaseModel):
+    base_url: str
+    model: str
+    api_key: str = ""
+
+
+@router.post("/settings/helper/test")
+async def helper_test(body: HelperTestBody):
+    """Make one tiny request to find out whether the helper works. Saves nothing."""
+    from deeptutor.sat import helper as helper_mod
+
+    key = body.api_key
+    if not key:
+        saved = sat_llm.load_routing().helper
+        key = saved.api_key if saved and saved.base_url == body.base_url else ""
+    try:
+        done = await helper_mod.call_helper(sat_llm.HelperModel(base_url=body.base_url, model=body.model, api_key=key), "Reply with the single word OK.", [{"role": "user", "content": "Say OK."}])
+    except helper_mod.HelperError as exc:
+        raise _error(502, "helper_failed", str(exc)) from exc
+    return {"ok": True, "model": done.model}
+
+
+@router.get("/plan-status")
+async def plan_status():
+    """Is the student's AI plan out, and is a free helper standing in?"""
+    from deeptutor.sat import fallback
+
+    return {"limit_active": fallback.limit_active(), "seconds_left": fallback.seconds_left(), "helper_set": sat_llm._usable_helper(sat_llm.load_routing()) is not None}
 
 
 @router.get("/usage")
