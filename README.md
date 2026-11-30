@@ -34,6 +34,8 @@ Learn DECA does **not** ship any DECA exam content. The questions in an official
 
 ## Install
 
+**New here? Read the [user guide](docs/USER_GUIDE.md)** for step-by-step setup, connecting your AI and troubleshooting.
+
 Go to the **Releases** page on the right of this repository and download the file for your computer:
 
 | Your computer | Download |
