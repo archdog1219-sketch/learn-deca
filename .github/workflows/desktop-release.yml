@@ -50,7 +50,9 @@ jobs:
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 120
     permissions:
-      contents: write   # only used to attach the downloads to a release
+      contents: write        # attach the downloads to a release
+      id-token: write        # prove (attest) which workflow built each download
+      attestations: write
     defaults:
       run:
         shell: bash
@@ -139,6 +141,25 @@ jobs:
           if [ -z "$APPLE_ID" ]; then echo "No Apple account configured: skipping notarization."; exit 0; fi
           node scripts/notarize.mjs
 
+      - name: Write checksums for the downloads
+        if: env.PUBLISH == 'true'
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          files=(out/*.dmg out/*-Setup.exe out/*-Portable.zip)
+          [ ${#files[@]} -gt 0 ] || { echo "No downloads were produced." >&2; exit 1; }
+          (cd out && if command -v sha256sum >/dev/null; then sha256sum "${files[@]##*/}"; else shasum -a 256 "${files[@]##*/}"; fi) > "out/SHA256SUMS-${{ matrix.target }}.txt"
+          cat "out/SHA256SUMS-${{ matrix.target }}.txt"
+
+      - name: Record where each download came from (build provenance)
+        if: env.PUBLISH == 'true'
+        uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be # v2
+        with:
+          subject-path: |
+            apps/desktop/out/*.dmg
+            apps/desktop/out/*-Setup.exe
+            apps/desktop/out/*-Portable.zip
+
       - name: Attach the downloads to the release
         if: env.PUBLISH == 'true'
         env:
@@ -156,7 +177,7 @@ jobs:
             [ "$stable" != "$name" ] || { echo "Expected $RELEASE_TAG in $name." >&2; exit 1; }
             cp "$f" "out/latest/$stable"
           done
-          gh release upload "$RELEASE_TAG" "${files[@]}" out/latest/* --clobber
+          gh release upload "$RELEASE_TAG" "${files[@]}" out/latest/* "out/SHA256SUMS-${{ matrix.target }}.txt" --clobber
 
       - name: Remove the temporary signing keychain
         if: always() && runner.os == 'macOS'

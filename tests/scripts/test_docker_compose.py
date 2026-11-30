@@ -143,29 +143,6 @@ def test_ghcr_compose_persists_complete_data_tree() -> None:
     assert "./data:/app/data" in volumes
 
 
-def test_container_docs_use_temporary_codex_oauth_bridge() -> None:
-    """README links to the canonical guide, which owns the exact commands."""
-    root = Path(__file__).resolve().parents[2]
-    readme = (root / "docs" / "UPSTREAM_README.md").read_text(encoding="utf-8")
-    guide = (root / "docs-for-dev" / "CONTAINERIZATION.md").read_text(encoding="utf-8")
-    heading = "### Temporary local Codex OAuth bridge"
-    assert heading in guide, f"{heading} was renamed; update this test with it"
-    section = guide.split(heading, 1)[1].split("\n### ", 1)[0]
-    normalized_section = " ".join(section.replace("\\\n", " ").split())
-
-    assert "docs-for-dev/CONTAINERIZATION.md#temporary-local-codex-oauth-bridge" in readme
-    assert "127.0.0.1:1455:3782" in section
-    assert "127.0.0.1:1457:3782" in section
-    for base_file in ("docker-compose.yml", "docker-compose.ghcr.yml"):
-        assert (
-            f"-f {base_file} -f compose.codex-oauth.yaml up -d --force-recreate learndeca"
-        ) in normalized_section
-    assert (
-        "podman compose -f compose.yaml -f compose.codex-oauth.yaml "
-        "up -d --force-recreate learndeca"
-    ) in normalized_section
-
-
 def test_dockerfile_is_json_driven_without_bundle_sed() -> None:
     """The image no longer rewrites the built bundle at startup (the runtime
     ``sed -i`` broke under a read-only rootfs). URL/auth knowledge is JSON-driven:

@@ -50,10 +50,9 @@ decisions when appropriate.
 
 ## Scope
 
-This Code of Conduct applies within all community spaces — including the
-[GitHub repository](https://github.com/HKUDS/DeepTutor) (issues, pull requests,
-discussions, and code review), the
-[Discord server](https://discord.gg/eRsjPgMU4t), and the WeChat group — and also
+This Code of Conduct applies within all community spaces, including the
+[GitHub repository](https://github.com/archdog1219-sketch/learn-deca) (issues, pull requests,
+discussions, and code review), and also
 applies when an individual is officially representing the community in public
 spaces. Examples of representing our community include using an official email
 address, posting via an official social media account, or acting as an appointed

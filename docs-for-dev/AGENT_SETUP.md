@@ -5,7 +5,7 @@
 This guide is for an external agent installing, configuring, and verifying
 Learn DECA for a user, or investigating problems in an existing installation.
 For an existing problem, start with [Troubleshooting](#6-troubleshooting) rather
-than repeating installation. Read [SKILL.md](../SKILL.md) for the CLI overview. You need
+than repeating installation. Run `learndeca --help` for the CLI overview. You need
 terminal and file access; this flow does not require MCP or an agent-specific
 plugin.
 

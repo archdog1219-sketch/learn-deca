@@ -409,13 +409,13 @@ export default function AboutSettingsPage() {
         <ResourceRow
           title={t("GitHub")}
           description={t("Source code, issues, and contributions")}
-          href="https://github.com/HKUDS/DeepTutor"
+          href="https://github.com/archdog1219-sketch/learn-deca"
           icon={<Github className="h-4 w-4" />}
         />
         <ResourceRow
           title={t("Documentation")}
           description={t("Installation, configuration, and guides")}
-          href="https://docs.deeptutor.info"
+          href="https://github.com/archdog1219-sketch/learn-deca/blob/main/docs/USER_GUIDE.md"
           icon={<ArrowUpRight className="h-4 w-4" />}
         />
       </SettingSection>

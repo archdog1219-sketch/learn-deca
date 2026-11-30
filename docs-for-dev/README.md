@@ -20,7 +20,7 @@ from the repository root unless a page says otherwise.
 | Deploy or upgrade | [Modules](MODULES.md) → [Containers](CONTAINERIZATION.md) → [Storage](DATA_STORAGE.md) | Matching versions, retained data, readiness and a representative turn |
 
 For a terminal-capable agent, read this index, [AGENTS.md](../AGENTS.md), and
-the task's guide before editing. [SKILL.md](../SKILL.md) is the compact CLI
+the task's guide before editing. `learndeca --help` is the compact CLI
 reference. Inspect the checkout, working-tree changes, Python environment and
 runtime home before following an example. Keep existing user data and
 credentials separate from disposable test fixtures. Diagnose a failing

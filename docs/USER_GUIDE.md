@@ -14,6 +14,11 @@ Learn DECA helps you prepare for the DECA Finance career cluster exam. It is fre
    These warnings appear because the app is not signed by Apple or Microsoft. They are expected.
 3. The first launch unpacks the app and takes a minute. Later launches are quicker.
 
+**Check your download (optional, recommended).** Each release lists a checksum file next to the installers. On a Mac, open Terminal in your Downloads folder and run
+`shasum -a 256 <the file you downloaded>`; on Windows run `Get-FileHash <the file>` in PowerShell. The long code must match the one in the release's
+`SHA256SUMS` file. If you use GitHub's command-line tool you can also run
+`gh attestation verify <the file> --repo archdog1219-sketch/learn-deca` to confirm the file was built by this project's own automated build.
+
 To update, download the newest installer and install it over the old one. Your progress is kept.
 
 ## 2. Choose your AI (once)

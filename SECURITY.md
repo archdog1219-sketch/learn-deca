@@ -29,6 +29,8 @@ Do not open a public issue for a vulnerability. You should hear back within a we
 - **A helper model sees your prompts.** If you set up a free hosted helper (Gemini, Groq, NVIDIA, OpenRouter), the hints
   and explanations it answers are sent to that company, and some free tiers let them use prompts to improve their
   products. Use Ollama on your own computer if that matters to you.
+- **You can check a download.** Installers are built by this repository's automated build on GitHub's machines, with a published checksum and a build
+  attestation for each file, so you can confirm a file is what the code here produces (see the user guide).
 - **Releases are clean.** No exam content, personal data, API keys or signing keys are in the repository, and installers
   are built from it. Secret scanning and CodeQL run on the repository, and Dependabot watches the dependencies.
 

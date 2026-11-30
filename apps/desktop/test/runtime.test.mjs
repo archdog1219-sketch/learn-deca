@@ -18,7 +18,7 @@ test('only explicit loopback origins are accepted for attachment', () => {
     assert.throws(() => localURL(url));
   }
   assert.equal(externalURL('file:///etc/passwd'), false);
-  assert.equal(externalURL('https://deeptutor.info/'), true);
+  assert.equal(externalURL('https://example.com/'), true);
 });
 
 test('source data cannot share the checkout', () => {

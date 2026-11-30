@@ -47,7 +47,7 @@ The <abbr title="Large Language Model">LLM</abbr> layer powers Learn DECA while 
 
 [Learn DECA Learning Note](#learndeca-learning-note)
 
-[Learn DECA Website](https://deeptutor.info)
+[Learn DECA on GitHub](https://github.com/archdog1219-sketch/learn-deca)
 
 [Reference link][learndeca-doc]
 

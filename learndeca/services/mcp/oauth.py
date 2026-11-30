@@ -63,7 +63,7 @@ _SAFE_NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$")
 
 #: How Learn DECA introduces itself on a consent screen.
 CLIENT_NAME = "Learn DECA"
-CLIENT_URI = "https://deeptutor.info"
+CLIENT_URI = "https://github.com/archdog1219-sketch/learn-deca"
 
 
 class AuthorizationRequired(RuntimeError):

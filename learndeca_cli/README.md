@@ -11,7 +11,7 @@ Agent-first 的命令行界面。两条核心路径：
 
 ```bash
 # 从源码使用 CLI（包含各功能模块的 Python 依赖，不安装前端）
-git clone --branch dev https://github.com/HKUDS/DeepTutor.git
+git clone --branch dev https://github.com/archdog1219-sketch/learn-deca.git
 cd Learn DECA
 python3 -m venv .venv-cli
 source .venv-cli/bin/activate
