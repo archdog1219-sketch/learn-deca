@@ -41,6 +41,11 @@ if git log --all --format='%ae %ce' | tr ' ' '\n' | grep -v -E "noreply\.github\
 say "4. Files that should never be tracked"
 git ls-files | grep -E "\.env$|\.env\.[a-z]+$|\.pem$|id_rsa|\.p12$|\.sqlite3?$|\.db$|\.gcode$|\.pdf$" | grep -v -E "\.env\.example|runtime-public\.pem|tests?/|docs/" && fail=1 || echo "none"
 
+say "4b. Symlinks and paths from this computer"
+links=$(git ls-tree -r HEAD | awk '$1=="120000"{print $4}')
+if [ -n "$links" ]; then echo "tracked symlinks (they can point at folders on your computer): $links"; fail=1; else echo "no tracked symlinks"; fi
+git grep -I -n -E "(/Users/[a-z0-9._-]+|/home/[a-z0-9._-]+)/(dev|Documents|Desktop|Library)" HEAD -- . ':!scripts/prepublish-check.sh' | grep -v -E "janedoe|/Users/(name|you|me|example|username|user)\b" | head -5 | grep . && fail=1 || echo "no home-folder paths"
+
 say "5. Workflow safety"
 grep -rn "pull_request_target" .github/workflows && fail=1 || echo "no pull_request_target"
 grep -rn "uses:" .github/workflows | grep -v -E "@[0-9a-f]{40}" | grep -v "uses: \./" && fail=1 || echo "all actions pinned to a commit"

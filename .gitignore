@@ -300,3 +300,5 @@ dmypy.json
 !docs/
 !docs/superpowers/
 !docs/superpowers/**
+.venv
+docs/superpowers/
