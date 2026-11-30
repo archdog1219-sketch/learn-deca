@@ -4,7 +4,6 @@ A study app for the **Finance career cluster exam** used in DECA competitive eve
 Making, Financial Consulting, Business Finance and Accounting Applications). It tutors with the AI account you already have (Claude, ChatGPT or Grok), and keeps your
 progress on your own computer. The app itself is free.
 
-Built as a slimmed-down fork of [HKUDS/DeepTutor](https://github.com/HKUDS/DeepTutor) (Apache-2.0). See [Attribution](#attribution).
 
 > **Not affiliated with DECA Inc.** Learn DECA is an independent, unofficial study tool made by a student. "DECA" is a
 > trademark of DECA Inc. The logo is original. No DECA exam content is included: you bring your own sample exam.
