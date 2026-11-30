@@ -711,6 +711,18 @@ class GenerateBody(BaseModel):
     n: int = Field(default=5, ge=1, le=50)
 
 
+@router.get("/bank/browse")
+async def bank_browse(
+    skill_id: str | None = None, source: str | None = None, q: str | None = None, offset: int = 0, limit: int = 20,
+    services: SatServices = Services,
+):
+    """Look through the bank. Answers stay hidden: this is for finding and removing questions, not for peeking."""
+    if source not in (None, "", "official", "ai"):
+        raise _error(422, "bad_source", "Choose official-style or AI-made.")
+    found, total = services.bank.browse(skill_id=skill_id or None, source=source or None, text=q, offset=offset, limit=limit)
+    return {"total": total, "items": [_public(x, services).model_dump() for x in found]}
+
+
 @router.post("/bank/generate")
 async def bank_generate(body: GenerateBody, services: SatServices = Services):
     """The tutor writes new exam-style questions into the bank, each checked and marked as AI-written."""

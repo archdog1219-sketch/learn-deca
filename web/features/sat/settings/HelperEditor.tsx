@@ -73,7 +73,7 @@ export function HelperEditor() {
   const active = Boolean(routing.helper?.base_url)
   return (
     <details open={active} className="space-y-3 rounded border px-4 py-3">
-      <summary className="cursor-pointer text-sm font-medium">Save your plan: let a free or local model do the quick jobs {active ? '(on)' : ''}</summary>
+      <summary className="cursor-pointer text-sm font-medium">Save your AI plan: let a free helper do the quick jobs {active ? '(on)' : ''}</summary>
       <div className="space-y-3 pt-3 text-sm">
         <p className="max-w-[66ch] text-[var(--muted-foreground,#6b7280)]">
           Hints and short explanations are small jobs. A free or local model can do them, so they use none of your AI plan. Case feedback, new questions and anything harder always use your main AI. If the helper is ever down, your main AI answers instead.
@@ -92,11 +92,11 @@ export function HelperEditor() {
         {chosen && <p className="text-[var(--muted-foreground,#6b7280)]">{chosen.help}</p>}
         <div className="grid gap-3 sm:grid-cols-2">
           <label className="space-y-1">
-            <span className="block font-medium">Server address</span>
+            <span className="block font-medium">Web address of the helper</span>
             <input value={baseUrl} onChange={e => setBaseUrl(e.target.value)} className="w-full rounded-md border bg-transparent px-3 py-2" placeholder="http://localhost:11434/v1" />
           </label>
           <label className="space-y-1">
-            <span className="block font-medium">Model name</span>
+            <span className="block font-medium">Helper name</span>
             <input value={model} onChange={e => setModel(e.target.value)} className="w-full rounded-md border bg-transparent px-3 py-2" placeholder="gemma3:4b" />
           </label>
         </div>

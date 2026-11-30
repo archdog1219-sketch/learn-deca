@@ -88,6 +88,11 @@ export const satApi = {
     call<BankImportJob>(`/bank/import/jobs/${id}/cancel`, { method: 'POST' }),
   commitBank: (questions: BankQuestion[]) =>
     call<{ inserted: number }>('/bank/import/commit', send('POST', { questions })),
+  browseBank: (p: { skill_id?: string; source?: string; q?: string; offset?: number; limit?: number }) => {
+    const qs = new URLSearchParams()
+    Object.entries(p).forEach(([k, v]) => v !== undefined && v !== '' && qs.set(k, String(v)))
+    return call<{ total: number; items: PublicQuestion[] }>(`/bank/browse?${qs.toString()}`)
+  },
   generateQuestions: (skill_id: string, n: number) =>
     call<{ added: number; ids: string[]; problems: string[] }>('/bank/generate', send('POST', { skill_id, n })),
   removeQuestion: (id: string) => call<{ removed: boolean }>(`/bank/question/${encodeURIComponent(id)}/remove`, send('POST', {})),

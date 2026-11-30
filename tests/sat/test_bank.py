@@ -61,3 +61,23 @@ def test_a_mock_draws_only_official_questions(tmp_path):
     assert bank.counts_by_skill(official_only=True) == {skill: 1} and bank.counts_by_skill() == {skill: 3}
     assert {q.id for q in bank.pick([skill], exclude=set(), n=5, official_only=True)} == {"off1"}
     assert len(bank.pick([skill], exclude=set(), n=5)) == 3
+
+
+def test_browsing_the_bank_by_area_source_and_words(tmp_path):
+    from deeptutor.sat.bank import BankStore
+    from deeptutor.sat.pack import EXAM_PACK
+
+    a, b = EXAM_PACK.skills()[0].id, EXAM_PACK.skills()[1].id
+    bank = BankStore(tmp_path / "t.db", EXAM_PACK)
+
+    def mk(i, skill, stem, gen=False):
+        return BankQuestion(id=i, skill_id=skill, kind="mcq", stem_latex=stem, choices=[Choice(label=c, text_latex=c) for c in "ABCD"], key="A", source="t", generated=gen)
+
+    bank.add_many([mk("q1", a, "What is the quick ratio?"), mk("q2", a, "Define 100% of margin", True), mk("q3", b, "Current ratio basics")])
+    items, total = bank.browse()
+    assert total == 3 and [x.id for x in items] == ["q3", "q2", "q1"]
+    assert [x.id for x in bank.browse(skill_id=a)[0]] == ["q2", "q1"]
+    assert [x.id for x in bank.browse(source="ai")[0]] == ["q2"] and bank.browse(source="official")[1] == 2
+    assert [x.id for x in bank.browse(text="RATIO")[0]] == ["q3", "q1"]
+    assert [x.id for x in bank.browse(text="100%")[0]] == ["q2"] and bank.browse(text="%")[1] == 1
+    assert len(bank.browse(limit=1, offset=1)[0]) == 1 and bank.browse(limit=1, offset=1)[1] == 3
