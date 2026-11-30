@@ -697,3 +697,18 @@ def test_plan_status_says_when_the_plan_ran_out(env):
     got = client.get("/api/sat/plan-status").json()
     fallback.clear()
     assert got["limit_active"] is True and got["seconds_left"] > 0 and got["helper_set"] is False
+
+
+def test_review_queue_serves_missed_questions_until_they_are_right(env):
+    client, services, _ = env
+    services.bank.add_many([question("a"), question("b")])
+    assert client.get("/api/sat/review/summary").json() == {"open": 0}
+    assert client.post("/api/sat/review/next", json={"exclude": []}).status_code == 404
+    wrong = "A" if services.bank.get("a").key != "A" else "B"
+    client.post("/api/sat/practice/answer", json={"question_id": "a", "answer": wrong})
+    assert client.get("/api/sat/review/summary").json() == {"open": 1}
+    nxt = client.post("/api/sat/review/next", json={"exclude": []}).json()
+    assert nxt["id"] == "a" and "key" not in nxt
+    assert client.post("/api/sat/review/next", json={"exclude": ["a"]}).status_code == 404
+    client.post("/api/sat/practice/answer", json={"question_id": "a", "answer": services.bank.get("a").key})
+    assert client.get("/api/sat/review/summary").json() == {"open": 0}

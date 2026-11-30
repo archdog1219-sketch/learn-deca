@@ -21,12 +21,14 @@ interface Props {
   domainId?: string | null
   /** Which path the roadmap is on; the server works on that path's current skill. */
   track?: PracticeTrack
+  /** Serve questions the student has missed (longest waiting first) instead of new ones. */
+  review?: boolean
   /** Called after each saved answer so the mastery bar can refresh. */
   onAnswered?: () => void
   onFinish?: () => void
 }
 
-export function PracticeSession({ mode, skillIds, domainId, track, onAnswered, onFinish }: Props) {
+export function PracticeSession({ mode, skillIds, domainId, track, review, onAnswered, onFinish }: Props) {
   const [question, setQuestion] = useState<PublicQuestion | null>(null)
   const [queue, setQueue] = useState<PublicQuestion[]>([])
   const [index, setIndex] = useState(0)
@@ -54,14 +56,14 @@ export function PracticeSession({ mode, skillIds, domainId, track, onAnswered, o
   const loadNext = useCallback(async () => {
     reset()
     try {
-      const next = await satApi.next({ skill_ids: skillIds, exclude: seen.current, ...(domainId ? { domain_id: domainId } : {}), ...(track ? { track } : {}) })
+      const next = review ? await satApi.reviewNext(seen.current) : await satApi.next({ skill_ids: skillIds, exclude: seen.current, ...(domainId ? { domain_id: domainId } : {}), ...(track ? { track } : {}) })
       seen.current.push(next.id)
       setQuestion(next)
     } catch (e) {
       setQuestion(null)
       setError(e as Error)
     }
-  }, [skillIds, domainId, track])
+  }, [skillIds, domainId, track, review])
 
   useEffect(() => {
     if (mode === 'practice') {
@@ -134,6 +136,14 @@ export function PracticeSession({ mode, skillIds, domainId, track, onAnswered, o
       {error && (
         <div role="alert" className="rounded-md border border-red-500/40 bg-red-500/10 p-3 text-sm">
           {error instanceof SatApiError ? error.hint : error.message}
+          {error instanceof SatApiError && error.code === 'nothing_to_review' && (
+            <>
+              {' '}
+              <Link href="/sat/practice" className="underline">
+                Back to practice
+              </Link>
+            </>
+          )}
           {error instanceof SatApiError && error.code === 'bank_empty' && (
             <>
               {' '}

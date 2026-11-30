@@ -15,7 +15,7 @@ interface Progress {
   found: number
 }
 
-export function BankUploader({ pollMs = 1500 }: { pollMs?: number }) {
+export function BankUploader({ pollMs = 1500, refreshKey = 0 }: { pollMs?: number; refreshKey?: number }) {
   const [files, setFiles] = useState<File[]>([])
   const [ready, setReady] = useState<{ questions: BankQuestion[]; problems: string[] } | null>(null)
   const [counts, setCounts] = useState<Record<string, number>>({})
@@ -32,7 +32,7 @@ export function BankUploader({ pollMs = 1500 }: { pollMs?: number }) {
       .then(c => setCounts(c ?? {}))
       .catch(() => undefined)
   }, [])
-  useEffect(loadCounts, [loadCounts])
+  useEffect(loadCounts, [loadCounts, refreshKey])
 
   const readAll = async (confirmedOpus = false) => {
     setBusy(true)
@@ -113,6 +113,7 @@ export function BankUploader({ pollMs = 1500 }: { pollMs?: number }) {
         <input
           type="file"
           accept="application/pdf"
+          className="block w-full max-w-md cursor-pointer text-sm file:mr-3 file:cursor-pointer file:rounded-md file:border file:bg-transparent file:px-3 file:py-2 file:text-sm file:font-medium"
           multiple
           disabled={busy}
           onChange={e => {
