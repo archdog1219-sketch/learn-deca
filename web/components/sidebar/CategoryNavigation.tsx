@@ -243,22 +243,7 @@ export function CategoryBody({
           {navVisibleUnderPolicy('/chat', nav.allowedSurfaces) && (
             <OverviewRow href="/chat" label={t('navigation.chat')} icon={MessageCircle} />
           )}
-          <Section title={t('navigation.workspace')}>
-            {[
-              { href: '/calendar', label: 'Calendar', icon: CalendarDays },
-              { href: '/kanban', label: 'Task Board', icon: Columns3 },
-              { href: '/co-writer', label: 'Co-Writer', icon: PenLine },
-            ]
-              .filter(item => navVisibleUnderPolicy(item.href, nav.allowedSurfaces))
-              .map(item => (
-                <NavigationRow
-                  key={item.href}
-                  href={item.href}
-                  label={t(item.label)}
-                  icon={item.icon}
-                />
-              ))}
-          </Section>
+          {/* No Calendar, Task Board or Co-Writer: those modules are switched off in Learn DECA, so their links only led to dead pages. */}
           {sessions}
         </>
       )}

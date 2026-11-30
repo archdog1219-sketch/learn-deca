@@ -13,7 +13,7 @@ export default function SatLayout({ children }: { children: ReactNode }) {
             <Link href="/sat/mock">Mock exam</Link>
             <Link href="/sat/case">Case study</Link>
             <Link href="/sat/bank">Question bank</Link>
-            <Link href="/sat/settings">Models and usage</Link>
+            <Link href="/sat/settings">Your AI</Link>
           </nav>
           <UsageMeter />
         </header>

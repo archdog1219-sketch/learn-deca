@@ -87,6 +87,9 @@ export const satApi = {
     call<BankImportJob>(`/bank/import/jobs/${id}/cancel`, { method: 'POST' }),
   commitBank: (questions: BankQuestion[]) =>
     call<{ inserted: number }>('/bank/import/commit', send('POST', { questions })),
+  generateQuestions: (skill_id: string, n: number) =>
+    call<{ added: number; ids: string[]; problems: string[] }>('/bank/generate', send('POST', { skill_id, n })),
+  removeQuestion: (id: string) => call<{ removed: boolean }>(`/bank/question/${encodeURIComponent(id)}/remove`, send('POST', {})),
   bankCounts: () => call<Record<string, number>>('/bank/counts'),
   skillMap: () => call<{ skills: SkillRow[] }>('/skillmap'),
   diagnostic: () =>

@@ -58,6 +58,13 @@ import type { SelectedBookReference } from "@/lib/book-references";
 import type { SelectedReadingReference } from "@/lib/reading-references";
 import { usePartnerRoster } from "@/hooks/usePartnerRoster";
 import { usePartnerGroups } from "@/hooks/usePartnerGroups";
+/**
+ * Learn DECA shows a plain chat box. The model picker, reasoning level, context meter and the Mode / Skills / Connectors /
+ * Create / Partners / Preferences tray are for a general AI workspace and only add clutter for a student.
+ * NEXT_PUBLIC_DECA_FULL_UI=1 brings them back.
+ */
+const FULL_UI = process.env.NEXT_PUBLIC_DECA_FULL_UI === "1";
+
 import ContextBudgetChip, { type ContextBudget } from "./ContextBudgetChip";
 import ComposerResources, {
   type ComposerResourceItem,
@@ -1611,7 +1618,7 @@ export default memo(function ChatComposer({
               </div>
 
               <div className={styles.actions}>
-                <ModelSelector
+                {FULL_UI && <ModelSelector
                   options={llmOptions}
                   activeDefault={activeLLMDefault}
                   value={llmSelection}
@@ -1619,19 +1626,19 @@ export default memo(function ChatComposer({
                   error={llmOptionsError}
                   onChange={handleSelectLLM}
                   onRefresh={onRefreshLLMOptions}
-                />
+                />}
 
                 {/* Per-conversation reasoning-effort override (#641). Hidden
                     by the selector itself when the selected model exposes no
                     selectable level. */}
-                <ReasoningEffortSelector
+                {FULL_UI && <ReasoningEffortSelector
                   option={effortModelOption}
                   value={llmSelection?.reasoning_effort ?? null}
                   onChange={handleSelectReasoningEffort}
                   disabled={llmOptionsLoading}
-                />
+                />}
 
-                {contextBudget ? <ContextBudgetChip budget={contextBudget} /> : null}
+                {FULL_UI && contextBudget ? <ContextBudgetChip budget={contextBudget} /> : null}
 
                 {(controls?.voice !== false || recorder.state !== "idle") && <Tooltip
                   label={recorder.state === "recording" ? t("Stop recording") : t("Record voice")}
@@ -1721,7 +1728,7 @@ export default memo(function ChatComposer({
             </div>
           </div>
         </div>
-        {trayMode || (resourceCatalog && resourceSelection && onResourceSelectionChange) || trayCreate || answerMode || partnerLinks || trayEnd ? (
+        {FULL_UI && (trayMode || (resourceCatalog && resourceSelection && onResourceSelectionChange) || trayCreate || answerMode || partnerLinks || trayEnd) ? (
           <ComposerTray
             controls={controls}
             placement={hasMessages || docked ? "up" : "down"}

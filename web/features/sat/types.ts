@@ -33,12 +33,13 @@ export interface PublicQuestion {
   choice_images?: boolean
   skill_name?: string
   domain_name?: string
+  /** Written by the tutor, not taken from an official exam. */
+  generated?: boolean
   choices: Choice[] | null
 }
 export interface BankQuestion extends PublicQuestion {
   key: string
   source: string
-  generated?: boolean
 }
 export interface BankImportPreview {
   questions: BankQuestion[]

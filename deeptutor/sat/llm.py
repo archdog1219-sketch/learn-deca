@@ -35,6 +35,7 @@ class SatTask(StrEnum):
     MATH_REWRITE = "math_rewrite"
     CASE_GENERATE = "case_generate"
     CASE_REVIEW = "case_review"
+    QUESTION_GENERATE = "question_generate"
 
 
 DEFAULT_ROUTES: dict[SatTask, Alias] = {
@@ -44,6 +45,7 @@ DEFAULT_ROUTES: dict[SatTask, Alias] = {
     SatTask.TUTOR_CHAT: "sonnet",
     SatTask.CASE_GENERATE: "sonnet",
     SatTask.CASE_REVIEW: "sonnet",
+    SatTask.QUESTION_GENERATE: "sonnet",
     SatTask.DIAGRAM: "sonnet",
     SatTask.IMPORT_VISION: "sonnet",
     SatTask.DEEP_EXPLAIN: "opus",

@@ -3,7 +3,8 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { SatApiError, satApi } from '../api'
 import { SatMath } from '../SatMath'
-import type { MockExam as Exam, MockHistoryRow, MockResult } from '../types'
+import type { Explanation, MockExam as Exam, MockHistoryRow, MockResult, PublicQuestion } from '../types'
+import { ExplanationPanel } from '../practice/ExplanationPanel'
 
 type Phase = 'start' | 'running' | 'results'
 
@@ -11,6 +12,57 @@ const clock = (seconds: number) => {
   const s = Math.max(0, seconds)
   return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`
 }
+/** One missed question in the review: every choice, yours and the right one marked, and the tutor on request. */
+function MissedCard({ question, yourAnswer, correct }: { question: PublicQuestion | undefined; yourAnswer: string | null; correct: string }) {
+  const [explanation, setExplanation] = useState<Explanation | null>(null)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const explain = async () => {
+    if (!question) return
+    setBusy(true)
+    setError(null)
+    try {
+      setExplanation(await satApi.explain({ question_id: question.id, answer: yourAnswer ?? 'IDK', deep: false }))
+    } catch (e) {
+      setError(e instanceof SatApiError ? e.hint : (e as Error).message)
+    } finally {
+      setBusy(false)
+    }
+  }
+  return (
+    <li className="space-y-2 rounded-lg border p-3 text-sm">
+      <SatMath text={question?.stem_latex ?? ''} />
+      <ul aria-label="Answer choices" className="m-0 list-none space-y-1 p-0">
+        {(question?.choices ?? []).map(c => {
+          const right = c.label === correct
+          const mine = c.label === yourAnswer
+          return (
+            <li key={c.label} data-state={right ? 'correct' : mine ? 'yours' : 'other'} className={`flex gap-2 rounded px-2 py-1 ${right ? 'bg-green-500/10 font-medium text-green-800 dark:text-green-300' : mine ? 'bg-red-500/10 text-red-700 dark:text-red-300' : ''}`}>
+              <b>{c.label}.</b>
+              <SatMath text={c.text_latex} className="[&_p]:my-0" />
+              {right && <span className="ml-auto shrink-0">Correct answer</span>}
+              {mine && !right && <span className="ml-auto shrink-0">Your answer</span>}
+            </li>
+          )
+        })}
+      </ul>
+      {!yourAnswer && <p className="text-red-700 dark:text-red-300">You didn&apos;t answer this one.</p>}
+      {error && (
+        <p role="alert" className="text-red-700">
+          {error}
+        </p>
+      )}
+      {explanation ? (
+        <ExplanationPanel explanation={explanation} />
+      ) : (
+        <button type="button" disabled={busy || !question} onClick={() => void explain()} className="rounded-md border px-3 py-1.5 text-sm">
+          {busy ? 'Explaining…' : 'Explain this one'}
+        </button>
+      )}
+    </li>
+  )
+}
+
 const spoken = (seconds: number) => `${Math.floor(seconds / 60)} min ${seconds % 60} s`
 
 /** A timed run through the exam: no feedback until the end, flag questions to come back to, submit or run out of time. */
@@ -29,6 +81,8 @@ export function MockExam() {
   const [now, setNow] = useState(() => Date.now())
   const startedAt = useRef(0)
   const submitted = useRef(false)
+  const top = useRef<HTMLDivElement>(null)
+  const confirmBox = useRef<HTMLDivElement>(null)
 
   const loadHistory = useCallback(() => {
     satApi.mockHistory().then(r => setHistory(r.exams)).catch(() => setHistory([]))
@@ -85,6 +139,13 @@ export function MockExam() {
     return () => clearInterval(timer)
   }, [phase])
 
+  useEffect(() => {
+    if (phase === 'results') top.current?.scrollIntoView?.({ block: 'start' }) // the score banner first, not the bottom of the review
+  }, [phase])
+  useEffect(() => {
+    if (confirming) confirmBox.current?.scrollIntoView?.({ block: 'center', behavior: 'smooth' })
+  }, [confirming])
+
   const total = exam ? exam.minutes * 60 : 0
   const remaining = total - Math.floor((now - startedAt.current) / 1000)
   useEffect(() => {
@@ -139,11 +200,11 @@ export function MockExam() {
     )
 
   if (phase === 'results' && result && exam) {
-    const stems = new Map(exam.questions.map(q => [q.id, q.stem_latex]))
+    const byId = new Map(exam.questions.map(q => [q.id, q]))
     const areas = [...result.by_area].sort((a, b) => a.correct / a.n - b.correct / b.n || b.n - a.n)
     return (
       <section className="space-y-6">
-        <div className="space-y-1 rounded-xl bg-[#1a56c4] p-6 text-white">
+        <div ref={top} className="space-y-1 rounded-xl bg-[#1a56c4] p-6 text-white">
           <p className="text-sm uppercase tracking-wide opacity-80">Your score</p>
           <p className="text-3xl font-bold">{`${result.correct} of ${result.n} — ${result.percent}%`}</p>
           <p className="text-sm">{`Time used: ${spoken(result.seconds_used)}`}</p>
@@ -164,17 +225,11 @@ export function MockExam() {
             <h2 className="text-lg font-semibold">Questions to review</h2>
             <ul aria-label="Missed questions" className="space-y-3">
               {result.misses.map(m => (
-                <li key={m.question_id} className="space-y-1 rounded-lg border p-3 text-sm">
-                  <SatMath text={stems.get(m.question_id) ?? ''} />
-                  <p className="text-red-600 dark:text-red-400">
-                    {m.student_answer ? `Your answer: ${m.student_answer}` : 'No answer'}
-                  </p>
-                  <p className="text-green-700 dark:text-green-400">{`Correct answer: ${m.correct_answer}`}</p>
-                </li>
+                <MissedCard key={m.question_id} question={byId.get(m.question_id)} yourAnswer={m.student_answer} correct={m.correct_answer} />
               ))}
             </ul>
             <p className="text-xs text-[var(--muted-foreground,#6b7280)]">
-              Practice these areas to get the full explanation and talk it through with the tutor.
+              Tap Explain on any question for the tutor&apos;s walk-through, or practice the weakest areas first.
             </p>
           </div>
         )}
@@ -208,6 +263,23 @@ export function MockExam() {
         <p role="alert" className="rounded-md border border-red-500/40 bg-red-500/10 p-3 text-sm">
           {error}
         </p>
+      )}
+      {confirming && (
+        <div ref={confirmBox} role="dialog" aria-label="Submit the exam" className="space-y-3 rounded-xl border-2 border-amber-500 bg-amber-500/5 p-4">
+          <p className="text-sm">
+            {blank > 0
+              ? `${blank} ${blank === 1 ? 'question is' : 'questions are'} unanswered. Unanswered questions count as wrong.`
+              : 'Submit your exam?'}
+          </p>
+          <div className="flex gap-2">
+            <button type="button" disabled={busy} onClick={() => void submit()} className="rounded-md bg-[var(--primary,#2563eb)] px-4 py-2 text-sm font-medium text-white">
+              Submit
+            </button>
+            <button type="button" onClick={() => setConfirming(false)} className="rounded-md border px-4 py-2 text-sm">
+              Keep working
+            </button>
+          </div>
+        </div>
       )}
       <div className="flex flex-wrap gap-1.5" role="group" aria-label="Questions">
         {exam.questions.map((q, i) => {
@@ -281,23 +353,6 @@ export function MockExam() {
         </div>
       </div>
 
-      {confirming && (
-        <div role="dialog" aria-label="Submit the exam" className="space-y-3 rounded-xl border-2 border-amber-500 bg-amber-500/5 p-4">
-          <p className="text-sm">
-            {blank > 0
-              ? `${blank} ${blank === 1 ? 'question is' : 'questions are'} unanswered. Unanswered questions count as wrong.`
-              : 'Submit your exam?'}
-          </p>
-          <div className="flex gap-2">
-            <button type="button" disabled={busy} onClick={() => void submit()} className="rounded-md bg-[var(--primary,#2563eb)] px-4 py-2 text-sm font-medium text-white">
-              Submit
-            </button>
-            <button type="button" onClick={() => setConfirming(false)} className="rounded-md border px-4 py-2 text-sm">
-              Keep working
-            </button>
-          </div>
-        </div>
-      )}
     </section>
   )
 }

@@ -13,11 +13,11 @@ const TIER_HINT: Record<Alias, string> = {
 }
 
 /** Mirrors DEFAULT_ROUTES in deeptutor/sat/llm.py. Opus tasks ask for confirmation before running. */
-const MODE_LABEL: Record<AuthMode, string> = {
-  claude_code: 'Claude (your Pro or Max subscription)',
-  chatgpt_cli: 'ChatGPT (your ChatGPT subscription, through Codex)',
-  grok_cli: 'Grok (your Grok subscription, through the Grok CLI)',
-  api_key: 'API key (pay per use)',
+const MODE_LABEL: Record<AuthMode, { name: string; help: string }> = {
+  claude_code: { name: 'Claude', help: 'Use your own Claude Pro or Max plan. Nothing extra to pay.' },
+  chatgpt_cli: { name: 'ChatGPT', help: 'Use your own ChatGPT Plus or Pro plan, through the free Codex app.' },
+  grok_cli: { name: 'Grok', help: 'Use your own Grok plan, through the Grok app. Cannot read pictures.' },
+  api_key: { name: 'An API key', help: 'Pay per question with a key from Anthropic, OpenAI or another provider.' },
 }
 
 const TASKS: { id: string; label: string; fallback: Alias; asksFirst?: boolean }[] = [
@@ -69,20 +69,29 @@ export function RoutingEditor() {
         </p>
       )}
       <fieldset className="space-y-2">
-        <legend className="font-medium">Which AI the tutor uses</legend>
+        <legend className="font-medium">Which AI should power your tutor?</legend>
+        <p className="text-sm text-[var(--muted-foreground,#6b7280)]">
+          Learn DECA doesn&apos;t sell AI. It uses an account you already have, so the app itself stays free. Pick the one you have.
+        </p>
         {(['claude_code', 'chatgpt_cli', 'grok_cli', 'api_key'] as AuthMode[]).map(mode => (
-          <label key={mode} className="flex items-center gap-2 text-sm">
+          <label key={mode} className="flex items-start gap-2 text-sm">
             <input
               type="radio"
               name="auth-mode"
               checked={routing.auth_mode === mode}
               onChange={() => void save({ ...routing, auth_mode: mode })}
+              className="mt-1"
             />
-            {MODE_LABEL[mode]}
+            <span>
+              <b>{MODE_LABEL[mode].name}</b>
+              <span className="block text-[var(--muted-foreground,#6b7280)]">{MODE_LABEL[mode].help}</span>
+            </span>
           </label>
         ))}
       </fieldset>
 
+      <details className="space-y-4 rounded border px-4 py-3">
+        <summary className="cursor-pointer text-sm font-medium">Advanced: choose a model size for each job</summary>
       <label className="block space-y-1">
         <span className="font-medium">Use one model for everything</span>
         <select
@@ -142,6 +151,7 @@ export function RoutingEditor() {
       >
         Reset to defaults
       </button>
+      </details>
     </div>
   )
 }

@@ -1,6 +1,7 @@
 'use client'
 
 import Link from 'next/link'
+import { StartHere } from '@/features/sat/home/StartHere'
 import { MistakePanel } from '@/features/sat/home/MistakePanel'
 import { SkillMapView } from '@/features/sat/home/SkillMapView'
 
@@ -25,6 +26,7 @@ export default function SatHomePage() {
           ))}
         </div>
       </div>
+      <StartHere />
       <MistakePanel />
       <section className="space-y-3">
         <h2 className="text-lg font-semibold">Skills</h2>

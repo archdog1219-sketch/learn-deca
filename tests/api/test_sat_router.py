@@ -598,3 +598,46 @@ def test_case_endpoints_explain_a_bad_model_reply_and_an_unavailable_claude(env)
     assert r.status_code == 502 and r.json()["detail"]["code"] == "case_parse_failed"
     holder["llm"] = FakeLLM(exc=ClaudeUnavailable("usage_limit", "Limit reached"))
     assert client.post("/api/sat/case/new", json={}).status_code == 503
+
+
+# ---- the tutor writes more questions ---------------------------------------------------------------------
+
+def _generated_item(stem="A firm has current assets of $90,000 and current liabilities of $40,000. What is its current ratio?"):
+    return {
+        "stem_latex": stem, "difficulty": "medium", "indicator": "FI: Explain liquidity ratios",
+        "choices": [{"label": "A", "text_latex": "1.5"}, {"label": "B", "text_latex": "2.25"}, {"label": "C", "text_latex": "0.44"}, {"label": "D", "text_latex": "3.00"}],
+        "key": "B", "rationale_text": "Current ratio = $90,000 ÷ $40,000 = 2.25.",
+    }
+
+
+def test_making_more_questions_adds_them_to_the_bank_and_marks_them(env):
+    import json
+
+    client, services, holder = env
+    holder["llm"] = FakeLLM(json.dumps({"questions": [_generated_item()]}))
+    r = client.post("/api/sat/bank/generate", json={"skill_id": "fi", "n": 3})
+    assert r.status_code == 200 and r.json()["added"] == 1 and r.json()["problems"] == []
+    qid = r.json()["ids"][0]
+    assert services.bank.get(qid).generated is True
+    nxt = client.post("/api/sat/practice/next", json={"skill_ids": ["fi"]}).json()
+    assert nxt["generated"] is True and "key" not in nxt
+
+
+def test_making_questions_reports_a_bad_reply_and_an_unknown_area(env):
+    client, services, holder = env
+    holder["llm"] = FakeLLM("sorry, no")
+    assert client.post("/api/sat/bank/generate", json={"skill_id": "fi", "n": 3}).status_code == 502
+    assert client.post("/api/sat/bank/generate", json={"skill_id": "nope", "n": 3}).status_code == 422
+
+
+def test_a_student_can_remove_a_bad_ai_question_but_never_an_official_one(env):
+    import json
+
+    client, services, holder = env
+    holder["llm"] = FakeLLM(json.dumps({"questions": [_generated_item()]}))
+    gen = client.post("/api/sat/bank/generate", json={"skill_id": "fi", "n": 1}).json()["ids"][0]
+    services.bank.add_many([question("official")])
+    assert client.post(f"/api/sat/bank/question/{gen}/remove").json() == {"removed": True}
+    assert services.bank.get(gen) is None
+    assert client.post("/api/sat/bank/question/official/remove").status_code == 409
+    assert services.bank.get("official") is not None

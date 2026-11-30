@@ -25,6 +25,7 @@ from deeptutor.sat.claude_status import check_claude_code
 from deeptutor.sat.subscriptions import check_subscription
 from deeptutor.sat.diagnostic import build_diagnostic
 from deeptutor.sat.grading import grade
+from deeptutor.sat.generate import GenerateError, generate_questions
 from deeptutor.sat.case import CaseError, CaseStudy, generate_case, review_case
 from deeptutor.sat.mock import allocate
 from deeptutor.sat.mastery import SKILL_NEEDED, SKILL_WINDOW, compute_roadmap, course_percent, current_area, quiz_spec, track_domains
@@ -78,6 +79,8 @@ class PublicQuestion(BaseModel):
     image: bool = False
     skill_name: str = ""
     domain_name: str = ""
+    #: Written by the tutor, not taken from the exam: the app labels these.
+    generated: bool = False
     choices: list[dict] | None
 
 
@@ -99,6 +102,7 @@ def _public(q: BankQuestion, services: SatServices) -> PublicQuestion:
         image=q.question_image,
         skill_name=EXAM_PACK.skill(q.skill_id).name,
         domain_name=_domain_name(q.skill_id),
+        generated=q.generated,
         choices=[c.model_dump() for c in q.choices] if q.choices else None,
     )
 
@@ -674,6 +678,36 @@ async def case_review(body: CaseReviewBody, services: SatServices = Services):
         return (await review_case(services.llm, body.case, body.response)).model_dump()
     except (CaseError, ClaudeUnavailable, OpusNotConfirmed) as exc:
         raise _case_failure(exc) from exc
+
+
+class GenerateBody(BaseModel):
+    skill_id: str
+    n: int = Field(default=5, ge=1, le=50)
+
+
+@router.post("/bank/generate")
+async def bank_generate(body: GenerateBody, services: SatServices = Services):
+    """The tutor writes new exam-style questions into the bank, each checked and marked as AI-written."""
+    try:
+        EXAM_PACK.skill(body.skill_id)
+    except KeyError:
+        raise _error(422, "unknown_area", "That isn't one of the exam areas.") from None
+    try:
+        done = await generate_questions(services.llm, services.bank, body.skill_id, body.n)
+    except GenerateError as exc:
+        raise _error(502, "generate_failed", str(exc)) from exc
+    except (ClaudeUnavailable, OpusNotConfirmed) as exc:
+        raise _model_errors(exc) from exc
+    return {"added": len(done.added), "ids": done.added, "problems": done.problems}
+
+
+@router.post("/bank/question/{question_id}/remove")
+async def bank_question_remove(question_id: str, services: SatServices = Services):
+    """Throw out a bad AI-written question. Official questions can't be removed this way."""
+    result = services.bank.remove_generated(question_id)
+    if result is None:
+        raise _error(409, "official_question", "Only questions the tutor wrote can be removed here.")
+    return {"removed": bool(result)}
 
 
 # ---- routing, usage --------------------------------------------------

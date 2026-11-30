@@ -143,11 +143,16 @@ export function QuestionCard({ question, onSubmit, disabled = false, toolbarExtr
       }}
     >
       <style>{`::highlight(sat-user-highlight){background:#fde047;color:#111}`}</style>
-      {(question.domain_name || question.difficulty) && (
+      {(question.domain_name || question.difficulty || question.generated) && (
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="text-sm font-medium text-[var(--muted-foreground,#6b7280)]">
             {question.domain_name ? `${question.domain_name} · ${question.skill_name ?? ''}` : ''}
           </p>
+          {question.generated && (
+            <span title="Written by your tutor in the style of the exam, not taken from an official DECA exam" className="rounded-full bg-[var(--primary)]/10 px-2.5 py-0.5 text-xs font-semibold text-[var(--primary)]">
+              AI-made
+            </span>
+          )}
           {question.difficulty && (
             <span
               className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
