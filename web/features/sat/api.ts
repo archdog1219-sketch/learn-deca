@@ -102,6 +102,8 @@ export const satApi = {
     call<PublicQuestion>('/practice/next', send('POST', { skill_ids: [], exclude: [], ...body })),
   answer: (body: { question_id: string; answer: string; time_seconds?: number }) =>
     call<AnswerResult>('/practice/answer', send('POST', body)),
+  reviewSummary: () => call<{ open: number }>('/review/summary'),
+  reviewNext: (exclude: string[]) => call<PublicQuestion>('/review/next', send('POST', { exclude })),
   explain: (body: { question_id: string; answer: string; deep?: boolean; confirmed?: boolean }) =>
     call<Explanation>('/practice/explain', send('POST', body)),
   chat: (body: {

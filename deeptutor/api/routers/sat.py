@@ -418,6 +418,31 @@ async def practice_next(body: NextBody, services: SatServices = Services):
     return _public(found[0], services)
 
 
+class ReviewNextBody(BaseModel):
+    exclude: list[str] = []
+
+
+@router.get("/review/summary")
+async def review_summary(services: SatServices = Services):
+    from deeptutor.sat.review import open_misses
+
+    return {"open": len(open_misses(services.attempts.all()))}
+
+
+@router.post("/review/next")
+async def review_next(body: ReviewNextBody, services: SatServices = Services):
+    """The question the student has been missing the longest. It leaves the queue once answered right."""
+    from deeptutor.sat.review import open_misses
+
+    for ref in open_misses(services.attempts.all()):
+        if ref in body.exclude:
+            continue
+        q = services.bank.get(ref)
+        if q is not None:
+            return _public(q, services)
+    raise _error(404, "nothing_to_review", "Nothing to review: you have no missed questions waiting.")
+
+
 class QuizStartBody(BaseModel):
     quiz_id: str
 

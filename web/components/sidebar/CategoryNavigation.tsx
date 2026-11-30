@@ -43,6 +43,10 @@ const PersonalizationNavigation = dynamic(() =>
  * to the account — the same in every workspace — and sit past a divider so
  * the bar itself says which half a switch of workspace changes.
  */
+// Learning, Partners and Personalization come from the general tutor this app grew out of. DECA study lives under
+// DECA Finance, so they stay hidden unless NEXT_PUBLIC_DECA_FULL_UI=1.
+const DECA_FULL_UI = process.env.NEXT_PUBLIC_DECA_FULL_UI === '1'
+
 export const CATEGORIES = [
   { id: 'home', label: 'navigation.home', icon: HomeShelfIcon, href: '/chat', account: false },
   { id: 'learning', label: 'navigation.learning', icon: LearningShelfIcon, href: '/learning', account: false },
@@ -64,6 +68,7 @@ export function useCategoryNavigation() {
   const categories = CATEGORIES.filter(
     item =>
       item.id !== 'resources' &&
+      (DECA_FULL_UI || item.id === 'home') &&
       navVisibleUnderPolicy(item.href, learningPolicy?.allowedSurfaces ?? null)
   )
   const [visited, setVisited] = useState<NavigationCategory[]>([])

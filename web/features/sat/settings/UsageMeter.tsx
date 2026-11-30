@@ -11,7 +11,7 @@ export function formatTokens(n: number): string {
 }
 
 /** Tokens used per model so far. These are estimates (about four characters per token). */
-export function UsageMeter() {
+export function UsageMeter({ compact = false }: { compact?: boolean } = {}) {
   const [usage, setUsage] = useState<UsageTotals | null>(null)
   useEffect(() => {
     Promise.resolve(satApi.usage())
@@ -20,6 +20,11 @@ export function UsageMeter() {
   }, [])
   if (usage === null) return null
   const models = Object.entries(usage)
+  if (compact && models.length) {
+    const calls = models.reduce((a, [, u]) => a + u.calls, 0)
+    const tokens = models.reduce((a, [, u]) => a + u.input + u.output, 0)
+    return <p className="text-xs text-[var(--muted-foreground,#6b7280)]" title="Estimated. Full details are under Your AI.">{`AI help so far: ${calls} ${calls === 1 ? 'request' : 'requests'}, about ${formatTokens(tokens)} tokens`}</p>
+  }
   if (!models.length) return <p className="text-xs text-[var(--muted-foreground,#6b7280)]">No usage yet</p>
   return (
     <ul className="space-y-0.5 text-xs text-[var(--muted-foreground,#6b7280)]" aria-label="Model usage">
