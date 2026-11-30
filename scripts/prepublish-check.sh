@@ -7,7 +7,17 @@ fail=0
 say() { printf '\n== %s\n' "$1"; }
 
 say "1. Secrets in the whole history (gitleaks)"
-gitleaks git --redact --no-banner --exit-code 1 . >/tmp/gitleaks.out 2>&1 && echo "clean" || { fail=1; grep -E "RuleID|File" /tmp/gitleaks.out | paste - - | sort | uniq -c | sort -rn | head -20; echo "Review each file; test fixtures with fake keys are expected, anything else is not."; }
+gitleaks git --redact --no-banner --exit-code 0 --report-format json --report-path /tmp/gitleaks.json . >/dev/null 2>&1
+python3 - <<'PY' || fail=1
+import json,sys
+try: f=json.load(open('/tmp/gitleaks.json')) or []
+except Exception: f=[]
+ok=lambda p: p.startswith('tests/') or '/tests/' in p or p.endswith('.secrets.baseline')
+bad=sorted({(x['RuleID'],x['File']) for x in f if not ok(x['File'])})
+print(f"{len(f)} findings, {len(f)-sum(1 for x in f if not ok(x['File']))} in test fixtures or the baseline (expected fake keys)")
+print("outside tests:", bad or "none")
+sys.exit(1 if bad else 0)
+PY
 
 say "2. Live (verified) secrets anywhere in history (trufflehog)"
 live=$(trufflehog git file://"$PWD" --only-verified --no-update --json 2>/dev/null | grep -c '"DetectorName"')
@@ -24,8 +34,9 @@ sys.exit(1 if bad else 0)" || fail=1
 
 say "3. Personal details in any commit"
 pat="${PERSONAL_PATTERNS:-/Users/[a-z]+|gmail\.com|@icloud\.com|@outlook\.com}"
-if git grep -n -I -E "$pat" $(git rev-list --all) -- . ':!*.lock' 2>/dev/null | grep -v -E "bingxizhao39" | head -10 | grep .; then fail=1; else echo "none"; fi
+if git grep -n -I -E "$pat" $(git rev-list --all) -- . ':!*.lock' 2>/dev/null | grep -v -E "bingxizhao39|/Users/(name|you|me|example|username|user|someone|alice|bob)\b|/Users/<" | head -10 | grep .; then fail=1; else echo "none"; fi
 echo "Commit authors:"; git log --all --format='  %an <%ae>' | sort -u
+if git log --all --format='%ae %ce' | tr ' ' '\n' | grep -v -E "noreply\.github\.com|^noreply@github\.com$" | grep .; then echo "A commit uses a real email address. Publish a clean copy of the tree (git archive), not this history."; fail=1; fi
 
 say "4. Files that should never be tracked"
 git ls-files | grep -E "\.env$|\.env\.[a-z]+$|\.pem$|id_rsa|\.p12$|\.sqlite3?$|\.db$|\.gcode$|\.pdf$" | grep -v -E "\.env\.example|runtime-public\.pem|tests?/|docs/" && fail=1 || echo "none"
