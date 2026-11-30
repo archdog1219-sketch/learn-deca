@@ -6,8 +6,8 @@ import asyncio
 
 import pytest
 
-import deeptutor.services.memory.consolidator.runs as runs_module
-from deeptutor.services.memory.consolidator.runs import (
+import learndeca.services.memory.consolidator.runs as runs_module
+from learndeca.services.memory.consolidator.runs import (
     RunBusyError,
     RunManager,
     push_undo_checkpoint,

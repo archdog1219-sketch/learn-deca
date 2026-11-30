@@ -7,9 +7,9 @@ first granted model — the user had to pick a model the server had chosen
 anyway (#2438).
 """
 
-from deeptutor.multi_user import model_access
-from deeptutor.multi_user.context import reset_current_user, set_current_user
-from deeptutor.multi_user.models import CurrentUser, UserScope
+from learndeca.multi_user import model_access
+from learndeca.multi_user.context import reset_current_user, set_current_user
+from learndeca.multi_user.models import CurrentUser, UserScope
 
 SHARED_PROFILE = "llm-profile-shared"
 LOCAL_PROFILE = "llm-profile-local"

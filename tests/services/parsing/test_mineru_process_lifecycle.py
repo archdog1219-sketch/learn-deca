@@ -9,8 +9,8 @@ from types import SimpleNamespace
 import psutil
 import pytest
 
-from deeptutor.services.parsing import progress
-from deeptutor.services.parsing.engines.mineru import local
+from learndeca.services.parsing import progress
+from learndeca.services.parsing.engines.mineru import local
 
 
 def _await_settled(pid: int, timeout: float = 0.25) -> bool:
@@ -163,7 +163,7 @@ def test_settled_rejects_a_running_child() -> None:
 
 @pytest.mark.skipif(sys.platform == "win32", reason="POSIX process groups")
 def test_group_probe_distinguishes_live_and_unreaped_members():
-    from deeptutor.services.parsing.engines.mineru._process import _process_group_alive
+    from learndeca.services.parsing.engines.mineru._process import _process_group_alive
 
     process = subprocess.Popen(
         [sys.executable, "-c", "import time; time.sleep(30)"], start_new_session=True
@@ -183,7 +183,7 @@ def test_group_probe_distinguishes_live_and_unreaped_members():
 
 @pytest.mark.skipif(sys.platform == "win32", reason="POSIX process groups")
 def test_permission_error_never_confirms_group_cleanup(monkeypatch):
-    from deeptutor.services.parsing.engines.mineru import _process
+    from learndeca.services.parsing.engines.mineru import _process
 
     def denied(*_args):
         raise PermissionError
@@ -197,7 +197,7 @@ def test_permission_error_never_confirms_group_cleanup(monkeypatch):
 @pytest.mark.parametrize("reaped", [True, False])
 def test_empty_member_snapshot_rechecks_group_existence(monkeypatch, backend, reaped):
     """Distinguish a group reaped during enumeration from one hidden by it."""
-    from deeptutor.services.parsing.engines.mineru import _process
+    from learndeca.services.parsing.engines.mineru import _process
 
     monkeypatch.setattr(_process, "sys", SimpleNamespace(platform=backend))
     process = subprocess.Popen(
@@ -239,7 +239,7 @@ def test_empty_member_snapshot_rechecks_group_existence(monkeypatch, backend, re
 @pytest.mark.skipif(sys.platform != "darwin", reason="Darwin reports EPERM for zombie groups")
 def test_cleanup_accepts_zombie_group_reaped_during_snapshot(tmp_path, monkeypatch):
     """Exercise real EPERM recovery without inventing a permission error."""
-    from deeptutor.services.parsing.engines.mineru import _process
+    from learndeca.services.parsing.engines.mineru import _process
 
     snapshots = []
     original = subprocess.check_output
@@ -281,7 +281,7 @@ def test_unsettled_tree_is_reported_as_cleanup_failed(tmp_path, monkeypatch):
     therefore exercised here, and the "can a tree really hang" question stays
     open — stated in the PR rather than implied by a green test.
     """
-    from deeptutor.services.parsing.engines.mineru import _process
+    from learndeca.services.parsing.engines.mineru import _process
 
     monkeypatch.setattr(_process, "_PROCESS_SETTLE_SECONDS", 0.2)
     monkeypatch.setattr(_process, "_process_group_alive", lambda _pgid: True)
@@ -326,7 +326,7 @@ def test_other_failures_keep_reporting_exception(tmp_path, monkeypatch):
 @pytest.mark.skipif(sys.platform == "win32", reason="POSIX process groups")
 def test_settled_tree_still_publishes(tmp_path, monkeypatch):
     """The normal path is untouched: a settling tree publishes and succeeds."""
-    from deeptutor.services.parsing.engines.mineru import _process
+    from learndeca.services.parsing.engines.mineru import _process
 
     calls: list[int] = []
 

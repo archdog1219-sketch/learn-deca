@@ -12,12 +12,12 @@ from fastapi.testclient import TestClient
 from openpyxl import Workbook
 import pytest
 
-from deeptutor.api.routers import practice, question_notebook
-from deeptutor.core.assessment import ASSESSMENT_SOURCES
-from deeptutor.services.practice.importing import normalize_question, preview
-from deeptutor.services.practice.scheduler import DAY, day_bounds, schedule
-from deeptutor.services.practice.storage import PracticeStore, ReviewConflict
-from deeptutor.services.session.sqlite_store import SQLiteSessionStore
+from learndeca.api.routers import practice, question_notebook
+from learndeca.core.assessment import ASSESSMENT_SOURCES
+from learndeca.services.practice.importing import normalize_question, preview
+from learndeca.services.practice.scheduler import DAY, day_bounds, schedule
+from learndeca.services.practice.storage import PracticeStore, ReviewConflict
+from learndeca.services.session.sqlite_store import SQLiteSessionStore
 
 
 @pytest.fixture

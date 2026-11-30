@@ -16,13 +16,13 @@ from typing import Any
 
 import pytest
 
-import deeptutor.agents.chat.agentic_pipeline as chat_pipeline
-from deeptutor.agents.visualize.capability import VisualizeCapability
-from deeptutor.core.context import UnifiedContext
-from deeptutor.core.stream import StreamEvent
-from deeptutor.runtime.stream_bus import StreamBus
-from deeptutor.services.llm.capabilities import set_catalog_capability_overrides
-import deeptutor.services.llm.config as llm_config_module
+import learndeca.agents.chat.agentic_pipeline as chat_pipeline
+from learndeca.agents.visualize.capability import VisualizeCapability
+from learndeca.core.context import UnifiedContext
+from learndeca.core.stream import StreamEvent
+from learndeca.runtime.stream_bus import StreamBus
+from learndeca.services.llm.capabilities import set_catalog_capability_overrides
+import learndeca.services.llm.config as llm_config_module
 
 _LOCAL_BINDING = "lm_studio"
 _LOCAL_MODEL = "deepseek-r1-distill-qwen-32b"

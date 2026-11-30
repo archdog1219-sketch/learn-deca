@@ -18,9 +18,9 @@ function phaseLabel(
 ): string {
   switch (phase) {
     case "uploading":
-      return t("Sending to DeepTutor");
+      return t("Sending to Learn DECA");
     case "received":
-      return t("Uploaded to DeepTutor");
+      return t("Uploaded to Learn DECA");
     case "submitting":
       return t("Sending to document parser");
     case "parsing":

@@ -15,11 +15,11 @@ import shutil
 
 import pytest
 
-import deeptutor.services.cli_apps.installer as installer
-from deeptutor.services.cli_apps.installer import InstallOutcome, install_app
-from deeptutor.services.cli_apps.models import AppRuntime
-from deeptutor.services.cli_apps.paths import runtime_dir
-from deeptutor.services.cli_apps.state import load_installed
+import learndeca.services.cli_apps.installer as installer
+from learndeca.services.cli_apps.installer import InstallOutcome, install_app
+from learndeca.services.cli_apps.models import AppRuntime
+from learndeca.services.cli_apps.paths import runtime_dir
+from learndeca.services.cli_apps.state import load_installed
 from tests.services.cli_apps.test_installer import _entry, _Recorder
 
 ORIGINAL = "#!/bin/sh\necho original\n"
@@ -54,7 +54,7 @@ def test_a_rollback_that_cannot_clear_the_partial_env_still_fails_cleanly(
         real_rmtree(path, ignore_errors=ignore_errors)
 
     monkeypatch.setattr(installer, "_run", partial_then_fail)
-    monkeypatch.setattr("deeptutor.services.cli_apps.installer.shutil.rmtree", refusing_rmtree)
+    monkeypatch.setattr("learndeca.services.cli_apps.installer.shutil.rmtree", refusing_rmtree)
 
     outcome = asyncio.run(install_app(entry))
 

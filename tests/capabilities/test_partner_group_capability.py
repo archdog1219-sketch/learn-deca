@@ -2,9 +2,9 @@ from __future__ import annotations
 
 import pytest
 
-from deeptutor.capabilities.partner_group import PartnerGroupCapability
-from deeptutor.capabilities.partner_group.tools import InvokeOtherTool
-from deeptutor.core.context import UnifiedContext
+from learndeca.capabilities.partner_group import PartnerGroupCapability
+from learndeca.capabilities.partner_group.tools import InvokeOtherTool
+from learndeca.core.context import UnifiedContext
 
 
 def _context(*, allow: bool = True) -> UnifiedContext:

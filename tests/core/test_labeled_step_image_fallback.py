@@ -14,10 +14,10 @@ from typing import Any
 
 import pytest
 
-from deeptutor.core.stream import StreamEventType
-from deeptutor.runtime.agentic.labeled_step import run_labeled_step
-from deeptutor.runtime.stream_bus import StreamBus
-from deeptutor.services.llm.multimodal import has_image_parts
+from learndeca.core.stream import StreamEventType
+from learndeca.runtime.agentic.labeled_step import run_labeled_step
+from learndeca.runtime.stream_bus import StreamBus
+from learndeca.services.llm.multimodal import has_image_parts
 
 
 def _chunk(content: str | None = None) -> SimpleNamespace:

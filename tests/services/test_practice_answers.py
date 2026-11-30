@@ -2,7 +2,7 @@
 
 import pytest
 
-from deeptutor.services.practice.answers import check_answer
+from learndeca.services.practice.answers import check_answer
 
 
 @pytest.mark.parametrize("kind", ["concept", "true_false"])

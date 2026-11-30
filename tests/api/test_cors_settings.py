@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from fastapi.testclient import TestClient
 
-from deeptutor.api import main as api_main
+from learndeca.api import main as api_main
 
 
 def test_cors_only_allows_pages_from_this_computer_when_auth_disabled(

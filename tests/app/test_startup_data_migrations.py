@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import pytest
 
-from deeptutor.app.container import ApplicationContainer
+from learndeca.app.container import ApplicationContainer
 
 
 @pytest.mark.asyncio

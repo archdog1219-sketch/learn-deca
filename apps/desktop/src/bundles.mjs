@@ -120,7 +120,7 @@ export async function installBundle(manifestFile, root, publicKey, progress = ()
 
 async function checkLayout(root) {
   const { python, node } = runtimeLayout();
-  for (const relative of [python, node, 'core/deeptutor_cli/main.py', 'web/server.js']) {
+  for (const relative of [python, node, 'core/learndeca_cli/main.py', 'web/server.js']) {
     await access(path.join(root, relative));
   }
 }

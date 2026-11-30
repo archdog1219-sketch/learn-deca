@@ -2,7 +2,7 @@
 
 import pytest
 
-from deeptutor.services.voice.speech_text import verbalize_latex_for_speech
+from learndeca.services.voice.speech_text import verbalize_latex_for_speech
 
 
 def _spoken(text: str) -> str:

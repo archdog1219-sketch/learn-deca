@@ -45,9 +45,9 @@ export function edition(platform = process.platform, arch = process.arch) {
     ?? (platform === 'win32' ? EDITIONS['windows-x64'] : { full: 'Learn DECA for MacOS', short: 'MacOS' });
 }
 
-/** The marker the web UI reads from the user agent: OpenDeepTutor/1.7.1 (macOS; arm64). */
+/** The marker the web UI reads from the user agent: LearnDECA/1.7.1 (macOS; arm64). */
 export function agentMarker(version, platform = process.platform, arch = process.arch) {
-  return `OpenDeepTutor/${version} (${platform === 'win32' ? 'Windows' : 'macOS'}; ${arch})`;
+  return `LearnDECA/${version} (${platform === 'win32' ? 'Windows' : 'macOS'}; ${arch})`;
 }
 
 /** The system tar: bsdtar on both macOS and Windows 10+, which also reads zip. */

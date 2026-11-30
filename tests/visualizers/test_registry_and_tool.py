@@ -6,11 +6,11 @@ import zipfile
 
 import pytest
 
-from deeptutor.core.context import UnifiedContext
-from deeptutor.visualizers.protocol import VISUALIZATION_RESULT_KEY
-from deeptutor.visualizers.registry import VisualizerRegistry
-from deeptutor.visualizers.store import VisualizerStore, VisualizerStoreError
-from deeptutor.visualizers.tool import SubmitVisualizationTool
+from learndeca.core.context import UnifiedContext
+from learndeca.visualizers.protocol import VISUALIZATION_RESULT_KEY
+from learndeca.visualizers.registry import VisualizerRegistry
+from learndeca.visualizers.store import VisualizerStore, VisualizerStoreError
+from learndeca.visualizers.tool import SubmitVisualizationTool
 
 
 def _registry(tmp_path: Path) -> VisualizerRegistry:
@@ -160,7 +160,7 @@ def test_core_visualizer_quality_gates(tmp_path: Path) -> None:
 
 
 def test_visualize_request_contract_accepts_mindmap() -> None:
-    from deeptutor.runtime.request_contracts import validate_visualize_request_config
+    from learndeca.runtime.request_contracts import validate_visualize_request_config
 
     config = validate_visualize_request_config({"render_mode": "mindmap"})
 

@@ -11,8 +11,8 @@ from __future__ import annotations
 
 import pytest
 
-from deeptutor.book.engine import BookEngine, _is_auto_overview
-from deeptutor.book.models import (
+from learndeca.book.engine import BookEngine, _is_auto_overview
+from learndeca.book.models import (
     Block,
     BlockStatus,
     BlockType,

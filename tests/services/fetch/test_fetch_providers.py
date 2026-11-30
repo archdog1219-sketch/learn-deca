@@ -14,25 +14,25 @@ from pathlib import Path
 import httpx
 import pytest
 
-from deeptutor.services.config import (
+from learndeca.services.config import (
     DEFAULT_FETCH_PROVIDER,
     FETCH_PROVIDERS,
     fetch_provider_spec,
 )
-from deeptutor.services.fetch import (
+from learndeca.services.fetch import (
     FETCH_BACKEND_ENV,
     FETCH_BACKEND_SETTINGS_KEY,
     get_fetch_provider,
     list_fetch_providers,
     resolve_fetch_backend,
 )
-from deeptutor.services.fetch.base import FetchProviderError, redact_fetch_error
-from deeptutor.services.fetch.providers.deepseek import (
+from learndeca.services.fetch.base import FetchProviderError, redact_fetch_error
+from learndeca.services.fetch.providers.deepseek import (
     DEFAULT_BASE_URL,
     FETCH_PATH,
     DeepSeekFetchProvider,
 )
-from deeptutor.services.fetch.providers.local import LocalFetchProvider
+from learndeca.services.fetch.providers.local import LocalFetchProvider
 
 
 @pytest.fixture(autouse=True)
@@ -50,7 +50,7 @@ def _clean_env(monkeypatch):
 @pytest.fixture
 def isolated_settings(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     """Point the global runtime settings at a throwaway directory."""
-    from deeptutor.services.config import runtime_settings
+    from learndeca.services.config import runtime_settings
 
     settings_dir = tmp_path / "settings"
     settings_dir.mkdir(parents=True)
@@ -109,7 +109,7 @@ def test_env_override_with_unknown_name_falls_back_to_local(
 
 
 def test_persisted_backend_is_used_when_no_env_override(isolated_settings: Path) -> None:
-    from deeptutor.services.config.runtime_settings import get_runtime_settings_service
+    from learndeca.services.config.runtime_settings import get_runtime_settings_service
 
     get_runtime_settings_service().save_system({FETCH_BACKEND_SETTINGS_KEY: "deepseek"})
 
@@ -117,7 +117,7 @@ def test_persisted_backend_is_used_when_no_env_override(isolated_settings: Path)
 
 
 def test_env_override_beats_the_persisted_backend(monkeypatch, isolated_settings: Path) -> None:
-    from deeptutor.services.config.runtime_settings import get_runtime_settings_service
+    from learndeca.services.config.runtime_settings import get_runtime_settings_service
 
     get_runtime_settings_service().save_system({FETCH_BACKEND_SETTINGS_KEY: "deepseek"})
     monkeypatch.setenv(FETCH_BACKEND_ENV, "local")
@@ -135,14 +135,14 @@ def test_invalid_persisted_backend_falls_back_to_local_with_warning(
         json.dumps({"version": 1, FETCH_BACKEND_SETTINGS_KEY: "tarball"}), encoding="utf-8"
     )
 
-    with caplog.at_level("WARNING", logger="deeptutor.services.config.runtime_settings"):
+    with caplog.at_level("WARNING", logger="learndeca.services.config.runtime_settings"):
         assert resolve_fetch_backend() == "local"
 
     assert "tarball" in caplog.text
 
 
 def test_settings_load_failure_never_breaks_web_fetch(monkeypatch, isolated_settings: Path) -> None:
-    from deeptutor.services.config import runtime_settings
+    from learndeca.services.config import runtime_settings
 
     def _boom():
         raise RuntimeError("settings store unavailable")
@@ -153,8 +153,8 @@ def test_settings_load_failure_never_breaks_web_fetch(monkeypatch, isolated_sett
 
 
 def test_setting_spec_row_exposes_and_persists_the_backend(isolated_settings: Path) -> None:
-    from deeptutor.services.config.runtime_settings import get_runtime_settings_service
-    from deeptutor.services.config.settings_spec import setting_specs
+    from learndeca.services.config.runtime_settings import get_runtime_settings_service
+    from learndeca.services.config.settings_spec import setting_specs
 
     row = setting_specs()["web_fetch.backend"]
 
@@ -273,7 +273,7 @@ def _no_deepseek_profile(monkeypatch) -> None:
             return {"services": {"llm": {"profiles": []}}}
 
     monkeypatch.setattr(
-        "deeptutor.services.config.get_model_catalog_service",
+        "learndeca.services.config.get_model_catalog_service",
         lambda: _EmptyCatalogService(),
     )
 
@@ -428,7 +428,7 @@ def _oversized_chunks(chunk_bytes: int, count: int) -> list[bytes]:
 
 @pytest.mark.asyncio
 async def test_deepseek_response_over_cap_is_retryable_and_not_fully_consumed() -> None:
-    from deeptutor.tools.web_fetch import MAX_RESPONSE_BYTES
+    from learndeca.tools.web_fetch import MAX_RESPONSE_BYTES
 
     # 6 chunks of half the cap: the cap blows on chunk 3, so chunks 4-6 must
     # never be pulled from the response.
@@ -446,7 +446,7 @@ async def test_deepseek_response_over_cap_is_retryable_and_not_fully_consumed() 
 
 @pytest.mark.asyncio
 async def test_deepseek_content_length_over_cap_rejects_before_reading() -> None:
-    from deeptutor.tools.web_fetch import MAX_RESPONSE_BYTES
+    from learndeca.tools.web_fetch import MAX_RESPONSE_BYTES
 
     response = _StubStreamResponse(
         chunks=_oversized_chunks(1024, 8),
@@ -463,7 +463,7 @@ async def test_deepseek_content_length_over_cap_rejects_before_reading() -> None
 
 @pytest.mark.asyncio
 async def test_deepseek_response_at_cap_boundary_is_accepted() -> None:
-    from deeptutor.tools.web_fetch import MAX_RESPONSE_BYTES
+    from learndeca.tools.web_fetch import MAX_RESPONSE_BYTES
 
     payload = {"title": "T", "content": "fine"}
     body = json.dumps(payload).encode("utf-8")
@@ -484,8 +484,8 @@ async def test_deepseek_stream_never_buffers_past_the_cap(monkeypatch) -> None:
     BEFORE extending, so the buffer never holds more than the cap (an
     extend-then-check loop would blow it inside extend), and the request
     asks for an identity body so compression cannot inflate chunks unseen."""
-    import deeptutor.services.fetch.providers.deepseek as deepseek_module
-    from deeptutor.tools import web_fetch as web_fetch_module
+    import learndeca.services.fetch.providers.deepseek as deepseek_module
+    from learndeca.tools import web_fetch as web_fetch_module
 
     cap = 2048
     monkeypatch.setattr(web_fetch_module, "MAX_RESPONSE_BYTES", cap)
@@ -520,7 +520,7 @@ async def test_deepseek_gzip_response_is_rejected_without_decompression(monkeypa
     any byte is read, so nothing inflates it in memory."""
     import gzip
 
-    from deeptutor.tools import web_fetch as web_fetch_module
+    from learndeca.tools import web_fetch as web_fetch_module
 
     cap = 2048
     monkeypatch.setattr(web_fetch_module, "MAX_RESPONSE_BYTES", cap)
@@ -623,7 +623,7 @@ def test_credentials_fall_back_to_a_deepseek_chat_profile(monkeypatch) -> None:
             }
 
     monkeypatch.setattr(
-        "deeptutor.services.config.get_model_catalog_service", lambda: _CatalogService()
+        "learndeca.services.config.get_model_catalog_service", lambda: _CatalogService()
     )
     assert DeepSeekFetchProvider().api_key == "chat-key"
 
@@ -634,7 +634,7 @@ def test_masked_or_broken_catalog_keys_are_ignored(monkeypatch) -> None:
             return {"services": {"llm": {"profiles": [{"binding": "deepseek", "api_key": "***"}]}}}
 
     monkeypatch.setattr(
-        "deeptutor.services.config.get_model_catalog_service", lambda: _MaskedService()
+        "learndeca.services.config.get_model_catalog_service", lambda: _MaskedService()
     )
     assert DeepSeekFetchProvider().api_key == ""
 
@@ -643,6 +643,6 @@ def test_masked_or_broken_catalog_keys_are_ignored(monkeypatch) -> None:
             raise RuntimeError("catalog unavailable")
 
     monkeypatch.setattr(
-        "deeptutor.services.config.get_model_catalog_service", lambda: _BrokenService()
+        "learndeca.services.config.get_model_catalog_service", lambda: _BrokenService()
     )
     assert DeepSeekFetchProvider().api_key == ""

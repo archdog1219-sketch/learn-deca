@@ -6,14 +6,14 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from deeptutor.services.llm.exceptions import LLMOperationPaused
-from deeptutor.services.llm.provider_core import response_recovery as recovery
-from deeptutor.services.llm.provider_core.openai_compat_provider import (
+from learndeca.services.llm.exceptions import LLMOperationPaused
+from learndeca.services.llm.provider_core import response_recovery as recovery
+from learndeca.services.llm.provider_core.openai_compat_provider import (
     OpenAICompatProvider,
     _SemanticProgress,
 )
-from deeptutor.services.llm.provider_core.openai_responses import consume_sdk_stream
-from deeptutor.services.llm.request_compat import is_transient_transport_error
+from learndeca.services.llm.provider_core.openai_responses import consume_sdk_stream
+from learndeca.services.llm.request_compat import is_transient_transport_error
 
 
 @pytest.fixture(autouse=True)
@@ -247,7 +247,7 @@ async def test_already_observed_tool_completion_is_not_duplicated_by_lookup():
 
 @pytest.mark.asyncio
 async def test_config_changed_during_lookup_and_noncooperative_close_are_fenced(monkeypatch):
-    from deeptutor.services.llm.provider_core import openai_stream
+    from learndeca.services.llm.provider_core import openai_stream
 
     identity = ["original"]
 

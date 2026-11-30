@@ -1,6 +1,6 @@
 """The HTML-to-text fallback must not leak <style>/<script> bodies to the model."""
 
-from deeptutor.partners.channels.email import EmailChannel
+from learndeca.partners.channels.email import EmailChannel
 
 
 def test_style_block_body_is_removed() -> None:

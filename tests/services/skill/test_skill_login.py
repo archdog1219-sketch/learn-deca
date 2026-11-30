@@ -8,7 +8,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-from deeptutor_cli.skill_login import (
+from learndeca_cli.skill_login import (
     hub_origin_from_base,
     oauth_start_url,
     run_login,

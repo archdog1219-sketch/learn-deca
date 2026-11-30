@@ -17,12 +17,12 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from deeptutor.services.cli_apps import installer
-from deeptutor.services.cli_apps import paths as cli_paths
-from deeptutor.services.cli_apps import runner as cli_runner
-from deeptutor.services.cli_apps.models import CliAppEntry, InstallKind
-from deeptutor.services.cli_apps.state import load_installed
-from deeptutor.services.sandbox.spec import ExecResult, Mount
+from learndeca.services.cli_apps import installer
+from learndeca.services.cli_apps import paths as cli_paths
+from learndeca.services.cli_apps import runner as cli_runner
+from learndeca.services.cli_apps.models import CliAppEntry, InstallKind
+from learndeca.services.cli_apps.state import load_installed
+from learndeca.services.sandbox.spec import ExecResult, Mount
 from tests.services.cli_apps.test_installer import _entry
 
 _SECRET_MARKERS = ("KEY", "TOKEN", "SECRET", "PASSWORD")
@@ -144,7 +144,7 @@ def test_run_app_sends_a_literal_argv_and_no_host_secrets(
     app = outcome.app
 
     fake_service = SimpleNamespace(run=AsyncMock(return_value=ExecResult(stdout="ok")))
-    monkeypatch.setattr("deeptutor.services.sandbox.get_sandbox_service", lambda: fake_service)
+    monkeypatch.setattr("learndeca.services.sandbox.get_sandbox_service", lambda: fake_service)
     pathsep = ";" if name == "nt" else ":"
     host_path = "C:\\host\\bin" if name == "nt" else "/usr/host/bin"
     monkeypatch.setattr(

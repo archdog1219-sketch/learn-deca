@@ -1,8 +1,8 @@
 import json
 import subprocess
 
-from deeptutor.sat import claude_status
-from deeptutor.sat.claude_status import check_claude_code
+from learndeca.sat import claude_status
+from learndeca.sat.claude_status import check_claude_code
 
 
 def test_missing_cli_is_reported(monkeypatch):

@@ -5,11 +5,11 @@ from types import SimpleNamespace
 
 import pytest
 
-from deeptutor.api.routers import book as book_router
-from deeptutor.book.agents import page_planner
-from deeptutor.book.agents.page_planner import SectionArchitect
-from deeptutor.book.compiler import BookCompiler
-from deeptutor.book.models import BlockType, Book, Chapter, ContentType, Page
+from learndeca.api.routers import book as book_router
+from learndeca.book.agents import page_planner
+from learndeca.book.agents.page_planner import SectionArchitect
+from learndeca.book.compiler import BookCompiler
+from learndeca.book.models import BlockType, Book, Chapter, ContentType, Page
 
 
 def _chapter() -> Chapter:

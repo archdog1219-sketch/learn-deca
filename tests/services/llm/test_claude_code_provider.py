@@ -7,14 +7,14 @@ from types import SimpleNamespace
 
 import pytest
 
-from deeptutor.services.llm.config import LLMConfig
-from deeptutor.services.llm.provider_core import ClaudeCodeProvider
-from deeptutor.services.llm.provider_core.claude_code_provider import (
+from learndeca.services.llm.config import LLMConfig
+from learndeca.services.llm.provider_core import ClaudeCodeProvider
+from learndeca.services.llm.provider_core.claude_code_provider import (
     _INLINE_SYSTEM_PROMPT_LIMIT,
     _align_advertised_tools,
 )
-from deeptutor.services.llm.provider_factory import get_runtime_provider
-from deeptutor.services.provider_registry import find_by_name
+from learndeca.services.llm.provider_factory import get_runtime_provider
+from learndeca.services.provider_registry import find_by_name
 
 
 class FakeOptions:
@@ -233,7 +233,7 @@ async def test_session_tool_call_drains_without_interrupt_and_sends_only_new_tai
     FakeClient.script = [
         [
             FakeAssistantMessage(
-                [FakeToolUseBlock("toolu_1", "mcp__deeptutor__get_weather", {"city": "Hanoi"})]
+                [FakeToolUseBlock("toolu_1", "mcp__learndeca__get_weather", {"city": "Hanoi"})]
             ),
             FakeResultMessage("max turns", is_error=True),
         ],
@@ -245,7 +245,7 @@ async def test_session_tool_call_drains_without_interrupt_and_sends_only_new_tai
         {"role": "system", "content": "Use tools."},
         {"role": "user", "content": "Weather in Hanoi?"},
     ]
-    first = await provider.chat(messages, tools=[WEATHER_TOOL], deeptutor_session_id="s1")
+    first = await provider.chat(messages, tools=[WEATHER_TOOL], learndeca_session_id="s1")
 
     assert first.finish_reason == "tool_calls"
     assert [(c.id, c.name, c.arguments) for c in first.tool_calls] == [
@@ -253,14 +253,14 @@ async def test_session_tool_call_drains_without_interrupt_and_sends_only_new_tai
     ]
     client = FakeClient.instances[0]
     assert client.interrupts == 0
-    assert client.options.kwargs["allowed_tools"] == ["mcp__deeptutor__get_weather"]
+    assert client.options.kwargs["allowed_tools"] == ["mcp__learndeca__get_weather"]
 
     call = first.tool_calls[0]
     messages += [
         {"role": "assistant", "content": "", "tool_calls": [call.to_openai_tool_call()]},
         {"role": "tool", "tool_call_id": call.id, "name": call.name, "content": "31C rain"},
     ]
-    second = await provider.chat(messages, tools=[WEATHER_TOOL], deeptutor_session_id="s1")
+    second = await provider.chat(messages, tools=[WEATHER_TOOL], learndeca_session_id="s1")
 
     assert second.content == "31C and rainy"
     assert len(FakeClient.instances) == 1
@@ -285,7 +285,7 @@ async def test_bare_name_tool_call_matching_an_offered_tool_is_executed(monkeypa
         {"role": "system", "content": "Use tools."},
         {"role": "user", "content": "Weather in Hanoi?"},
     ]
-    response = await provider.chat(messages, tools=[WEATHER_TOOL], deeptutor_session_id="s1")
+    response = await provider.chat(messages, tools=[WEATHER_TOOL], learndeca_session_id="s1")
 
     assert response.finish_reason == "tool_calls"
     assert [(c.name, c.arguments) for c in response.tool_calls] == [
@@ -306,7 +306,7 @@ async def test_bare_name_that_was_not_offered_is_still_ignored(monkeypatch) -> N
 
     provider = ClaudeCodeProvider()
     messages = [{"role": "user", "content": "Weather in Hanoi?"}]
-    response = await provider.chat(messages, tools=[WEATHER_TOOL], deeptutor_session_id="s1")
+    response = await provider.chat(messages, tools=[WEATHER_TOOL], learndeca_session_id="s1")
 
     assert not response.tool_calls
     assert response.finish_reason == "error"
@@ -323,7 +323,7 @@ async def test_error_result_without_text_names_the_subtype(monkeypatch) -> None:
 
     provider = ClaudeCodeProvider()
     response = await provider.chat(
-        [{"role": "user", "content": "hi"}], tools=[WEATHER_TOOL], deeptutor_session_id="s1"
+        [{"role": "user", "content": "hi"}], tools=[WEATHER_TOOL], learndeca_session_id="s1"
     )
 
     assert response.finish_reason == "error"
@@ -367,7 +367,7 @@ def test_claude_code_registry_alias_and_factory() -> None:
 
 @pytest.mark.asyncio
 async def test_model_catalog_comes_from_cli_handshake(monkeypatch) -> None:
-    from deeptutor.services.llm.provider_core.claude_code_provider import (
+    from learndeca.services.llm.provider_core.claude_code_provider import (
         fetch_claude_code_catalog,
         fetch_claude_code_models,
     )
@@ -394,7 +394,7 @@ async def test_model_catalog_comes_from_cli_handshake(monkeypatch) -> None:
 
 @pytest.mark.asyncio
 async def test_model_catalog_falls_back_to_aliases_when_cli_fails(monkeypatch) -> None:
-    from deeptutor.services.llm.provider_core.claude_code_provider import (
+    from learndeca.services.llm.provider_core.claude_code_provider import (
         fetch_claude_code_catalog,
     )
 
@@ -480,13 +480,13 @@ async def test_session_sends_only_new_image_message_as_blocks(monkeypatch) -> No
 
     provider = ClaudeCodeProvider()
     messages = [{"role": "user", "content": "Look at figure 1."}]
-    await provider.chat(messages, deeptutor_session_id="s1")
+    await provider.chat(messages, learndeca_session_id="s1")
 
     messages += [
         {"role": "assistant", "content": "first"},
         {"role": "user", "content": [{"type": "image_url", "image_url": {"url": IMAGE_URL}}]},
     ]
-    response = await provider.chat(messages, deeptutor_session_id="s1")
+    response = await provider.chat(messages, learndeca_session_id="s1")
 
     assert response.content == "it is red"
     client = FakeClient.instances[0]
@@ -517,7 +517,7 @@ async def test_cancel_active_stream_closes_in_owner_task(monkeypatch):
     task = asyncio.create_task(
         provider.chat(
             [{"role": "user", "content": "Wait"}],
-            deeptutor_session_id="cancel",
+            learndeca_session_id="cancel",
         )
     )
     await asyncio.wait_for(entered.wait(), 1)
@@ -534,8 +534,8 @@ async def test_regeneration_replaces_old_cli_transcript(monkeypatch):
     _install_fake_sdk(monkeypatch)
     FakeClient.script = [[FakeResultMessage("one")], [FakeResultMessage("two")]]
     provider = ClaudeCodeProvider()
-    await provider.chat([{"role": "user", "content": "Original"}], deeptutor_session_id="branch")
-    await provider.chat([{"role": "user", "content": "Edited"}], deeptutor_session_id="branch")
+    await provider.chat([{"role": "user", "content": "Original"}], learndeca_session_id="branch")
+    await provider.chat([{"role": "user", "content": "Edited"}], learndeca_session_id="branch")
     assert len(FakeClient.instances) == 2
     assert FakeClient.instances[0].disconnected
     assert FakeClient.instances[1].prompts == ["User:\nEdited"]
@@ -549,7 +549,7 @@ async def test_regeneration_replaces_old_cli_transcript(monkeypatch):
 async def test_cancel_during_sdk_connect_settles_owner(monkeypatch):
     import anyio
 
-    from deeptutor.services.llm.provider_core.claude_code_provider import _ClaudeCodeSession
+    from learndeca.services.llm.provider_core.claude_code_provider import _ClaudeCodeSession
 
     entered = asyncio.Event()
 
@@ -578,7 +578,7 @@ async def test_cancel_during_sdk_connect_settles_owner(monkeypatch):
 
 def test_an_empty_sdk_exception_still_names_a_reason() -> None:
     """#2539: a blank exception must not render as a bare "Error calling …:"."""
-    from deeptutor.services.llm.provider_core.claude_code_provider import _friendly_error
+    from learndeca.services.llm.provider_core.claude_code_provider import _friendly_error
 
     for exc in (Exception(""), RuntimeError(), ValueError("   ")):
         message = _friendly_error(exc)
@@ -587,7 +587,7 @@ def test_an_empty_sdk_exception_still_names_a_reason() -> None:
 
 
 def test_a_non_empty_sdk_exception_is_reported_verbatim() -> None:
-    from deeptutor.services.llm.provider_core.claude_code_provider import _friendly_error
+    from learndeca.services.llm.provider_core.claude_code_provider import _friendly_error
 
     assert _friendly_error(RuntimeError("socket closed")) == (
         "Error calling Claude Code: socket closed"
@@ -624,14 +624,14 @@ async def test_system_prompt_advertises_mounted_tools_by_reachable_name(monkeypa
     )
 
     prompt = captured["options"].kwargs["system_prompt"]
-    assert "`mcp__deeptutor__get_weather`" in prompt
+    assert "`mcp__learndeca__get_weather`" in prompt
     assert "`get_weather`" not in prompt
-    assert "mcp__deeptutor__" in prompt  # the naming rule names the exact prefix
+    assert "mcp__learndeca__" in prompt  # the naming rule names the exact prefix
     assert "the user asks about weather" in prompt  # the mounted entry keeps its lines
     # A tool that is advertised but NOT mounted must not be advertised at all.
     assert "`write_note`" not in prompt
     assert "Create an authored notebook page" not in prompt
-    assert "mcp__deeptutor__write_note" not in prompt
+    assert "mcp__learndeca__write_note" not in prompt
 
 
 @pytest.mark.asyncio
@@ -658,7 +658,7 @@ async def test_system_prompt_without_mounted_tools_says_no_tools(monkeypatch) ->
     assert prompt.startswith(TOOL_MANIFEST)
     assert "No tools are mounted" in prompt
     # Nothing is mounted, so no tool is renamed into a reachable one.
-    assert "mcp__deeptutor__" not in prompt
+    assert "mcp__learndeca__" not in prompt
     assert "mcp_servers" not in options
 
 
@@ -719,7 +719,7 @@ async def test_rejected_tool_call_ends_turn_with_actionable_error(monkeypatch) -
     response = await ClaudeCodeProvider().chat(
         messages=[{"role": "user", "content": "Make me a study guide."}],
         tools=[WEATHER_TOOL],
-        deeptutor_session_id="s1",
+        learndeca_session_id="s1",
     )
 
     assert response.finish_reason == "error"
@@ -746,7 +746,7 @@ async def test_cli_errors_prose_stays_ahead_of_rejected_tool_evidence(monkeypatc
     ]
 
     response = await ClaudeCodeProvider().chat(
-        messages=[{"role": "user", "content": "hi"}], deeptutor_session_id="s1"
+        messages=[{"role": "user", "content": "hi"}], learndeca_session_id="s1"
     )
 
     assert response.finish_reason == "error"
@@ -769,7 +769,7 @@ async def test_text_after_a_rejected_tool_call_is_still_a_normal_answer(monkeypa
     ]
 
     response = await ClaudeCodeProvider().chat(
-        messages=[{"role": "user", "content": "hi"}], deeptutor_session_id="s1"
+        messages=[{"role": "user", "content": "hi"}], learndeca_session_id="s1"
     )
 
     assert response.finish_reason == "stop"

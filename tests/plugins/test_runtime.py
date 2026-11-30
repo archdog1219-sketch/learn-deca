@@ -10,33 +10,33 @@ from types import SimpleNamespace
 
 import pytest
 
-from deeptutor.core.capability_protocol import CapabilityManifest, TurnCapability
-from deeptutor.core.context import UnifiedContext
-from deeptutor.plugins.manifest import parse_manifest
-from deeptutor.plugins.registry import PluginInstallation, PluginRegistry
-import deeptutor.plugins.runtime as runtime
-from deeptutor.plugins.runtime import (
+from learndeca.core.capability_protocol import CapabilityManifest, TurnCapability
+from learndeca.core.context import UnifiedContext
+from learndeca.plugins.manifest import parse_manifest
+from learndeca.plugins.registry import PluginInstallation, PluginRegistry
+import learndeca.plugins.runtime as runtime
+from learndeca.plugins.runtime import (
     PluginRuntimeError,
     PluginWorkerCapability,
     PluginWorkerTool,
     entry_point_allowed,
 )
-from deeptutor.runtime.stream_bus import StreamBus
+from learndeca.runtime.stream_bus import StreamBus
 
 
 def _raw_manifest() -> dict:
     return {
-        "schema_version": "deeptutor.plugin/v1",
-        "id": "org.deeptutor.learning_echo",
+        "schema_version": "learndeca.plugin/v1",
+        "id": "org.learndeca.learning_echo",
         "name": "Learning Echo Example",
         "version": "1.0.0",
         "description_i18n": {"en": "Example"},
-        "author": "DeepTutor",
+        "author": "Learn DECA",
         "license": "Apache-2.0",
         "homepage": "https://example.com",
         "source_url": "https://example.com/source",
         "compatibility": {
-            "deeptutor": ">=1.6,<3",
+            "learndeca": ">=1.6,<3",
             "api": {"tool": "1", "capability": "1", "http_route": "1"},
         },
         "permissions": {"network": []},
@@ -78,7 +78,7 @@ def _registry(tmp_path: Path) -> PluginRegistry:
     registry = PluginRegistry(
         state_path=tmp_path / "plugins.json",
         installed_distributions=[],
-        deeptutor_version="1.6.0",
+        learndeca_version="1.6.0",
     )
     installation = _installation(tmp_path)
     state = registry.state_snapshot()
@@ -97,9 +97,9 @@ def test_entry_point_gate_requires_exact_permission_approval(tmp_path) -> None:
     assert not entry_point_allowed(
         registry, extension_type="tool", entry_point="learning_echo.worker"
     )
-    registry.approve("org.deeptutor.learning_echo")
+    registry.approve("org.learndeca.learning_echo")
     assert entry_point_allowed(registry, extension_type="tool", entry_point="learning_echo.worker")
-    registry.set_enabled("org.deeptutor.learning_echo", False)
+    registry.set_enabled("org.learndeca.learning_echo", False)
     assert not entry_point_allowed(
         registry, extension_type="tool", entry_point="learning_echo.worker"
     )
@@ -108,13 +108,13 @@ def test_entry_point_gate_requires_exact_permission_approval(tmp_path) -> None:
 @pytest.mark.asyncio
 async def test_example_worker_tool_and_capability(tmp_path, monkeypatch) -> None:
     registry = _registry(tmp_path)
-    registry.approve("org.deeptutor.learning_echo")
+    registry.approve("org.learndeca.learning_echo")
     monkeypatch.setattr(runtime, "get_plugin_registry", lambda: registry)
     manifest = parse_manifest(_raw_manifest())
     installation = _installation(tmp_path)
     example_root = Path(__file__).parents[2] / "docs-for-dev" / "examples" / "learning_echo"
     monkeypatch.setattr(
-        "deeptutor.plugins.runtime._clean_env",
+        "learndeca.plugins.runtime._clean_env",
         lambda: {
             **dict(os.environ),
             "PYTHONPATH": str(example_root),
@@ -143,13 +143,13 @@ async def test_example_worker_tool_and_capability(tmp_path, monkeypatch) -> None
 
 def test_example_worker_http_route(tmp_path, monkeypatch) -> None:
     registry = _registry(tmp_path)
-    registry.approve("org.deeptutor.learning_echo")
+    registry.approve("org.learndeca.learning_echo")
     monkeypatch.setattr(runtime, "get_plugin_registry", lambda: registry)
     manifest = parse_manifest(_raw_manifest())
     installation = _installation(tmp_path)
     example_root = Path(__file__).parents[2] / "docs-for-dev" / "examples" / "learning_echo"
     monkeypatch.setattr(
-        "deeptutor.plugins.runtime._clean_env",
+        "learndeca.plugins.runtime._clean_env",
         lambda: {**dict(os.environ), "PYTHONPATH": str(example_root)},
     )
 
@@ -260,7 +260,7 @@ def test_worker_error_response_is_rejected(tmp_path, monkeypatch) -> None:
 
 def test_one_failed_worker_does_not_block_other_managed_extensions(tmp_path, monkeypatch) -> None:
     registry = _registry(tmp_path)
-    registry.approve("org.deeptutor.learning_echo")
+    registry.approve("org.learndeca.learning_echo")
 
     class _Capability(TurnCapability):
         manifest = CapabilityManifest(name="learning_echo_capability", description="Echo")
@@ -285,14 +285,14 @@ _WINDOWS_SYSTEM_ENV = ("SYSTEMROOT", "WINDIR", "TEMP", "TMP", "USERPROFILE", "PA
 def test_worker_env_keeps_windows_system_variables_only(monkeypatch, tmp_path) -> None:
     for key in _WINDOWS_SYSTEM_ENV:
         monkeypatch.setenv(key, os.environ.get(key) or str(tmp_path))
-    monkeypatch.setenv("DEEPTUTOR_TEST_PROVIDER_KEY", "not-for-plugins")
+    monkeypatch.setenv("LEARNDECA_TEST_PROVIDER_KEY", "not-for-plugins")
 
     env = runtime._clean_env()
 
     assert {key: env.get(key) for key in _WINDOWS_SYSTEM_ENV} == {
         key: os.environ[key] for key in _WINDOWS_SYSTEM_ENV
     }
-    assert "DEEPTUTOR_TEST_PROVIDER_KEY" not in env
+    assert "LEARNDECA_TEST_PROVIDER_KEY" not in env
 
 
 def test_worker_env_can_open_a_socket() -> None:

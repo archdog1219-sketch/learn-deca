@@ -9,11 +9,11 @@ import httpcore
 import httpx
 import pytest
 
-from deeptutor.services.codex_auth.constants import CODEX_RESPONSES_URL
-from deeptutor.services.codex_auth.contracts import CodexAuthError, CodexToken
-from deeptutor.services.llm.exceptions import LLMProviderTransportError
-from deeptutor.services.llm.provider_core import openai_codex_provider as module
-from deeptutor.services.llm.provider_core.openai_codex_provider import (
+from learndeca.services.codex_auth.constants import CODEX_RESPONSES_URL
+from learndeca.services.codex_auth.contracts import CodexAuthError, CodexToken
+from learndeca.services.llm.exceptions import LLMProviderTransportError
+from learndeca.services.llm.provider_core import openai_codex_provider as module
+from learndeca.services.llm.provider_core.openai_codex_provider import (
     CodexHTTPError,
     OpenAICodexProvider,
 )
@@ -62,7 +62,7 @@ class FakeCodexService:
     ("model_slug", "reasoning_effort"),
     [("gpt-5.6-sol", "medium"), ("gpt-5.6-luna", "none")],
 )
-async def test_provider_uses_deeptutor_token_service_and_raw_model_id(
+async def test_provider_uses_learndeca_token_service_and_raw_model_id(
     monkeypatch: pytest.MonkeyPatch,
     model_slug: str,
     reasoning_effort: str,
@@ -396,7 +396,7 @@ async def test_session_id_kwarg_scopes_header_and_body(
         await call(
             _summary_messages("Summary A"),
             model="openai-codex/gpt-5.6-sol",
-            deeptutor_session_id=session,
+            learndeca_session_id=session,
         )
 
     for headers, body in requests:
@@ -405,7 +405,7 @@ async def test_session_id_kwarg_scopes_header_and_body(
 
 
 def test_openai_codex_binding_threads_session_id() -> None:
-    from deeptutor.services.llm.capabilities import threads_session_id
+    from learndeca.services.llm.capabilities import threads_session_id
 
     assert threads_session_id("openai_codex")
 
@@ -484,7 +484,7 @@ async def test_custom_headers_reach_codex_http_without_replacing_oauth_identity(
     call = provider.chat_stream if streaming else provider.chat
     result = await call(
         [{"role": "user", "content": "hello"}],
-        deeptutor_session_id="conversation-one",
+        learndeca_session_id="conversation-one",
         extra_headers={
             "x-trace": "call",
             "x-codex-turn-metadata": "fixture-metadata",
@@ -518,8 +518,8 @@ async def test_custom_headers_reach_codex_http_without_replacing_oauth_identity(
 
 
 def test_services_factory_preserves_codex_headers() -> None:
-    from deeptutor.services.llm.config import LLMConfig
-    from deeptutor.services.llm.provider_factory import _build_runtime_provider
+    from learndeca.services.llm.config import LLMConfig
+    from learndeca.services.llm.provider_factory import _build_runtime_provider
 
     config = LLMConfig(
         binding="openai_codex",
@@ -540,7 +540,7 @@ async def test_responses_gateway_preserves_configured_and_call_headers(streaming
 
     from openai import AsyncOpenAI
 
-    from deeptutor.services.llm.provider_core.openai_compat_provider import OpenAICompatProvider
+    from learndeca.services.llm.provider_core.openai_compat_provider import OpenAICompatProvider
 
     captured: list[httpx.Request] = []
 
@@ -621,7 +621,7 @@ async def test_provider_respects_model_reasoning_capabilities(
     expected: str | None,
 ) -> None:
     """Book callers can request no reasoning on a model whose minimum is low."""
-    from deeptutor.multi_user import personal_models
+    from learndeca.multi_user import personal_models
 
     service = FakeCodexService()
     catalog = {
@@ -691,7 +691,7 @@ async def test_provider_respects_model_reasoning_capabilities(
 async def test_unsupported_reasoning_does_not_bypass_account_validation(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    from deeptutor.multi_user import personal_models
+    from learndeca.multi_user import personal_models
 
     service = FakeCodexService()
 

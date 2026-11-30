@@ -1,4 +1,4 @@
-"""CLI smoke tests for the standalone ``deeptutor-cli`` package."""
+"""CLI smoke tests for the standalone ``learndeca-cli`` package."""
 
 from __future__ import annotations
 
@@ -8,9 +8,9 @@ from typing import Any
 import pytest
 from typer.testing import CliRunner
 
-from deeptutor.app import DeepTutorApp, TurnRequest
-from deeptutor.runtime.bootstrap.builtin_capabilities import BUILTIN_CAPABILITY_CLASSES
-from deeptutor_cli.main import app
+from learndeca.app import LearnDecaApp, TurnRequest
+from learndeca.runtime.bootstrap.builtin_capabilities import BUILTIN_CAPABILITY_CLASSES
+from learndeca_cli.main import app
 
 runner = CliRunner()
 
@@ -29,8 +29,8 @@ def _install_fake_runtime(monkeypatch, captured_requests: list[TurnRequest]) -> 
         yield {"type": "result", "metadata": {"response": "response body"}}
         yield {"type": "done"}
 
-    monkeypatch.setattr("deeptutor.app.facade.DeepTutorApp.start_turn", _start_turn)
-    monkeypatch.setattr("deeptutor.app.facade.DeepTutorApp.stream_turn", _stream_turn)
+    monkeypatch.setattr("learndeca.app.facade.LearnDecaApp.start_turn", _start_turn)
+    monkeypatch.setattr("learndeca.app.facade.LearnDecaApp.stream_turn", _stream_turn)
 
 
 def test_run_command_json_mode(monkeypatch) -> None:
@@ -75,7 +75,7 @@ def test_run_command_json_mode(monkeypatch) -> None:
 
 
 def test_builtin_capability_aliases_resolve_to_canonical_names() -> None:
-    runtime = DeepTutorApp()
+    runtime = LearnDecaApp()
 
     assert runtime.resolve_capability("solve") == "deep_solve"
     assert runtime.resolve_capability("ask") == "ask_questions"
@@ -185,7 +185,7 @@ def test_chat_repl_survives_invalid_utf8_input(monkeypatch) -> None:
             raise value
         return value
 
-    monkeypatch.setattr("deeptutor_cli.chat._read_repl_input", _read_input)
+    monkeypatch.setattr("learndeca_cli.chat._read_repl_input", _read_input)
 
     result = runner.invoke(app, ["chat"])
 
@@ -215,7 +215,7 @@ def test_session_list_command_uses_shared_store(monkeypatch) -> None:
             }
         ]
 
-    monkeypatch.setattr("deeptutor.app.facade.DeepTutorApp.list_sessions", _list_sessions)
+    monkeypatch.setattr("learndeca.app.facade.LearnDecaApp.list_sessions", _list_sessions)
 
     result = runner.invoke(app, ["session", "list"])
 
@@ -243,7 +243,7 @@ def test_session_show_json_prints_the_stored_session(monkeypatch) -> None:
     async def _get_session(self, session_id: str):  # noqa: ANN001
         return session if session_id == "session-1" else None
 
-    monkeypatch.setattr("deeptutor.app.facade.DeepTutorApp.get_session", _get_session)
+    monkeypatch.setattr("learndeca.app.facade.LearnDecaApp.get_session", _get_session)
 
     result = runner.invoke(app, ["session", "show", "session-1", "--format", "json"])
 
@@ -263,7 +263,7 @@ def test_start_command_delegates_to_runtime_launcher(monkeypatch) -> None:
     ):
         calls.append((home, dev, detach, open_browser))
 
-    monkeypatch.setattr("deeptutor.runtime.launcher.start", _fake_start)
+    monkeypatch.setattr("learndeca.runtime.launcher.start", _fake_start)
 
     result = runner.invoke(app, ["start"])
 
@@ -279,7 +279,7 @@ def test_start_command_delegates_to_runtime_launcher(monkeypatch) -> None:
 def test_stop_command_delegates_to_detached_launcher(monkeypatch) -> None:
     calls: list[object] = []
     monkeypatch.setattr(
-        "deeptutor.runtime.launcher.stop",
+        "learndeca.runtime.launcher.stop",
         lambda home=None: calls.append(home) or True,
     )
 
@@ -290,7 +290,7 @@ def test_stop_command_delegates_to_detached_launcher(monkeypatch) -> None:
 
 
 def test_malformed_notebook_ref_in_repl_does_not_crash_the_session() -> None:
-    from deeptutor_cli.chat import ChatState, _apply_command
+    from learndeca_cli.chat import ChatState, _apply_command
 
     state = ChatState()
     # A bad `/notebook add` ref must be reported in-loop (like every other

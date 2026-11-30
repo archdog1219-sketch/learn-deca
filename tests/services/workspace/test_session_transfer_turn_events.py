@@ -5,10 +5,10 @@ import sqlite3
 
 import pytest
 
-from deeptutor.services.session import get_sqlite_session_store
-from deeptutor.services.workspace.context import workspace_context
-from deeptutor.services.workspace.data_migration import migrate_data
-from deeptutor.services.workspace.session_transfer import _conflicts
+from learndeca.services.session import get_sqlite_session_store
+from learndeca.services.workspace.context import workspace_context
+from learndeca.services.workspace.data_migration import migrate_data
+from learndeca.services.workspace.session_transfer import _conflicts
 from tests.services.workspace.test_data_scope import account as account
 
 

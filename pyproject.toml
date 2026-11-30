@@ -1,4 +1,4 @@
-# Python project configuration for DeepTutor
+# Python project configuration for Learn DECA
 # This file configures Black, Ruff, and other Python tools
 
 [build-system]
@@ -6,9 +6,9 @@ requires = ["setuptools>=61.0", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "deeptutor"
+name = "learndeca"
 dynamic = ["version", "optional-dependencies"]
-description = "An agent-native intelligent learning companion with multi-agent collaboration and RAG"
+description = "A free DECA Finance exam study app with practice, mock exams, a case-study coach and an AI tutor you connect yourself"
 # Python 3.14 is supported by the core app now that compiled base dependencies
 # such as FAISS publish compatible wheels. Keep a forward cap so a future
 # interpreter is not advertised before the compiled dependency stack is ready.
@@ -47,67 +47,67 @@ dependencies = [
 ]
 
 [project.scripts]
-deeptutor = "deeptutor_cli.main:main"
+learndeca = "learndeca_cli.main:main"
 
-[tool.deeptutor.optional-dependencies]
+[tool.learndeca.optional-dependencies]
 # Optional modules own their code and dependencies. Full is an installation profile.
 cli = []
 codebuddy = ["codebuddy-agent-sdk>=0.3,<0.4"]
 claude-code = ["claude-agent-sdk>=0.2.174,<0.3"]
-video-learning = ["deeptutor-reading=={version}"]
+video-learning = ["learndeca-reading=={version}"]
 edge-tts = ["edge-tts>=7.0,<8.0"]
-server = ["deeptutor-server=={version}"]
-partners = ["deeptutor-partners=={version}"]
-parse-markitdown = ["deeptutor-parser-markitdown=={version}"]
-parse-docling = ["deeptutor-parser-docling=={version}"]
-parse-pymupdf4llm = ["deeptutor-parser-pymupdf4llm=={version}"]
-parse-liteparse = ["deeptutor-parser-liteparse=={version}"]
-parse = ["deeptutor[parse-markitdown]=={version}", "deeptutor[parse-docling]=={version}", "deeptutor[parse-pymupdf4llm]=={version}", "deeptutor[parse-liteparse]=={version}"]
-tutorbot = ["deeptutor[partners]=={version}"]
+server = ["learndeca-server=={version}"]
+partners = ["learndeca-partners=={version}"]
+parse-markitdown = ["learndeca-parser-markitdown=={version}"]
+parse-docling = ["learndeca-parser-docling=={version}"]
+parse-pymupdf4llm = ["learndeca-parser-pymupdf4llm=={version}"]
+parse-liteparse = ["learndeca-parser-liteparse=={version}"]
+parse = ["learndeca[parse-markitdown]=={version}", "learndeca[parse-docling]=={version}", "learndeca[parse-pymupdf4llm]=={version}", "learndeca[parse-liteparse]=={version}"]
+tutorbot = ["learndeca[partners]=={version}"]
 matrix = ["matrix-nio>=0.25.2,<1.0.0", "mistune>=3.0.0,<4.0.0", "nh3>=0.2.18,<1.0.0"]
-matrix-e2e = ["deeptutor[matrix]=={version}", "matrix-nio[e2e]>=0.25.2,<1.0.0"]
-math-animator = ["deeptutor-renderer-manim=={version}"]
+matrix-e2e = ["learndeca[matrix]=={version}", "matrix-nio[e2e]>=0.25.2,<1.0.0"]
+math-animator = ["learndeca-renderer-manim=={version}"]
 graphrag = ["graphrag>=3.0.1,<4.0.0; python_version < '3.14'"]
 rag-lightrag = ["lightrag-hku==1.5.7"]
 rag-rerank = ["sentence-transformers>=3.0.0,<6.0.0; python_version < '3.14'"]
 guard = ["fastapi-guard>=8.1.1,<9.0.0"]
-dev = ["deeptutor[server]=={version}", "pytest>=7.0.0", "pytest-asyncio>=0.23.0", "pre-commit>=3.0.0", "bandit>=1.8.0", "import-linter>=2.1.0,<3.0.0", "python-docx>=1.1.0", "openpyxl>=3.1.0", "python-pptx>=1.0.0", "pypdf>=4.0.0", "defusedxml>=0.7.1"]
-all = ["deeptutor[full,math-animator,dev]=={version}"]
-solve = ["deeptutor-solve=={version}"]
-reading = ["deeptutor-reading=={version}"]
-memory = ["deeptutor-memory=={version}"]
-providers = ["deeptutor-providers=={version}"]
-questions = ["deeptutor-questions=={version}"]
-notebook = ["deeptutor-notebook=={version}"]
-web = ["deeptutor-web=={version}"]
-parsing = ["deeptutor-parsing=={version}"]
-books = ["deeptutor-books=={version}"]
-research = ["deeptutor-research=={version}"]
-visualize = ["deeptutor-visualize=={version}"]
-renderer-manim = ["deeptutor-renderer-manim=={version}"]
-calendar = ["deeptutor-calendar=={version}"]
-knowledge = ["deeptutor-knowledge=={version}"]
-co-writer = ["deeptutor-co-writer=={version}"]
-mastery = ["deeptutor-mastery=={version}"]
-full = ["deeptutor-solve=={version}", "deeptutor-server=={version}", "deeptutor-reading=={version}", "deeptutor-partners=={version}", "deeptutor-memory=={version}", "deeptutor-providers=={version}", "deeptutor-questions=={version}", "deeptutor-notebook=={version}", "deeptutor-web=={version}", "deeptutor-parsing=={version}", "deeptutor-books=={version}", "deeptutor-research=={version}", "deeptutor-visualize=={version}", "deeptutor-calendar=={version}", "deeptutor-knowledge=={version}", "deeptutor-co-writer=={version}", "deeptutor-mastery=={version}"]
+dev = ["learndeca[server]=={version}", "pytest>=7.0.0", "pytest-asyncio>=0.23.0", "pre-commit>=3.0.0", "bandit>=1.8.0", "import-linter>=2.1.0,<3.0.0", "python-docx>=1.1.0", "openpyxl>=3.1.0", "python-pptx>=1.0.0", "pypdf>=4.0.0", "defusedxml>=0.7.1"]
+all = ["learndeca[full,math-animator,dev]=={version}"]
+solve = ["learndeca-solve=={version}"]
+reading = ["learndeca-reading=={version}"]
+memory = ["learndeca-memory=={version}"]
+providers = ["learndeca-providers=={version}"]
+questions = ["learndeca-questions=={version}"]
+notebook = ["learndeca-notebook=={version}"]
+web = ["learndeca-web=={version}"]
+parsing = ["learndeca-parsing=={version}"]
+books = ["learndeca-books=={version}"]
+research = ["learndeca-research=={version}"]
+visualize = ["learndeca-visualize=={version}"]
+renderer-manim = ["learndeca-renderer-manim=={version}"]
+calendar = ["learndeca-calendar=={version}"]
+knowledge = ["learndeca-knowledge=={version}"]
+co-writer = ["learndeca-co-writer=={version}"]
+mastery = ["learndeca-mastery=={version}"]
+full = ["learndeca-solve=={version}", "learndeca-server=={version}", "learndeca-reading=={version}", "learndeca-partners=={version}", "learndeca-memory=={version}", "learndeca-providers=={version}", "learndeca-questions=={version}", "learndeca-notebook=={version}", "learndeca-web=={version}", "learndeca-parsing=={version}", "learndeca-books=={version}", "learndeca-research=={version}", "learndeca-visualize=={version}", "learndeca-calendar=={version}", "learndeca-knowledge=={version}", "learndeca-co-writer=={version}", "learndeca-mastery=={version}"]
 
 [tool.setuptools]
 include-package-data = true
 
 [tool.setuptools.dynamic]
-version = {attr = "deeptutor.__version__.__version__"}
+version = {attr = "learndeca.__version__.__version__"}
 
 [tool.setuptools.packages.find]
 where = ["."]
-include = ["deeptutor*", "deeptutor_cli*"]
+include = ["learndeca*", "learndeca_cli*"]
 
 [tool.setuptools.package-data]
-# Runtime data shipped inside the deeptutor package: prompt YAMLs (loaded by
-# PromptManager from PACKAGE_ROOT/deeptutor/.../prompts/*.yaml), markdown
+# Runtime data shipped inside the learndeca package: prompt YAMLs (loaded by
+# PromptManager from PACKAGE_ROOT/learndeca/.../prompts/*.yaml), markdown
 # templates (builtin SKILL.md files, vision_solver prompts), and helper shell
-# scripts. Without these, ``pip install deeptutor`` ships a wheel missing
+# scripts. Without these, ``pip install learndeca`` ships a wheel missing
 # every agent prompt and capability fails at first use.
-deeptutor = [
+learndeca = [
     "**/*.yaml",
     "**/*.yml",
     "**/*.md",
@@ -119,8 +119,8 @@ deeptutor = [
     "**/*.tsx",
     "**/*.mjs",
 ]
-deeptutor_cli = ["**/*.md"]
-deeptutor_web = ["**/*", ".next/**/*"]
+learndeca_cli = ["**/*.md"]
+learndeca_web = ["**/*", ".next/**/*"]
 
 # ============================================
 # Black code formatter configuration
@@ -250,7 +250,7 @@ line-ending = "auto"
 # Ruff import sorting (isort replacement)
 # ============================================
 [tool.ruff.lint.isort]
-known-first-party = ["deeptutor", "deeptutor_cli", "scripts"]
+known-first-party = ["learndeca", "learndeca_cli", "scripts"]
 force-sort-within-sections = true
 split-on-trailing-comma = true
 
@@ -273,12 +273,12 @@ max-complexity = 10
 # Pytest configuration
 # ============================================
 [tool.pytest.ini_options]
-testpaths = ["tests", "deeptutor/learning/tests"]
+testpaths = ["tests", "learndeca/learning/tests"]
 pythonpath = ["."]
 markers = [
     "asyncio: mark async tests that require pytest-asyncio",
     "integration: requires explicitly configured external services",
-    "redis_integration: requires DEEPTUTOR_TEST_REDIS_URL",
+    "redis_integration: requires LEARNDECA_TEST_REDIS_URL",
     "real_llm_resolver: exercises LLM config resolution itself, so it keeps the real resolver",
 ]
 asyncio_default_fixture_loop_scope = "function"
@@ -315,7 +315,7 @@ module = "tests.*"
 ignore_errors = true
 
 [[tool.mypy.overrides]]
-module = "deeptutor.tools.*"
+module = "learndeca.tools.*"
 ignore_errors = true  # Some tools may have dynamic imports
 
 # ============================================

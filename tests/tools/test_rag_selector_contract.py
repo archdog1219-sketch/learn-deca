@@ -23,8 +23,8 @@ from types import SimpleNamespace
 import pymupdf
 import pytest
 
-from deeptutor.services.llm.provider_core.openai_responses.converters import convert_tools
-from deeptutor.tools.builtin import RAGTool
+from learndeca.services.llm.provider_core.openai_responses.converters import convert_tools
+from learndeca.tools.builtin import RAGTool
 
 
 @pytest.fixture
@@ -53,8 +53,8 @@ def rag_calls(kb: Path, monkeypatch: pytest.MonkeyPatch):
         calls["resolve_for_rag"].append(kb_name)
         return SimpleNamespace(base_dir=kb.parent, name=kb.name)
 
-    monkeypatch.setattr("deeptutor.multi_user.knowledge_access.resolve_for_rag", fake_resolve)
-    monkeypatch.setattr("deeptutor.tools.rag_tool.rag_search", fake_rag_search)
+    monkeypatch.setattr("learndeca.multi_user.knowledge_access.resolve_for_rag", fake_resolve)
+    monkeypatch.setattr("learndeca.tools.rag_tool.rag_search", fake_rag_search)
     return calls
 
 
@@ -177,7 +177,7 @@ async def test_source_only_text_query_runs_document_scoped_text_search(kb, rag_c
             "sources": [{"file_name": "notes.txt", "source": "notes.txt"}],
         }
 
-    monkeypatch.setattr("deeptutor.tools.rag_tool.rag_search", scoped_rag_search)
+    monkeypatch.setattr("learndeca.tools.rag_tool.rag_search", scoped_rag_search)
     result = await RAGTool().execute(
         query="What does this document say?",
         kb_name=kb.name,
@@ -209,7 +209,7 @@ async def test_scoped_text_search_withholds_foreign_sources(kb, rag_calls, monke
             ],
         }
 
-    monkeypatch.setattr("deeptutor.tools.rag_tool.rag_search", leaky_rag_search)
+    monkeypatch.setattr("learndeca.tools.rag_tool.rag_search", leaky_rag_search)
     result = await RAGTool().execute(
         query="What does this document say?",
         kb_name=kb.name,
@@ -240,7 +240,7 @@ async def test_scoped_text_search_rejects_same_basename_in_another_folder(
             "sources": [{"file_name": "notes.txt", "source": "other/notes.txt"}],
         }
 
-    monkeypatch.setattr("deeptutor.tools.rag_tool.rag_search", leaky_rag_search)
+    monkeypatch.setattr("learndeca.tools.rag_tool.rag_search", leaky_rag_search)
     result = await RAGTool().execute(
         query="What does this document say?",
         kb_name=kb.name,
@@ -269,7 +269,7 @@ async def test_scoped_text_search_rejects_foreign_row_for_basename_request(
             "sources": [{"file_name": "notes.txt", "source": "other/notes.txt"}],
         }
 
-    monkeypatch.setattr("deeptutor.tools.rag_tool.rag_search", leaky_rag_search)
+    monkeypatch.setattr("learndeca.tools.rag_tool.rag_search", leaky_rag_search)
     result = await RAGTool().execute(
         query="What does this document say?",
         kb_name=kb.name,
@@ -325,7 +325,7 @@ async def test_scoped_text_search_verifies_source_hash(kb, rag_calls, monkeypatc
         rag_calls["rag_search"].append(kwargs)
         return {"answer": "scoped answer", "sources": [{"source": "notes.txt"}]}
 
-    monkeypatch.setattr("deeptutor.tools.rag_tool.rag_search", scoped_rag_search)
+    monkeypatch.setattr("learndeca.tools.rag_tool.rag_search", scoped_rag_search)
     current = await RAGTool().execute(
         query="What does this document say?",
         kb_name=kb.name,
@@ -349,7 +349,7 @@ async def test_scoped_text_search_verifies_source_hash(kb, rag_calls, monkeypatc
 
 @pytest.mark.asyncio
 async def test_source_only_scope_keeps_knowledge_base_access_check(kb, rag_calls, monkeypatch):
-    monkeypatch.setattr("deeptutor.multi_user.knowledge_access.resolve_for_rag", lambda _name: None)
+    monkeypatch.setattr("learndeca.multi_user.knowledge_access.resolve_for_rag", lambda _name: None)
     result = await RAGTool().execute(
         query="What does this document say?",
         kb_name=kb.name,

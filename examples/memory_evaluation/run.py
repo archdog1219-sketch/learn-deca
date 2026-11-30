@@ -9,7 +9,7 @@ from pathlib import Path
 import httpx
 import tiktoken
 
-from deeptutor.services.memory.evaluation import (
+from learndeca.services.memory.evaluation import (
     Adapter,
     ReaderResult,
     evaluate,
@@ -126,7 +126,7 @@ def main() -> None:
     encoding = tiktoken.get_encoding("cl100k_base")
     adapters: dict[str, Adapter] | None = None
     if args.raw_rag:
-        from deeptutor.services.memory.evaluation_rag import (
+        from learndeca.services.memory.evaluation_rag import (
             RetrievalConfig,
             local_sentence_transformer_adapters,
         )

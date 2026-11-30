@@ -5,9 +5,9 @@ import json
 import httpx
 import pytest
 
-from deeptutor.services.embedding.adapters.openai_compatible import OpenAICompatibleEmbeddingAdapter
-from deeptutor.services.embedding.client import EmbeddingClient
-from deeptutor.services.embedding.config import EmbeddingConfig
+from learndeca.services.embedding.adapters.openai_compatible import OpenAICompatibleEmbeddingAdapter
+from learndeca.services.embedding.client import EmbeddingClient
+from learndeca.services.embedding.config import EmbeddingConfig
 
 
 @pytest.mark.parametrize("wrapper", ["data", "result", "output"])

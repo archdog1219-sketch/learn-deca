@@ -27,22 +27,22 @@ from typing import Any
 
 import pytest
 
-from deeptutor.agents._shared.tool_composition import ToolMountFlags, compose_enabled_tools
-from deeptutor.capabilities import active_loop_capabilities, any_exclusive_capability_active
-from deeptutor.capabilities.setup import SETUP_TOOL_NAMES, SetupCapability
-from deeptutor.capabilities.setup.apply import apply_setting
-from deeptutor.capabilities.setup.binding import message_signals_setup, setup_gaps
-from deeptutor.capabilities.setup.jobs import run_job
-from deeptutor.capabilities.setup.tools import (
+from learndeca.agents._shared.tool_composition import ToolMountFlags, compose_enabled_tools
+from learndeca.capabilities import active_loop_capabilities, any_exclusive_capability_active
+from learndeca.capabilities.setup import SETUP_TOOL_NAMES, SetupCapability
+from learndeca.capabilities.setup.apply import apply_setting
+from learndeca.capabilities.setup.binding import message_signals_setup, setup_gaps
+from learndeca.capabilities.setup.jobs import run_job
+from learndeca.capabilities.setup.tools import (
     ApplySettingTool,
     InspectSetupTool,
     RequestCredentialTool,
     RunSetupJobTool,
 )
-from deeptutor.core.context import UnifiedContext
-from deeptutor.runtime.registry.tool_registry import get_tool_registry
-from deeptutor.services.config import settings_spec as spec_module
-from deeptutor.services.config.settings_spec import ProbeResult, setting_specs
+from learndeca.core.context import UnifiedContext
+from learndeca.runtime.registry.tool_registry import get_tool_registry
+from learndeca.services.config import settings_spec as spec_module
+from learndeca.services.config.settings_spec import ProbeResult, setting_specs
 
 
 @pytest.fixture
@@ -54,9 +54,9 @@ def isolated_settings(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     rows through the runtime settings directory. A test that redirected only
     one would write the developer's real configuration.
     """
-    from deeptutor.services.config import model_catalog, runtime_settings
-    from deeptutor.services.path_service import PathService
-    from deeptutor.services.settings import interface_settings
+    from learndeca.services.config import model_catalog, runtime_settings
+    from learndeca.services.path_service import PathService
+    from learndeca.services.settings import interface_settings
 
     user_root = tmp_path / "user"
     global_settings = tmp_path / "global" / "settings"
@@ -71,7 +71,7 @@ def isolated_settings(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
 
 def _seed_catalog(tmp_path: Path, *, service: str, profile: str, model: str) -> None:
     """Write a catalog with one selectable model for ``service``."""
-    from deeptutor.services.config.model_catalog import get_model_catalog_service
+    from learndeca.services.config.model_catalog import get_model_catalog_service
 
     catalog_service = get_model_catalog_service()
     catalog = catalog_service.load()
@@ -132,7 +132,7 @@ async def test_no_row_accepts_a_free_form_value(isolated_settings: Path) -> None
 
 @pytest.mark.asyncio
 async def test_apply_personal_setting_persists(isolated_settings: Path) -> None:
-    from deeptutor.services.settings.interface_settings import get_ui_settings
+    from learndeca.services.settings.interface_settings import get_ui_settings
 
     outcome = await apply_setting("interface.theme", "dark")
 
@@ -144,7 +144,7 @@ async def test_apply_personal_setting_persists(isolated_settings: Path) -> None:
 
 @pytest.mark.asyncio
 async def test_setup_can_select_malay_reply_language(isolated_settings: Path) -> None:
-    from deeptutor.services.settings.interface_settings import get_ui_settings
+    from learndeca.services.settings.interface_settings import get_ui_settings
 
     choices = setting_specs()["interface.response_language"].choices()
     assert "ms" in {choice.value for choice in choices}
@@ -171,7 +171,7 @@ async def test_apply_reports_a_coupled_setting(isolated_settings: Path) -> None:
 async def test_apply_can_be_reverted_with_the_returned_previous(
     isolated_settings: Path,
 ) -> None:
-    from deeptutor.services.settings.interface_settings import get_ui_settings
+    from learndeca.services.settings.interface_settings import get_ui_settings
 
     forward = await apply_setting("interface.theme", "glass")
     back = await apply_setting("interface.theme", forward.previous)
@@ -184,7 +184,7 @@ async def test_apply_can_be_reverted_with_the_returned_previous(
 async def test_apply_rejects_a_value_outside_the_offered_choices(
     isolated_settings: Path,
 ) -> None:
-    from deeptutor.services.settings.interface_settings import get_ui_settings
+    from learndeca.services.settings.interface_settings import get_ui_settings
 
     outcome = await apply_setting("interface.language", "klingon")
 
@@ -211,8 +211,8 @@ async def test_apply_rejects_an_engine_that_is_not_installed(
     agent can offer to install them; committing one anyway would leave document
     parsing pointed at an engine that raises on first use.
     """
-    from deeptutor.services.config.runtime_settings import get_runtime_settings_service
-    from deeptutor.services.parsing.engines import factory
+    from learndeca.services.config.runtime_settings import get_runtime_settings_service
+    from learndeca.services.parsing.engines import factory
 
     monkeypatch.setattr(factory, "is_engine_available", lambda name: name == "text_only")
 
@@ -230,7 +230,7 @@ async def test_a_failing_probe_leaves_the_stored_value_untouched(
     """The self-lockout guard: an unreachable model is never committed."""
     _seed_catalog(isolated_settings, service="llm", profile="p1", model="m1")
 
-    from deeptutor.services.config.model_catalog import get_model_catalog_service
+    from learndeca.services.config.model_catalog import get_model_catalog_service
 
     catalog_service = get_model_catalog_service()
     catalog = catalog_service.load()
@@ -259,7 +259,7 @@ async def test_a_passing_probe_commits(
 ) -> None:
     _seed_catalog(isolated_settings, service="llm", profile="p1", model="m1")
 
-    from deeptutor.services.config.model_catalog import get_model_catalog_service
+    from learndeca.services.config.model_catalog import get_model_catalog_service
 
     catalog_service = get_model_catalog_service()
     catalog = catalog_service.load()
@@ -293,7 +293,7 @@ async def test_a_passing_probe_commits(
 async def test_a_non_admin_cannot_write_a_global_row(
     isolated_settings: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from deeptutor.capabilities.setup import access
+    from learndeca.capabilities.setup import access
 
     monkeypatch.setattr(access, "_is_admin", lambda: False)
     monkeypatch.setattr(access, "_is_partner_turn", lambda: False)
@@ -308,7 +308,7 @@ async def test_a_non_admin_cannot_write_a_global_row(
 async def test_a_non_admin_can_still_write_a_personal_row(
     isolated_settings: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from deeptutor.capabilities.setup import access
+    from learndeca.capabilities.setup import access
 
     monkeypatch.setattr(access, "_is_admin", lambda: False)
     monkeypatch.setattr(access, "_is_partner_turn", lambda: False)
@@ -323,7 +323,7 @@ async def test_a_partner_turn_is_refused_for_every_scope(
     isolated_settings: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """A partner acts under its owner's identity — it must not reconfigure them."""
-    from deeptutor.capabilities.setup import access
+    from learndeca.capabilities.setup import access
 
     monkeypatch.setattr(access, "_is_partner_turn", lambda: True)
 
@@ -340,7 +340,7 @@ async def test_run_setup_job_is_refused_for_a_non_admin(
     isolated_settings: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """Installing software changes the machine for every account on it."""
-    from deeptutor.capabilities.setup import access
+    from learndeca.capabilities.setup import access
 
     monkeypatch.setattr(access, "_is_admin", lambda: False)
     monkeypatch.setattr(access, "_is_partner_turn", lambda: False)
@@ -441,7 +441,7 @@ async def test_credential_tool_rejects_an_unknown_service(isolated_settings: Pat
     [
         "把界面语言切成中文",
         "界面换成英文吧",
-        "帮我配置一下 DeepTutor",
+        "帮我配置一下 Learn DECA",
         "能不能换个解析引擎",
         "我想改用别的嵌入模型",
         "switch the chat model to something faster",
@@ -557,7 +557,7 @@ async def test_a_hung_endpoint_cannot_hang_the_turn(
     """
     import asyncio
 
-    from deeptutor.services.config.settings_spec import _PROBE_TIMEOUT_SECONDS, _probe_llm
+    from learndeca.services.config.settings_spec import _PROBE_TIMEOUT_SECONDS, _probe_llm
 
     _seed_catalog(isolated_settings, service="llm", profile="p1", model="m1")
     seen: dict[str, Any] = {}
@@ -567,7 +567,7 @@ async def test_a_hung_endpoint_cannot_hang_the_turn(
         await asyncio.sleep(3600)
         return "unreachable"
 
-    import deeptutor.services.llm as llm_module
+    import learndeca.services.llm as llm_module
 
     monkeypatch.setattr(llm_module, "complete", _never_answers)
     monkeypatch.setattr(spec_module, "_PROBE_TIMEOUT_SECONDS", 0.2)
@@ -589,7 +589,7 @@ def test_the_first_run_offer_is_not_spent_by_an_ordinary_request(
     anything at all ("change the theme") the offer was silently used up, and an
     install that genuinely needed help was never offered any.
     """
-    from deeptutor.capabilities.setup.binding import setup_activation
+    from learndeca.capabilities.setup.binding import setup_activation
 
     capability = SetupCapability()
     asked = UnifiedContext(
@@ -604,7 +604,7 @@ def test_the_first_run_offer_is_not_spent_by_an_ordinary_request(
 
 
 def test_the_first_run_offer_is_spent_once(isolated_settings: Path) -> None:
-    from deeptutor.capabilities.setup.binding import setup_activation
+    from learndeca.capabilities.setup.binding import setup_activation
 
     capability = SetupCapability()
     first = UnifiedContext(user_message="你好", conversation_history=[])
@@ -626,7 +626,7 @@ def test_concurrent_preference_writes_do_not_lose_updates(isolated_settings: Pat
     from concurrent.futures import ThreadPoolExecutor
     import json as json_module
 
-    from deeptutor.services.settings.interface_settings import (
+    from learndeca.services.settings.interface_settings import (
         _interface_settings_file,
         set_ui_setting,
     )
@@ -646,13 +646,13 @@ def test_unresolvable_identity_refuses_global_writes(
     isolated_settings: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """Failing to resolve who is asking must not grant administrator rights."""
-    from deeptutor.capabilities.setup import access
+    from learndeca.capabilities.setup import access
 
     def _explode() -> Any:
         raise RuntimeError("identity backend down")
 
     monkeypatch.setattr(access, "_is_partner_turn", lambda: False)
-    monkeypatch.setattr("deeptutor.multi_user.context.get_current_user", _explode)
+    monkeypatch.setattr("learndeca.multi_user.context.get_current_user", _explode)
 
     assert access.can_write("global").allowed is False
     assert access.can_write("personal").allowed is True, "personal rows stay reachable"
@@ -668,7 +668,7 @@ async def test_a_silent_job_still_emits_progress(
     large wheel for minutes without printing anything — so a job that only
     relays real output would have its turn declared dead while healthy.
     """
-    from deeptutor.capabilities.setup import jobs
+    from learndeca.capabilities.setup import jobs
 
     class _SilentManager:
         def __init__(self) -> None:
@@ -697,14 +697,14 @@ async def test_a_silent_job_still_emits_progress(
 
 
 def test_setup_jobs_are_never_listed_twice(isolated_settings: Path) -> None:
-    from deeptutor.capabilities.setup.jobs import available_jobs
+    from learndeca.capabilities.setup.jobs import available_jobs
 
     jobs = [(job["action"], job["engine"]) for job in available_jobs()]
     assert len(jobs) == len(set(jobs))
 
 
 def test_system_block_names_the_installs_gaps(isolated_settings: Path) -> None:
-    context = UnifiedContext(user_message="帮我配置一下 DeepTutor")
+    context = UnifiedContext(user_message="帮我配置一下 Learn DECA")
 
     block = SetupCapability().system_block(context, language="zh", prompts={})
 

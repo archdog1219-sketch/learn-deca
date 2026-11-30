@@ -15,7 +15,7 @@ export function PartnerNavigation({ active = true }: { active?: boolean }) {
   const search = useSearchParams()
   const pathname = usePathname()
   const { data, loading, error, retry } = usePartnerNavigation(active)
-  const view = useRecordView('deeptutor.navigation.partners.sort')
+  const view = useRecordView('learndeca.navigation.partners.sort')
   const { partners, groups, sessions } = data
   const partnersById = new Map(partners.map(partner => [partner.partner_id, partner]))
   const sessionRows = sessions.filter(row =>

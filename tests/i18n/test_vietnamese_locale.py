@@ -8,14 +8,14 @@ import re
 
 import pytest
 
-from deeptutor.core.response_languages import (
+from learndeca.core.response_languages import (
     validate_reply_language_override,
 )
-from deeptutor.services.config.launch_settings import (
+from learndeca.services.config.launch_settings import (
     _normalize_language as _launch_language,
 )
-from deeptutor.services.prompt.language import language_directive, language_label
-from deeptutor.services.settings.interface_settings import (
+from learndeca.services.prompt.language import language_directive, language_label
+from learndeca.services.settings.interface_settings import (
     _normalize_language,
     _normalize_response_language,
     resolve_languages,

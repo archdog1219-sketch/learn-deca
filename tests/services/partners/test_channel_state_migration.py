@@ -6,9 +6,9 @@ import json
 
 import pytest
 
-from deeptutor.partners.config import paths as partner_paths
-from deeptutor.partners.helpers import ensure_dir
-from deeptutor.services.partners.channel_state_migration import rehome_shared_channel_state
+from learndeca.partners.config import paths as partner_paths
+from learndeca.partners.helpers import ensure_dir
+from learndeca.services.partners.channel_state_migration import rehome_shared_channel_state
 
 
 @pytest.fixture

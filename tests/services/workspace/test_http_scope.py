@@ -6,14 +6,14 @@ from fastapi import Depends, FastAPI, Request
 from fastapi.testclient import TestClient
 import pytest
 
-from deeptutor.api.routers import book, mastery_path, reading, sessions, video_learning, workspace
-from deeptutor.api.routers.auth import _install_request_workspace
-from deeptutor.book.models import Book
-from deeptutor.book.storage import get_book_storage
-from deeptutor.services.session import get_sqlite_session_store
-from deeptutor.services.workspace.activity import WorkspaceActivityMiddleware
-from deeptutor.services.workspace.context import workspace_context
-from deeptutor.video_learning.service import get_timed_media_store
+from learndeca.api.routers import book, mastery_path, reading, sessions, video_learning, workspace
+from learndeca.api.routers.auth import _install_request_workspace
+from learndeca.book.models import Book
+from learndeca.book.storage import get_book_storage
+from learndeca.services.session import get_sqlite_session_store
+from learndeca.services.workspace.activity import WorkspaceActivityMiddleware
+from learndeca.services.workspace.context import workspace_context
+from learndeca.video_learning.service import get_timed_media_store
 from tests.services.workspace.test_data_scope import account as account
 
 
@@ -38,7 +38,7 @@ def test_http_lists_direct_access_and_uploads_are_isolated(account, scoped_clien
     client = scoped_client
     a = account.create_workspace("A")["workspace_id"]
     b = account.create_workspace("B")["workspace_id"]
-    headers = {"X-DeepTutor-Workspace": a}
+    headers = {"X-LearnDeca-Workspace": a}
     uploaded = client.post(
         "/api/reading/materials",
         headers=headers,
@@ -73,12 +73,12 @@ def test_http_lists_direct_access_and_uploads_are_isolated(account, scoped_clien
         response = client.get(endpoint, headers=headers)
         assert response.status_code == 200, response.text
         for wid in ("", b):
-            response = client.get(endpoint, headers={"X-DeepTutor-Workspace": wid})
+            response = client.get(endpoint, headers={"X-LearnDeca-Workspace": wid})
             assert response.status_code == 404, (endpoint, response.text)
-    assert client.get("/api/reading/materials", headers={"X-DeepTutor-Workspace": b}).json() == []
-    assert client.get("/api/book/books", headers={"X-DeepTutor-Workspace": b}).json()["books"] == []
+    assert client.get("/api/reading/materials", headers={"X-LearnDeca-Workspace": b}).json() == []
+    assert client.get("/api/book/books", headers={"X-LearnDeca-Workspace": b}).json()["books"] == []
     conflict = client.get(
-        "/api/reading/materials?dt_workspace=" + a, headers={"X-DeepTutor-Workspace": b}
+        "/api/reading/materials?dt_workspace=" + a, headers={"X-LearnDeca-Workspace": b}
     )
     assert conflict.status_code == 400
 

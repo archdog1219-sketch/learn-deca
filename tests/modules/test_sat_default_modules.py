@@ -1,8 +1,8 @@
-"""SAT Tutor hides DeepTutor features it does not use, by default."""
+"""SAT Tutor hides Learn DECA features it does not use, by default."""
 
 import pytest
 
-from deeptutor.modules import catalog
+from learndeca.modules import catalog
 
 HIDDEN = [
     "books", "co-writer", "mastery", "partners", "reading",

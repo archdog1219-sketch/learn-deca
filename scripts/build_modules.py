@@ -26,14 +26,14 @@ from build_support import owner
 def build(output: Path, selected: list[str]) -> list[Path]:
     modules = {
         path.stem: json.loads(path.read_text())
-        for path in (ROOT / "deeptutor/modules/manifests").glob("*.json")
+        for path in (ROOT / "learndeca/modules/manifests").glob("*.json")
     }
     version = project_version(ROOT)
     names = selected or [*modules, "cli"]
     output.mkdir(parents=True, exist_ok=True)
     files = [
         path
-        for base in ("deeptutor", "deeptutor_cli", "deeptutor_web")
+        for base in ("learndeca", "learndeca_cli", "learndeca_web")
         for path in (ROOT / base).rglob("*")
         if path.is_file()
         and "__pycache__" not in path.parts
@@ -45,10 +45,10 @@ def build(output: Path, selected: list[str]) -> list[Path]:
     for name in names:
         if name not in {*modules, "cli"}:
             raise ValueError(f"Unknown module: {name}")
-        with tempfile.TemporaryDirectory(prefix=f"deeptutor-build-{name}-") as directory:
+        with tempfile.TemporaryDirectory(prefix=f"learndeca-build-{name}-") as directory:
             stage = Path(directory)
             module = modules.get(name)
-            package_name = module["distribution"] if module else f"deeptutor-{name}"
+            package_name = module["distribution"] if module else f"learndeca-{name}"
             if module:
                 for source in files:
                     if ownership[source] != name:
@@ -58,7 +58,7 @@ def build(output: Path, selected: list[str]) -> list[Path]:
                     shutil.copy2(source, dest)
             dependencies = list(module["requirements"]) if module else []
             if name != "core":
-                dependencies += [f"deeptutor=={version}"]
+                dependencies += [f"learndeca=={version}"]
                 dependencies += [
                     f"{modules[dep]['distribution']}=={version}"
                     for dep in (module["requires"] if module else [])
@@ -69,19 +69,19 @@ build-backend = "setuptools.build_meta"
 [project]
 name = {json.dumps(package_name)}
 version = {json.dumps(version)}
-description = {json.dumps("DeepTutor " + name + " module")}
+description = {json.dumps("Learn DECA " + name + " module")}
 requires-python = ">=3.11,<3.15"
 dependencies = {json.dumps(dependencies)}
 [tool.setuptools.packages.find]
 where = ["."]
-include = ["deeptutor*", "deeptutor_cli*", "deeptutor_web*"]
+include = ["learndeca*", "learndeca_cli*", "learndeca_web*"]
 namespaces = true
 [tool.setuptools.package-data]
-"deeptutor_web" = ["**/*", ".next/**/*"]
+"learndeca_web" = ["**/*", ".next/**/*"]
 "*" = ["*.json", "*.yaml", "*.yml", "*.md", "*.sh", "*.j2", "*.jinja", "*.ts", "*.tsx", "*.mjs", "*.js", "*.css", "*.html", "*.svg", "*.png", "*.woff2"]
 """
             if name == "core":
-                config += '\n[project.scripts]\ndeeptutor = "deeptutor_cli.main:main"\n'
+                config += '\n[project.scripts]\nlearndeca = "learndeca_cli.main:main"\n'
                 config += "\n[project.optional-dependencies]\n"
                 for key, values in optional_dependencies(ROOT).items():
                     config += f"{json.dumps(key)} = {json.dumps(values)}\n"
@@ -90,7 +90,7 @@ namespaces = true
                 for key, value in entries.items():
                     config += f"{json.dumps(key)} = {json.dumps(value)}\n"
             (stage / "MANIFEST.in").write_text(
-                "recursive-include deeptutor_web *\nrecursive-include deeptutor_web/.next *\n"
+                "recursive-include learndeca_web *\nrecursive-include learndeca_web/.next *\n"
             )
             (stage / "pyproject.toml").write_text(config)
             result = subprocess.run(

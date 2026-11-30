@@ -10,7 +10,7 @@ from urllib.request import ProxyHandler, build_opener
 
 import pytest
 
-from deeptutor.runtime import launcher
+from learndeca.runtime import launcher
 
 
 class _BackendObserved(Exception):
@@ -18,13 +18,13 @@ class _BackendObserved(Exception):
 
 
 def _write_app(root: Path, version: str) -> None:
-    api = root / "deeptutor" / "api"
+    api = root / "learndeca" / "api"
     api.mkdir(parents=True)
-    (root / "deeptutor" / "__init__.py").write_text(f"__version__ = {version!r}\n")
+    (root / "learndeca" / "__init__.py").write_text(f"__version__ = {version!r}\n")
     (api / "__init__.py").write_text("")
     (api / "main.py").write_text(
         "import json\n"
-        "from deeptutor import __version__\n"
+        "from learndeca import __version__\n"
         "async def app(scope, receive, send):\n"
         "    if scope['type'] == 'lifespan':\n"
         "        while True:\n"
@@ -46,7 +46,7 @@ def test_backend_imports_launcher_installation_despite_stale_runtime_home(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path, backend_workers: int
 ) -> None:
     pytest.importorskip("uvicorn")
-    from deeptutor.services import config, setup
+    from learndeca.services import config, setup
 
     # The live launcher already resolved this installation. The runtime home
     # may still contain an older source archive after a wheel upgrade.
@@ -69,7 +69,7 @@ def test_backend_imports_launcher_installation_despite_stale_runtime_home(
     )
 
     monkeypatch.setattr(launcher, "PACKAGE_ROOT", installed)
-    monkeypatch.setenv(launcher.DEEPTUTOR_HOME_ENV, str(home))
+    monkeypatch.setenv(launcher.LEARNDECA_HOME_ENV, str(home))
     # Match the detached launcher's existing protection. Uvicorn's default
     # app-dir reintroduces cwd independently of Python's safe-path setting.
     monkeypatch.setenv("PYTHONSAFEPATH", "1")
@@ -133,5 +133,5 @@ def test_backend_imports_launcher_installation_despite_stale_runtime_home(
     assert observed["version"] == "1.7.2"
     assert (
         Path(observed["module_file"]).resolve()
-        == (installed / "deeptutor" / "api" / "main.py").resolve()
+        == (installed / "learndeca" / "api" / "main.py").resolve()
     )

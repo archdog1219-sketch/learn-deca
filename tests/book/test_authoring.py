@@ -5,8 +5,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from deeptutor.book.authoring import BookEdit, apply_edit, list_edits, preview_edit, recover_edits
-from deeptutor.book.models import PageStatus
+from learndeca.book.authoring import BookEdit, apply_edit, list_edits, preview_edit, recover_edits
+from learndeca.book.models import PageStatus
 from tests.book.test_chapter_crud import _seed, _storage
 
 
@@ -87,7 +87,7 @@ def test_stale_preview_and_external_content_change_do_not_overwrite(tmp_path):
 
 
 def test_interrupted_multifile_apply_recovers_original_before_next_edit(tmp_path, monkeypatch):
-    import deeptutor.book.authoring as authoring
+    import learndeca.book.authoring as authoring
 
     storage = _storage(tmp_path)
     _seed(storage)
@@ -118,8 +118,8 @@ def test_interrupted_multifile_apply_recovers_original_before_next_edit(tmp_path
 
 @pytest.mark.asyncio
 async def test_book_tool_only_proposes_in_its_server_bound_editable_page(tmp_path, monkeypatch):
-    from deeptutor.book.authoring_tool import ProposeBookEditTool
-    import deeptutor.multi_user.book_access as access
+    from learndeca.book.authoring_tool import ProposeBookEditTool
+    import learndeca.multi_user.book_access as access
 
     storage = _storage(tmp_path)
     engine = _seed(storage)

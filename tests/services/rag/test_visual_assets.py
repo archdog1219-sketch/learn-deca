@@ -12,8 +12,8 @@ import zipfile
 from PIL import Image
 import pytest
 
-from deeptutor.services.parsing.types import ParsedDocument
-from deeptutor.services.rag.visual_assets import (
+from learndeca.services.parsing.types import ParsedDocument
+from learndeca.services.rag.visual_assets import (
     VisualAssetStore,
     collect_visual_assets,
 )
@@ -58,7 +58,7 @@ def test_source_visual_matching_resolves_paths_linearly(
     """Figure-heavy documents must not resolve every block path for every image."""
     from dataclasses import replace
 
-    import deeptutor.services.rag.source_visuals  # load before counting filesystem operations
+    import learndeca.services.rag.source_visuals  # load before counting filesystem operations
 
     kb_dir, source, image, parsed = _fixture(tmp_path)
     images = [image] + [image.parent / f"figure-{index:03}.png" for index in range(1, 24)]
@@ -216,7 +216,7 @@ def test_verified_source_visual_contract_and_lifecycle(tmp_path: Path, suffix: s
 
 def test_large_existing_manifest_remains_readable_and_accepts_more_figures(tmp_path: Path):
     """#1802: a corpus beyond the old 16 MiB limit must retain every reference."""
-    import deeptutor.services.rag.visual_assets as assets_module
+    import learndeca.services.rag.visual_assets as assets_module
 
     kb_dir, source, image, parsed = _fixture(tmp_path)
     original = collect_visual_assets(parsed, source, kb_dir)[0]
@@ -275,7 +275,7 @@ def test_changed_image_does_not_replace_existing_manifest(tmp_path: Path):
 
 
 def test_size_count_and_rebuild_cleanup(tmp_path: Path, monkeypatch):
-    import deeptutor.services.rag.visual_assets as assets_module
+    import learndeca.services.rag.visual_assets as assets_module
 
     kb_dir, source, image, parsed = _fixture(tmp_path)
     store = VisualAssetStore(kb_dir)
@@ -310,12 +310,12 @@ def test_hundred_figure_textbook_keeps_late_figures_searchable_and_delivers_pixe
     from llama_index.core import VectorStoreIndex
     from llama_index.core.base.embeddings.base import BaseEmbedding
 
-    from deeptutor.multi_user import knowledge_access
-    import deeptutor.services.parsing as parsing
-    from deeptutor.services.rag.pipelines.llamaindex.document_loader import LlamaIndexDocumentLoader
-    from deeptutor.services.rag.pipelines.llamaindex.pipeline import LlamaIndexPipeline
-    from deeptutor.tools import rag_tool
-    from deeptutor.tools.builtin import RAGTool
+    from learndeca.multi_user import knowledge_access
+    import learndeca.services.parsing as parsing
+    from learndeca.services.rag.pipelines.llamaindex.document_loader import LlamaIndexDocumentLoader
+    from learndeca.services.rag.pipelines.llamaindex.pipeline import LlamaIndexPipeline
+    from learndeca.tools import rag_tool
+    from learndeca.tools.builtin import RAGTool
 
     kb_dir, source, image, parsed = _fixture(tmp_path)
     # Page-grounded indexing now opens the physical PDF as well as parser output.
@@ -410,9 +410,9 @@ def test_hundred_figure_textbook_keeps_late_figures_searchable_and_delivers_pixe
 def test_real_pymupdf_parser_extracts_pdf_and_epub_pixels(tmp_path: Path, suffix: str):
     fitz = pytest.importorskip("fitz")
     pytest.importorskip("pymupdf4llm")
-    from deeptutor.services.parsing.cache import load_ir
-    from deeptutor.services.parsing.engines.pymupdf4llm.config import PyMuPDF4LLMConfig
-    from deeptutor.services.parsing.engines.pymupdf4llm.engine import PyMuPDF4LLMParser
+    from learndeca.services.parsing.cache import load_ir
+    from learndeca.services.parsing.engines.pymupdf4llm.config import PyMuPDF4LLMConfig
+    from learndeca.services.parsing.engines.pymupdf4llm.engine import PyMuPDF4LLMParser
 
     kb_dir = tmp_path / "kb"
     raw = kb_dir / "raw"
@@ -464,8 +464,8 @@ def test_real_pymupdf_parser_extracts_pdf_and_epub_pixels(tmp_path: Path, suffix
 
 def test_visual_document_is_searchable_with_text_embeddings(tmp_path: Path, monkeypatch):
     pytest.importorskip("llama_index.core")
-    import deeptutor.services.parsing as parsing
-    from deeptutor.services.rag.pipelines.llamaindex.document_loader import LlamaIndexDocumentLoader
+    import learndeca.services.parsing as parsing
+    from learndeca.services.rag.pipelines.llamaindex.document_loader import LlamaIndexDocumentLoader
 
     kb_dir, source, _image, parsed = _fixture(tmp_path, suffix=".epub", engine="pymupdf4llm")
 
@@ -484,7 +484,7 @@ def test_visual_document_is_searchable_with_text_embeddings(tmp_path: Path, monk
     assert visual[0].metadata["visual_asset_id"] == candidates[0].record["asset_id"]
     assert "Learning curve" in visual[0].text
     assert "The learning curve" in visual[0].text
-    from deeptutor.services.rag.pipelines.llamaindex.pipeline import LlamaIndexPipeline
+    from learndeca.services.rag.pipelines.llamaindex.pipeline import LlamaIndexPipeline
 
     retrieved = SimpleNamespace(
         node=SimpleNamespace(
@@ -504,10 +504,10 @@ def test_visual_preview_enforces_kb_scope_and_verified_bytes(tmp_path: Path, mon
 
     from fastapi import HTTPException
 
-    import deeptutor.services.config as config_module
+    import learndeca.services.config as config_module
 
     monkeypatch.setattr(config_module, "load_config_with_main", lambda *_args: {})
-    knowledge = importlib.import_module("deeptutor.api.routers.knowledge")
+    knowledge = importlib.import_module("learndeca.api.routers.knowledge")
 
     kb_dir, source, image, parsed = _fixture(tmp_path)
     candidate = collect_visual_assets(parsed, source, kb_dir)[0]
@@ -528,10 +528,10 @@ def test_visual_preview_enforces_kb_scope_and_verified_bytes(tmp_path: Path, mon
 
 
 def test_rag_tool_sends_exact_retrieved_pixels_to_vision_model(tmp_path: Path, monkeypatch):
-    from deeptutor.multi_user import knowledge_access
-    from deeptutor.services.workspace import context as workspace_context
-    from deeptutor.tools import rag_tool
-    from deeptutor.tools.builtin import RAGTool
+    from learndeca.multi_user import knowledge_access
+    from learndeca.services.workspace import context as workspace_context
+    from learndeca.tools import rag_tool
+    from learndeca.tools.builtin import RAGTool
 
     kb_dir, source, image, parsed = _fixture(tmp_path)
     record = collect_visual_assets(parsed, source, kb_dir)[0]
@@ -598,9 +598,9 @@ def test_rag_tool_sends_exact_retrieved_pixels_to_vision_model(tmp_path: Path, m
 
 
 def test_rag_model_payload_is_bounded_to_two_images(tmp_path: Path, monkeypatch):
-    from deeptutor.multi_user import knowledge_access
-    from deeptutor.tools import rag_tool
-    from deeptutor.tools.builtin import RAGTool
+    from learndeca.multi_user import knowledge_access
+    from learndeca.tools import rag_tool
+    from learndeca.tools.builtin import RAGTool
 
     kb_dir, source, image, parsed = _fixture(tmp_path)
     for index in range(2):
@@ -628,9 +628,9 @@ def test_rag_model_payload_is_bounded_to_two_images(tmp_path: Path, monkeypatch)
 
 
 def test_visual_message_reaches_next_model_request_without_stream_leak(tmp_path: Path, monkeypatch):
-    from deeptutor.runtime.agentic import loop as agent_loop
-    from deeptutor.runtime.agentic.labeled_step import LabeledStepResult
-    from deeptutor.runtime.agentic.tool_dispatch import DispatchOutcome, _collect_outcome
+    from learndeca.runtime.agentic import loop as agent_loop
+    from learndeca.runtime.agentic.labeled_step import LabeledStepResult
+    from learndeca.runtime.agentic.tool_dispatch import DispatchOutcome, _collect_outcome
 
     kb_dir, source, image, parsed = _fixture(tmp_path)
     candidate = collect_visual_assets(parsed, source, kb_dir)[0]
@@ -751,8 +751,8 @@ def test_visual_message_reaches_next_model_request_without_stream_leak(tmp_path:
         base64.b64decode(next_request[-1]["content"][1]["image_url"]["url"].split(",", 1)[1])
         == image.read_bytes()
     )
-    from deeptutor.services.llm.provider_core.anthropic_provider import AnthropicProvider
-    from deeptutor.services.llm.provider_core.openai_responses.converters import convert_messages
+    from learndeca.services.llm.provider_core.anthropic_provider import AnthropicProvider
+    from learndeca.services.llm.provider_core.openai_responses.converters import convert_messages
 
     _system, responses_input = convert_messages(next_request)
     response_image = responses_input[-1]["content"][1]
@@ -770,7 +770,7 @@ def test_visual_message_reaches_next_model_request_without_stream_leak(tmp_path:
 
 
 def test_visual_messages_follow_complete_tool_reply_batch():
-    from deeptutor.runtime.agentic.messages import with_transient_model_messages
+    from learndeca.runtime.agentic.messages import with_transient_model_messages
 
     messages = [
         {"role": "assistant", "tool_calls": [{"id": "rag"}, {"id": "other"}]},
@@ -791,10 +791,10 @@ def test_visual_messages_follow_complete_tool_reply_batch():
 
 
 def test_visual_images_are_bounded_across_tool_rounds(monkeypatch):
-    from deeptutor.agents.loop.pipeline import IMAGE_TOKEN_GUARD_RESERVE, AgenticLoopPipeline
-    from deeptutor.runtime.agentic import loop as agent_loop
-    from deeptutor.runtime.agentic.labeled_step import LabeledStepResult
-    from deeptutor.runtime.agentic.tool_dispatch import DispatchOutcome
+    from learndeca.agents.loop.pipeline import IMAGE_TOKEN_GUARD_RESERVE, AgenticLoopPipeline
+    from learndeca.runtime.agentic import loop as agent_loop
+    from learndeca.runtime.agentic.labeled_step import LabeledStepResult
+    from learndeca.runtime.agentic.tool_dispatch import DispatchOutcome
 
     requests = []
     guard_estimates = []

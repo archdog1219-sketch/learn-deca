@@ -2,8 +2,8 @@
 
 These pin the *current* behaviour of the three layers that turn entry-point
 registrations into registered capabilities — the shared plumbing in
-``deeptutor.plugins.entry_points``, the neutral discovery in
-``deeptutor.plugins.loader``, and ``CapabilityRegistry.load_plugins`` — so the
+``learndeca.plugins.entry_points``, the neutral discovery in
+``learndeca.plugins.loader``, and ``CapabilityRegistry.load_plugins`` — so the
 managed-plugin slices (upstream #961 / #1307) extend a documented contract
 instead of an accident.
 
@@ -24,22 +24,22 @@ from types import SimpleNamespace
 
 import pytest
 
-from deeptutor.core.capability_protocol import CapabilityManifest, TurnCapability
-from deeptutor.core.context import UnifiedContext
-import deeptutor.plugins.entry_points as ep_module
-from deeptutor.plugins.loader import (
+from learndeca.core.capability_protocol import CapabilityManifest, TurnCapability
+from learndeca.core.context import UnifiedContext
+import learndeca.plugins.entry_points as ep_module
+from learndeca.plugins.loader import (
     PluginManifest,
     discover_plugins,
     load_plugin_capability,
 )
-from deeptutor.runtime.registry.capability_registry import CapabilityRegistry
-from deeptutor.runtime.stream_bus import StreamBus
+from learndeca.runtime.registry.capability_registry import CapabilityRegistry
+from learndeca.runtime.stream_bus import StreamBus
 
-PLUGINS_GROUP = "deeptutor.plugins"
-EXTENSIONS_GROUP = "deeptutor.extensions"
-PLUGINS_LOGGER = "deeptutor.plugins.loader"
-PLUMBING_LOGGER = "deeptutor.plugins.entry_points"
-REGISTRY_LOGGER = "deeptutor.runtime.registry.capability_registry"
+PLUGINS_GROUP = "learndeca.plugins"
+EXTENSIONS_GROUP = "learndeca.extensions"
+PLUGINS_LOGGER = "learndeca.plugins.loader"
+PLUMBING_LOGGER = "learndeca.plugins.entry_points"
+REGISTRY_LOGGER = "learndeca.runtime.registry.capability_registry"
 
 
 class _PluginCap(TurnCapability):

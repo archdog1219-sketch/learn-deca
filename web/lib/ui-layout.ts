@@ -14,8 +14,8 @@ export type UiLayout = "classic" | "modern";
 
 export const UI_LAYOUTS: readonly UiLayout[] = ["classic", "modern"];
 export const DEFAULT_UI_LAYOUT: UiLayout = "modern";
-export const UI_LAYOUT_STORAGE_KEY = "deeptutor.ui-layout";
-export const UI_LAYOUT_EVENT = "deeptutor:ui-layout";
+export const UI_LAYOUT_STORAGE_KEY = "learndeca.ui-layout";
+export const UI_LAYOUT_EVENT = "learndeca:ui-layout";
 export const UI_LAYOUT_ATTRIBUTE = "data-ui-layout";
 
 export function isUiLayout(value: unknown): value is UiLayout {

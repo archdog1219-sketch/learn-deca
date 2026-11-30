@@ -15,7 +15,7 @@ from llama_index.core import VectorStoreIndex
 from llama_index.core.embeddings import MockEmbedding
 from llama_index.core.schema import TextNode
 
-from deeptutor.services.rag.pipelines.llamaindex import retrievers as retriever_module
+from learndeca.services.rag.pipelines.llamaindex import retrievers as retriever_module
 
 
 def _plain_index(raw: Path) -> VectorStoreIndex:

@@ -5,7 +5,7 @@ import zipfile
 
 import pytest
 
-from deeptutor.utils import document_extractor
+from learndeca.utils import document_extractor
 
 
 def _workbook(*, metadata: bool = True, relationships: bool = True, target_mode: str = "") -> bytes:

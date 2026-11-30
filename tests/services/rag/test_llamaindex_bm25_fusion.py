@@ -10,7 +10,7 @@ from llama_index.core.schema import NodeWithScore, QueryBundle, TextNode
 from llama_index.core.storage.docstore import SimpleDocumentStore
 import pytest
 
-from deeptutor.services.rag.pipelines.llamaindex import retrievers as retriever_module
+from learndeca.services.rag.pipelines.llamaindex import retrievers as retriever_module
 
 _TEXTS = (
     "The median is robust to outliers.",

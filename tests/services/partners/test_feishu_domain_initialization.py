@@ -8,8 +8,8 @@ from typing import Any
 
 import pytest
 
-from deeptutor.partners.channels import feishu as feishu_mod
-from deeptutor.partners.channels.feishu import FeishuChannel
+from learndeca.partners.channels import feishu as feishu_mod
+from learndeca.partners.channels.feishu import FeishuChannel
 
 
 class _Chain:

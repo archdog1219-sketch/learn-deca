@@ -18,7 +18,7 @@ from typing import Any
 
 import pytest
 
-from deeptutor.agents.vision_solver.vision_solver_agent import VisionSolverAgent
+from learndeca.agents.vision_solver.vision_solver_agent import VisionSolverAgent
 
 
 class TestExtractJson:

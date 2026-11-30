@@ -10,8 +10,8 @@ import sys
 
 import pytest
 
-from deeptutor.services.sandbox.backends import RestrictedSubprocessBackend
-from deeptutor.services.sandbox.spec import ExecRequest
+from learndeca.services.sandbox.backends import RestrictedSubprocessBackend
+from learndeca.services.sandbox.spec import ExecRequest
 
 
 @pytest.mark.asyncio

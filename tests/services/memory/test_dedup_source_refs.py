@@ -7,13 +7,13 @@ import re
 
 import pytest
 
-from deeptutor.services.memory import paths
-from deeptutor.services.memory.consolidator.line_doc import render_view
-from deeptutor.services.memory.consolidator.modes import dedup
-from deeptutor.services.memory.consolidator.modes._runtime import load_prompt
-from deeptutor.services.memory.document import Document, Entry, parse, serialize
-from deeptutor.services.memory.settings import MemorySettings
-from deeptutor.services.path_service import PathService
+from learndeca.services.memory import paths
+from learndeca.services.memory.consolidator.line_doc import render_view
+from learndeca.services.memory.consolidator.modes import dedup
+from learndeca.services.memory.consolidator.modes._runtime import load_prompt
+from learndeca.services.memory.document import Document, Entry, parse, serialize
+from learndeca.services.memory.settings import MemorySettings
+from learndeca.services.path_service import PathService
 
 FIRST = "m_" + "0" * 25 + "1"
 SECOND = "m_" + "0" * 25 + "2"

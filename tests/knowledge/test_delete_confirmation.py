@@ -4,8 +4,8 @@ from pathlib import Path
 
 import pytest
 
-from deeptutor.capabilities.marginnote4.store import MarginNoteStore
-from deeptutor.knowledge.manager import KnowledgeBaseManager
+from learndeca.capabilities.marginnote4.store import MarginNoteStore
+from learndeca.knowledge.manager import KnowledgeBaseManager
 
 
 @pytest.mark.parametrize("response", ["no", "eof"])

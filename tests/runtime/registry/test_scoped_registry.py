@@ -4,10 +4,10 @@ from __future__ import annotations
 
 import pytest
 
-from deeptutor.core.tool_protocol import BaseTool, ToolDefinition, ToolResult
-from deeptutor.runtime.providers.allowlist import Allowlist
-from deeptutor.runtime.registry.scoped_registry import ScopedToolRegistry
-from deeptutor.runtime.registry.tool_registry import ToolRegistry
+from learndeca.core.tool_protocol import BaseTool, ToolDefinition, ToolResult
+from learndeca.runtime.providers.allowlist import Allowlist
+from learndeca.runtime.registry.scoped_registry import ScopedToolRegistry
+from learndeca.runtime.registry.tool_registry import ToolRegistry
 
 
 class _Tool(BaseTool):

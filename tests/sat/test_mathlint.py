@@ -1,6 +1,6 @@
 import pytest
 
-from deeptutor.sat.mathlint import lint_math
+from learndeca.sat.mathlint import lint_math
 
 
 def test_already_delimited_math_is_untouched():

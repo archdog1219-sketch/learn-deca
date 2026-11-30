@@ -5,10 +5,10 @@ from types import SimpleNamespace
 from pydantic import ValidationError
 import pytest
 
-from deeptutor.capabilities.mastery.loop import MasteryLoopCapability
-from deeptutor.core.context import UnifiedContext
-from deeptutor.core.turn_request import MasteryCardAnswer
-from deeptutor.services.session.turns.learning_adapter import LearningTurnAdapter
+from learndeca.capabilities.mastery.loop import MasteryLoopCapability
+from learndeca.core.context import UnifiedContext
+from learndeca.core.turn_request import MasteryCardAnswer
+from learndeca.services.session.turns.learning_adapter import LearningTurnAdapter
 
 
 def test_card_contract_keeps_independent_group_answers():
@@ -73,7 +73,7 @@ async def test_runtime_forwards_group_map_not_display_summary(monkeypatch):
         published.append(event)
         return {}
 
-    monkeypatch.setattr("deeptutor.capabilities.mastery.tools.MasteryGradeTool.execute", grade)
+    monkeypatch.setattr("learndeca.capabilities.mastery.tools.MasteryGradeTool.execute", grade)
     adapter = LearningTurnAdapter()
     adapter._publish_live_event = publish
     result = await adapter._grade_submitted_card_answer(
@@ -98,7 +98,7 @@ async def test_commit_keeps_group_map_in_the_native_answer_record(monkeypatch):
     def record(self, path_id, answer, **kwargs):
         calls.append((path_id, answer, kwargs))
 
-    monkeypatch.setattr("deeptutor.learning.service.LearningService.record_question_answer", record)
+    monkeypatch.setattr("learndeca.learning.service.LearningService.record_question_answer", record)
     await LearningTurnAdapter()._commit_mastery_card_answer(
         path_id="path",
         session_id="session",
@@ -189,7 +189,7 @@ async def test_rejected_group_answer_emits_card_recovery_event(monkeypatch, grou
         published.append(event)
         return {}
 
-    monkeypatch.setattr("deeptutor.capabilities.mastery.tools.MasteryGradeTool.execute", grade)
+    monkeypatch.setattr("learndeca.capabilities.mastery.tools.MasteryGradeTool.execute", grade)
     adapter = LearningTurnAdapter()
     adapter._publish_live_event = publish
     result = await adapter._grade_submitted_card_answer(
@@ -212,14 +212,14 @@ async def test_rejected_group_answer_emits_card_recovery_event(monkeypatch, grou
 @pytest.fixture
 def replay_runtime(tmp_path, monkeypatch):
     """Keep a real terminal attempt and an unrelated open question in SQLite."""
-    from deeptutor.learning.models import (
+    from learndeca.learning.models import (
         InteractionStatus,
         LearningProgress,
         MasteryInteraction,
         PendingQuestion,
     )
-    from deeptutor.learning.service import LearningService
-    from deeptutor.learning.storage import LearningStore
+    from learndeca.learning.service import LearningService
+    from learndeca.learning.storage import LearningStore
 
     store = LearningStore(root=tmp_path)
     store.save(LearningProgress(book_id="path"))
@@ -255,7 +255,7 @@ def replay_runtime(tmp_path, monkeypatch):
     )
     store.mutate("path", lambda tx: (tx.put_interaction(old), tx.put_interaction(new)))
     service = LearningService(store=store)
-    monkeypatch.setattr("deeptutor.learning.storage.LearningStore", lambda: store)
+    monkeypatch.setattr("learndeca.learning.storage.LearningStore", lambda: store)
 
     async def grade(self, **kwargs):
         _, row, replayed = service.grade_interaction(
@@ -277,7 +277,7 @@ def replay_runtime(tmp_path, monkeypatch):
             },
         )
 
-    monkeypatch.setattr("deeptutor.capabilities.mastery.tools.MasteryGradeTool.execute", grade)
+    monkeypatch.setattr("learndeca.capabilities.mastery.tools.MasteryGradeTool.execute", grade)
     published = []
 
     async def publish(execution, event):

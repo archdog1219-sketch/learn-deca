@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "id": "co-writer",
+  "distribution": "learndeca-co-writer",
+  "requires": [
+    "knowledge"
+  ],
+  "optional": [],
+  "paths": [
+    "learndeca/co_writer",
+    "learndeca/api/routers/co_writer.py",
+    "learndeca/capabilities/notes",
+    "learndeca/notes"
+  ],
+  "capabilities": {},
+  "loops": {
+    "notes": {
+      "class_path": "learndeca.capabilities.notes.capability:NotesCapability"
+    }
+  },
+  "tools": {
+    "write_note": {
+      "class_path": "learndeca.capabilities.notes.tools:WriteNoteTool",
+      "order": 0
+    },
+    "search_notes": {
+      "class_path": "learndeca.capabilities.notes.tools:SearchNotesTool",
+      "order": 1
+    },
+    "note_read": {
+      "class_path": "learndeca.capabilities.notes.tools:NoteReadTool",
+      "order": 2
+    },
+    "note_suggest": {
+      "class_path": "learndeca.capabilities.notes.tools:NoteSuggestTool",
+      "order": 3
+    }
+  },
+  "routes": [
+    {
+      "reference": "learndeca.api.routers.co_writer:router",
+      "options": {
+        "prefix": "/api",
+        "tags": [
+          "documents"
+        ]
+      },
+      "auth": "learning",
+      "order": 628
+    }
+  ],
+  "commands": [],
+  "navigation": [
+    "/co-writer"
+  ],
+  "services": [],
+  "requirements": [],
+  "executables": []
+}

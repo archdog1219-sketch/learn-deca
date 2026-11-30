@@ -15,8 +15,8 @@ import sys
 import threading
 from types import SimpleNamespace
 
-import deeptutor.knowledge.manager as manager_module
-from deeptutor.knowledge.manager import KnowledgeBaseManager
+import learndeca.knowledge.manager as manager_module
+from learndeca.knowledge.manager import KnowledgeBaseManager
 
 
 def _seed(tmp_path: Path) -> Path:

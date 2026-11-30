@@ -10,8 +10,8 @@ from __future__ import annotations
 
 import pytest
 
-from deeptutor.services.llm import utils as llm_utils
-from deeptutor.services.llm.utils import unreachable_endpoint_hint
+from learndeca.services.llm import utils as llm_utils
+from learndeca.services.llm.utils import unreachable_endpoint_hint
 
 
 @pytest.mark.parametrize(

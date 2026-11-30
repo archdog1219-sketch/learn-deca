@@ -2,11 +2,11 @@
 
 [Handbook](README.md) · [Related guide](TESTING.md)
 
-DeepTutor has one source repository and disjoint Python distributions. `deeptutor`
+Learn DECA has one source repository and disjoint Python distributions. `learndeca`
 owns the shared turn runtime, CLI and Python SDK. Feature distributions add code
-into the same package namespace without overwriting core files. `deeptutor-cli`
+into the same package namespace without overwriting core files. `learndeca-cli`
 is a compatibility metapackage: it depends on core and owns no Python files or
-console scripts. `deeptutor[full]` is an installation profile, not a permanent
+console scripts. `learndeca[full]` is an installation profile, not a permanent
 metapackage that would prevent removing individual applications.
 
 The modular distribution family starts with 1.7.0 and must be published together
@@ -19,9 +19,9 @@ not have these boundaries. Local wheel builds are also supported.
 python -m pip install -r requirements/full.txt
 python -m pip install -e . --no-deps
 (cd web && npm ci --legacy-peer-deps)
-deeptutor module list
-deeptutor module disable solve
-deeptutor module enable solve
+learndeca module list
+learndeca module disable solve
+learndeca module enable solve
 ```
 
 In a checkout all source modules are present. `enable` and `disable` exercise the
@@ -41,18 +41,18 @@ For Docling, LiteParse, MarkItDown, or PyMuPDF4LLM, replace `<engine>` below
 with `docling`, `liteparse`, `markitdown`, or `pymupdf4llm`. The Document Parsing
 settings page does not install packages into a running server.
 
-- **Docker:** add `parse-<engine>` to `DEEPTUTOR_EXTRAS` in the existing
+- **Docker:** add `parse-<engine>` to `LEARNDECA_EXTRAS` in the existing
   deployment's environment configuration, preserving any other declared extras.
   Recreate the same service with its existing configuration and mounts (for
   Compose, use the same project and Compose files with `docker compose up -d`).
   The entrypoint reapplies these extras on each startup. Installation failures
   are nonfatal: inspect the service's startup logs before rechecking availability.
   Data mounts preserve user data, not Python packages in the container.
-- **Source:** stop DeepTutor, then run
+- **Source:** stop Learn DECA, then run
   `python scripts/install_extras.py parse-<engine>` from the checkout using the
   server's Python environment. Restart the same instance.
-- **Wheels:** stop DeepTutor, then run
-  `deeptutor module install parser-<engine>` in the server's Python environment.
+- **Wheels:** stop Learn DECA, then run
+  `learndeca module install parser-<engine>` in the server's Python environment.
   Restart with the same runtime home. Do not use this command over a source tree.
 
 Return to Document Parsing settings and choose **Recheck availability**. This
@@ -64,24 +64,24 @@ are a separate action after the local package becomes available.
 
 ```sh
 python scripts/build_modules.py --output dist/modules
-python -m venv /tmp/deeptutor-modules
-/tmp/deeptutor-modules/bin/python -m pip install --find-links dist/modules deeptutor
-/tmp/deeptutor-modules/bin/deeptutor module install solve --wheelhouse dist/modules
-/tmp/deeptutor-modules/bin/deeptutor module install renderer-manim --wheelhouse dist/modules
-/tmp/deeptutor-modules/bin/deeptutor module disable solve
-/tmp/deeptutor-modules/bin/deeptutor module enable solve
-/tmp/deeptutor-modules/bin/deeptutor module uninstall solve --dry-run
-/tmp/deeptutor-modules/bin/deeptutor module uninstall solve
+python -m venv /tmp/learndeca-modules
+/tmp/learndeca-modules/bin/python -m pip install --find-links dist/modules learndeca
+/tmp/learndeca-modules/bin/learndeca module install solve --wheelhouse dist/modules
+/tmp/learndeca-modules/bin/learndeca module install renderer-manim --wheelhouse dist/modules
+/tmp/learndeca-modules/bin/learndeca module disable solve
+/tmp/learndeca-modules/bin/learndeca module enable solve
+/tmp/learndeca-modules/bin/learndeca module uninstall solve --dry-run
+/tmp/learndeca-modules/bin/learndeca module uninstall solve
 ```
 
-Use the equivalent `Scripts/python.exe` and `Scripts/deeptutor.exe` on Windows.
-Run commands with the same `DEEPTUTOR_HOME` as the application. Python packages
+Use the equivalent `Scripts/python.exe` and `Scripts/learndeca.exe` on Windows.
+Run commands with the same `LEARNDECA_HOME` as the application. Python packages
 are installed per environment; enabled state lives in
 `<home>/data/system/modules.json` and applies to that deployment, not one learner.
 `--wheelhouse` supplements the package index with locally built wheels.
 
 Install `server` for the API, then `web` for packaged Web assets. The Web wheel
-requires assets produced by `scripts/prepare_web_package.py` for `deeptutor start`;
+requires assets produced by `scripts/prepare_web_package.py` for `learndeca start`;
 a source development server uses the checkout's `web/` directory. Build and
 release automation prepares Web assets before building the wheel family.
 
@@ -90,28 +90,28 @@ release automation prepares Web assets before building the wheel family.
 Stop the old process and back up its runtime home. Build the candidate wheels
 with packaged Web assets first. In a disposable copy of the old environment,
 upgrade with `python -m pip install --upgrade --find-links dist/modules
-"deeptutor[full]==<candidate-version>"`. If the legacy `deeptutor-cli` is
-installed, first uninstall it with `python -m pip uninstall deeptutor-cli`,
+"learndeca[full]==<candidate-version>"`. If the legacy `learndeca-cli` is
+installed, first uninstall it with `python -m pip uninstall learndeca-cli`,
 then run the upgrade command, optionally adding the new compatibility alias.
 The legacy CLI owns the same Python files as the new core: pip installs its
 new core dependency before removing the old CLI, which deletes the new files.
 Removing the old CLI first avoids this collision and retains runtime-home data.
-For CLI-only migration, install `deeptutor-cli==<candidate-version>` after that
+For CLI-only migration, install `learndeca-cli==<candidate-version>` after that
 uninstall. Use the exact candidate version to avoid resolving an
-older published release. Keep `DEEPTUTOR_HOME` unchanged, run `pip check`,
-inspect `deeptutor module list`, and exercise chat, persisted sessions and Web
+older published release. Keep `LEARNDECA_HOME` unchanged, run `pip check`,
+inspect `learndeca module list`, and exercise chat, persisted sessions and Web
 startup before upgrading the real environment. Never test against the only copy
 of user data. The bare core upgrade does not retain the old full-app profile.
 
-`deeptutor/__version__.py` is the version source for all builds, including the
+`learndeca/__version__.py` is the version source for all builds, including the
 source CLI compatibility package. Extras are templates in
-`tool.deeptutor.optional-dependencies`; both setuptools and the module builder
+`tool.learndeca.optional-dependencies`; both setuptools and the module builder
 resolve their internal pins to that version. A release bump must not leave
 dependencies pointing at the previous module family.
 
 ## Ownership and assembly
 
-`deeptutor/modules/manifests/*.json` is the authoritative catalog. Each manifest
+`learndeca/modules/manifests/*.json` is the authoritative catalog. Each manifest
 owns paths, dependency requirements, turn capabilities, loop extensions, tool
 names, API routers and authorization policies, CLI groups, navigation paths and
 background service callbacks. Longest matching path wins. Shared protocols and
@@ -217,6 +217,6 @@ third-party frontend bundles are outside this Python module contract.
 
 ## Implementation and verification
 
-- [deeptutor/modules/manifests/](../deeptutor/modules/manifests/)
+- [learndeca/modules/manifests/](../learndeca/modules/manifests/)
 - [scripts/build_modules.py](../scripts/build_modules.py)
 - [scripts/check_module_install.py](../scripts/check_module_install.py)

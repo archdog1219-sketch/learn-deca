@@ -2,11 +2,11 @@ from __future__ import annotations
 
 import pytest
 
-from deeptutor.services.path_service import get_path_service
-from deeptutor.services.session import get_sqlite_session_store
-from deeptutor.services.workspace.context import workspace_context
-from deeptutor.services.workspace.data_migration import _sessions
-from deeptutor.services.workspace.dependencies import dependency_closure
+from learndeca.services.path_service import get_path_service
+from learndeca.services.session import get_sqlite_session_store
+from learndeca.services.workspace.context import workspace_context
+from learndeca.services.workspace.data_migration import _sessions
+from learndeca.services.workspace.dependencies import dependency_closure
 from tests.services.workspace.test_data_scope import account as account
 
 

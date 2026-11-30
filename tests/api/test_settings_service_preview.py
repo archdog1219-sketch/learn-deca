@@ -6,9 +6,9 @@ from fastapi import FastAPI, HTTPException
 from fastapi.testclient import TestClient
 import pytest
 
-from deeptutor.api.routers import settings
-from deeptutor.services.settings import service_preview
-from deeptutor.services.voice import discovery
+from learndeca.api.routers import settings
+from learndeca.services.settings import service_preview
+from learndeca.services.voice import discovery
 
 
 def catalog(key="secret"):

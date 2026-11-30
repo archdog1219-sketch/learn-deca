@@ -10,11 +10,11 @@ from typing import Any
 
 import pytest
 
-from deeptutor.core.tool_protocol import BaseTool, ToolDefinition, ToolParameter, ToolResult
-from deeptutor.runtime.registry.tool_registry import ToolRegistry
-from deeptutor.services.path_service import PathService
-from deeptutor.services.sandbox.spec import ExecResult
-from deeptutor.tools.builtin import (
+from learndeca.core.tool_protocol import BaseTool, ToolDefinition, ToolParameter, ToolResult
+from learndeca.runtime.registry.tool_registry import ToolRegistry
+from learndeca.services.path_service import PathService
+from learndeca.services.sandbox.spec import ExecResult
+from learndeca.tools.builtin import (
     BrainstormTool,
     ExecTool,
     GeoGebraAnalysisTool,
@@ -75,8 +75,8 @@ async def test_exec_tool_reports_generated_public_artifacts(
             (work / "build_pdf.py").write_text("print('internal')", encoding="utf-8")
             return ExecResult(stdout="created report.pdf\n", exit_code=0)
 
-    import deeptutor.services.sandbox as sandbox_pkg
-    import deeptutor.services.sandbox.artifacts as sandbox_artifacts
+    import learndeca.services.sandbox as sandbox_pkg
+    import learndeca.services.sandbox.artifacts as sandbox_artifacts
 
     monkeypatch.setattr(sandbox_pkg, "get_sandbox_service", lambda: FakeSandboxService())
     monkeypatch.setattr(sandbox_artifacts, "get_path_service", lambda: path_service)
@@ -119,8 +119,8 @@ async def test_exec_tool_reports_missing_artifacts_after_success(
         async def run(self, request, *, user_id: str):
             return ExecResult(stdout="done\n", exit_code=0)
 
-    import deeptutor.services.sandbox as sandbox_pkg
-    import deeptutor.services.sandbox.artifacts as sandbox_artifacts
+    import learndeca.services.sandbox as sandbox_pkg
+    import learndeca.services.sandbox.artifacts as sandbox_artifacts
 
     monkeypatch.setattr(sandbox_pkg, "get_sandbox_service", lambda: FakeSandboxService())
     monkeypatch.setattr(sandbox_artifacts, "get_path_service", lambda: path_service)
@@ -150,12 +150,12 @@ async def test_exec_tool_runs_python_source_by_default(
             captured["request"] = request
             run_dir = Path(request.workdir)
             assert run_dir == code_workdir
-            source = next(run_dir.glob(".deeptutor/exec_calls/python_*/main.py"))
+            source = next(run_dir.glob(".learndeca/exec_calls/python_*/main.py"))
             assert source.read_text(encoding="utf-8") == "print(2 + 2)"
             return ExecResult(stdout="4\n", exit_code=0)
 
-    import deeptutor.services.sandbox as sandbox_pkg
-    import deeptutor.services.sandbox.artifacts as sandbox_artifacts
+    import learndeca.services.sandbox as sandbox_pkg
+    import learndeca.services.sandbox.artifacts as sandbox_artifacts
 
     monkeypatch.setattr(sandbox_pkg, "get_sandbox_service", lambda: FakeSandboxService())
     monkeypatch.setattr(sandbox_artifacts, "get_path_service", lambda: path_service)
@@ -169,7 +169,7 @@ async def test_exec_tool_runs_python_source_by_default(
 
     assert result.success is True
     assert result.metadata["language"] == "python"
-    assert captured["request"].command.startswith("python3 .deeptutor/exec_calls/python_")
+    assert captured["request"].command.startswith("python3 .learndeca/exec_calls/python_")
     assert captured["request"].command.endswith("/main.py")
     assert captured["request"].env["PIP_TARGET"] == "/shared/python-packages"
 
@@ -178,8 +178,8 @@ async def test_exec_tool_runs_python_source_by_default(
 async def test_exec_tool_creates_a_pdf_with_the_real_python_runtime(
     tmp_path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from deeptutor.services.sandbox.backends import RestrictedSubprocessBackend
-    from deeptutor.services.workspace.execution import prepare_workspace_execution_env
+    from learndeca.services.sandbox.backends import RestrictedSubprocessBackend
+    from learndeca.services.workspace.execution import prepare_workspace_execution_env
 
     path_service = PathService(workspace_root=tmp_path / "data")
     turn_dir = path_service.get_task_workspace("chat", "turn_pdf")
@@ -190,8 +190,8 @@ async def test_exec_tool_creates_a_pdf_with_the_real_python_runtime(
         async def run(self, request, *, user_id: str):
             return await backend.exec(request)
 
-    import deeptutor.services.sandbox as sandbox_pkg
-    import deeptutor.services.sandbox.artifacts as sandbox_artifacts
+    import learndeca.services.sandbox as sandbox_pkg
+    import learndeca.services.sandbox.artifacts as sandbox_artifacts
 
     monkeypatch.setattr(sandbox_pkg, "get_sandbox_service", lambda: DirectSandboxService())
     monkeypatch.setattr(sandbox_artifacts, "get_path_service", lambda: path_service)
@@ -199,19 +199,19 @@ async def test_exec_tool_creates_a_pdf_with_the_real_python_runtime(
     result = await ExecTool().execute(
         code=(
             "from reportlab.pdfgen import canvas\n"
-            "pdf = canvas.Canvas('deeptutor_intro.pdf')\n"
-            "pdf.drawString(72, 760, 'DeepTutor')\n"
+            "pdf = canvas.Canvas('learndeca_intro.pdf')\n"
+            "pdf.drawString(72, 760, 'Learn DECA')\n"
             "pdf.save()\n"
-            "print('created deeptutor_intro.pdf')\n"
+            "print('created learndeca_intro.pdf')\n"
         ),
         _sandbox_code_workdir=str(code_workdir),
         _sandbox_env=prepare_workspace_execution_env(turn_dir),
     )
 
-    pdf_path = code_workdir / "deeptutor_intro.pdf"
+    pdf_path = code_workdir / "learndeca_intro.pdf"
     assert result.success is True
     assert pdf_path.read_bytes().startswith(b"%PDF")
-    assert [row["filename"] for row in result.metadata["artifacts"]] == ["deeptutor_intro.pdf"]
+    assert [row["filename"] for row in result.metadata["artifacts"]] == ["learndeca_intro.pdf"]
 
 
 @pytest.mark.asyncio
@@ -231,8 +231,8 @@ async def test_exec_tool_hides_physical_workspace_paths(
                 error=f"failed below {workspace_root}/outputs/chat/job.py",
             )
 
-    import deeptutor.services.sandbox as sandbox_pkg
-    import deeptutor.services.sandbox.artifacts as sandbox_artifacts
+    import learndeca.services.sandbox as sandbox_pkg
+    import learndeca.services.sandbox.artifacts as sandbox_artifacts
 
     monkeypatch.setattr(sandbox_pkg, "get_sandbox_service", lambda: FakeSandboxService())
     monkeypatch.setattr(sandbox_artifacts, "get_path_service", lambda: path_service)
@@ -257,7 +257,7 @@ async def test_brainstorm_tool_passes_declared_arguments(monkeypatch: pytest.Mon
         captured.update(kwargs)
         return {"answer": "## 1. Test idea\n- Rationale: worth exploring"}
 
-    _install_module(monkeypatch, "deeptutor.tools.brainstorm", brainstorm=fake_brainstorm)
+    _install_module(monkeypatch, "learndeca.tools.brainstorm", brainstorm=fake_brainstorm)
 
     result = await BrainstormTool().execute(
         topic="agent-native tutoring",
@@ -279,7 +279,7 @@ async def test_rag_tool_forwards_query_and_extra_kwargs(monkeypatch: pytest.Monk
         captured.update(kwargs)
         return {"answer": "grounded answer", "provider": "fake"}
 
-    _install_module(monkeypatch, "deeptutor.tools.rag_tool", rag_search=fake_rag_search)
+    _install_module(monkeypatch, "learndeca.tools.rag_tool", rag_search=fake_rag_search)
 
     result = await RAGTool().execute(
         query="what is a tensor",
@@ -309,7 +309,7 @@ async def test_rag_tool_cites_retrieved_sources(monkeypatch: pytest.MonkeyPatch)
             ],
         }
 
-    _install_module(monkeypatch, "deeptutor.tools.rag_tool", rag_search=fake_rag_search)
+    _install_module(monkeypatch, "learndeca.tools.rag_tool", rag_search=fake_rag_search)
 
     result = await RAGTool().execute(query="what is a tensor", kb_name="demo-kb")
 
@@ -325,7 +325,7 @@ async def test_rag_tool_falls_back_to_query_echo(monkeypatch: pytest.MonkeyPatch
     async def fake_rag_search(**_kwargs: Any) -> dict[str, Any]:
         return {"answer": "grounded answer", "sources": []}
 
-    _install_module(monkeypatch, "deeptutor.tools.rag_tool", rag_search=fake_rag_search)
+    _install_module(monkeypatch, "learndeca.tools.rag_tool", rag_search=fake_rag_search)
 
     result = await RAGTool().execute(query="what is a tensor", kb_name="demo-kb")
 
@@ -341,7 +341,7 @@ async def test_rag_tool_reports_successful_empty_retrieval(
     async def fake_rag_search(**_kwargs: Any) -> dict[str, Any]:
         return {"answer": "", "content": "", "sources": [], "provider": "ima"}
 
-    _install_module(monkeypatch, "deeptutor.tools.rag_tool", rag_search=fake_rag_search)
+    _install_module(monkeypatch, "learndeca.tools.rag_tool", rag_search=fake_rag_search)
 
     result = await RAGTool().execute(query="what is a tensor", kb_name="demo-kb")
 
@@ -367,7 +367,7 @@ async def test_rag_tool_does_not_disguise_errors_as_empty_results(
             "error_type": "retrieval_error",
         }
 
-    _install_module(monkeypatch, "deeptutor.tools.rag_tool", rag_search=fake_rag_search)
+    _install_module(monkeypatch, "learndeca.tools.rag_tool", rag_search=fake_rag_search)
 
     result = await RAGTool().execute(query="what is a tensor", kb_name="demo-kb")
 
@@ -392,7 +392,7 @@ async def test_rag_tool_preserves_ima_failure_message_without_claiming_a_source(
             "error_type": "retrieval_error",
         }
 
-    _install_module(monkeypatch, "deeptutor.tools.rag_tool", rag_search=fake_rag_search)
+    _install_module(monkeypatch, "learndeca.tools.rag_tool", rag_search=fake_rag_search)
 
     result = await RAGTool().execute(query="multiplication", kb_name="demo-kb")
 
@@ -408,7 +408,7 @@ async def test_rag_tool_does_not_report_reindex_required_as_no_matches(
     async def fake_rag_search(**_kwargs: Any) -> dict[str, Any]:
         return {"answer": "", "content": "", "sources": [], "needs_reindex": True}
 
-    _install_module(monkeypatch, "deeptutor.tools.rag_tool", rag_search=fake_rag_search)
+    _install_module(monkeypatch, "learndeca.tools.rag_tool", rag_search=fake_rag_search)
 
     result = await RAGTool().execute(query="multiplication", kb_name="demo-kb")
 
@@ -426,7 +426,7 @@ async def test_rag_tool_rejects_empty_query(monkeypatch: pytest.MonkeyPatch) -> 
         called = True
         return {"answer": "should not run"}
 
-    _install_module(monkeypatch, "deeptutor.tools.rag_tool", rag_search=fake_rag_search)
+    _install_module(monkeypatch, "learndeca.tools.rag_tool", rag_search=fake_rag_search)
 
     with pytest.raises(ValueError, match="RAG query must be a non-empty string"):
         await RAGTool().execute(query="  ", kb_name="demo-kb")
@@ -445,7 +445,7 @@ async def test_web_search_tool_wraps_sync_function(monkeypatch: pytest.MonkeyPat
             "citations": [{"url": "https://example.com", "title": "Example"}],
         }
 
-    _install_module(monkeypatch, "deeptutor.tools.web_search", web_search=fake_web_search)
+    _install_module(monkeypatch, "learndeca.tools.web_search", web_search=fake_web_search)
 
     result = await WebSearchTool().execute(query="latest benchmark")
 
@@ -464,16 +464,16 @@ async def test_exec_tool_runs_python_via_sandbox(tmp_path, monkeypatch: pytest.M
     class FakeSandboxService:
         async def run(self, request, *, user_id: str):
             assert user_id == "user-1"
-            assert request.command.startswith("python3 .deeptutor/exec_calls/python_")
+            assert request.command.startswith("python3 .learndeca/exec_calls/python_")
             run_dir = Path(request.workdir)
             assert run_dir == workdir
-            source = next(run_dir.glob(".deeptutor/exec_calls/python_*/main.py"))
+            source = next(run_dir.glob(".learndeca/exec_calls/python_*/main.py"))
             assert source.read_text(encoding="utf-8") == "print(2 + 2)"
             (run_dir / "result.txt").write_text("ok", encoding="utf-8")
             return ExecResult(stdout="4\n", exit_code=0)
 
-    import deeptutor.services.sandbox as sandbox_pkg
-    import deeptutor.services.sandbox.artifacts as sandbox_artifacts
+    import learndeca.services.sandbox as sandbox_pkg
+    import learndeca.services.sandbox.artifacts as sandbox_artifacts
 
     monkeypatch.setattr(sandbox_pkg, "get_sandbox_service", lambda: FakeSandboxService())
     monkeypatch.setattr(sandbox_artifacts, "get_path_service", lambda: path_service)
@@ -488,7 +488,7 @@ async def test_exec_tool_runs_python_via_sandbox(tmp_path, monkeypatch: pytest.M
     assert result.success is True
     assert "4" in result.content
     assert result.metadata["language"] == "python"
-    assert result.metadata["command"].startswith("python3 .deeptutor/exec_calls/python_")
+    assert result.metadata["command"].startswith("python3 .learndeca/exec_calls/python_")
     # The program-generated file surfaces; the source file we wrote is filtered.
     artifact_names = [row["filename"] for row in result.metadata["artifacts"]]
     assert "result.txt" in artifact_names
@@ -506,8 +506,8 @@ async def test_exec_tool_warns_when_no_artifacts_are_generated(
         async def run(self, request, *, user_id: str):
             return ExecResult(stdout="PDF created\n", exit_code=0)
 
-    import deeptutor.services.sandbox as sandbox_pkg
-    import deeptutor.services.sandbox.artifacts as sandbox_artifacts
+    import learndeca.services.sandbox as sandbox_pkg
+    import learndeca.services.sandbox.artifacts as sandbox_artifacts
 
     monkeypatch.setattr(sandbox_pkg, "get_sandbox_service", lambda: FakeSandboxService())
     monkeypatch.setattr(sandbox_artifacts, "get_path_service", lambda: path_service)
@@ -538,11 +538,11 @@ async def test_exec_tool_compiles_cpp(tmp_path, monkeypatch: pytest.MonkeyPatch)
             captured["command"] = request.command
             run_dir = Path(request.workdir)
             assert run_dir == workdir
-            assert next(run_dir.glob(".deeptutor/exec_calls/cpp_*/main.cpp")).exists()
+            assert next(run_dir.glob(".learndeca/exec_calls/cpp_*/main.cpp")).exists()
             return ExecResult(stdout="hi\n", exit_code=0)
 
-    import deeptutor.services.sandbox as sandbox_pkg
-    import deeptutor.services.sandbox.artifacts as sandbox_artifacts
+    import learndeca.services.sandbox as sandbox_pkg
+    import learndeca.services.sandbox.artifacts as sandbox_artifacts
 
     monkeypatch.setattr(sandbox_pkg, "get_sandbox_service", lambda: FakeSandboxService())
     monkeypatch.setattr(sandbox_artifacts, "get_path_service", lambda: path_service)
@@ -554,12 +554,12 @@ async def test_exec_tool_compiles_cpp(tmp_path, monkeypatch: pytest.MonkeyPatch)
     )
 
     assert result.success is True
-    assert captured["command"].startswith("c++ -std=c++17 .deeptutor/exec_calls/cpp_")
-    assert " -O2 -o .deeptutor/exec_calls/cpp_" in captured["command"]
+    assert captured["command"].startswith("c++ -std=c++17 .learndeca/exec_calls/cpp_")
+    assert " -O2 -o .learndeca/exec_calls/cpp_" in captured["command"]
 
 
 def test_exec_tool_uses_windows_shell_syntax(monkeypatch: pytest.MonkeyPatch) -> None:
-    import deeptutor.tools.exec_tool as exec_module
+    import learndeca.tools.exec_tool as exec_module
 
     monkeypatch.setattr(exec_module.sys, "platform", "win32")
 
@@ -596,7 +596,7 @@ async def test_reason_tool_passes_declared_arguments(monkeypatch: pytest.MonkeyP
         captured.update(kwargs)
         return {"answer": "reasoned"}
 
-    _install_module(monkeypatch, "deeptutor.tools.reason", reason=fake_reason)
+    _install_module(monkeypatch, "learndeca.tools.reason", reason=fake_reason)
 
     result = await ReasonTool().execute(
         query="derive the formula",
@@ -625,7 +625,7 @@ async def test_paper_search_tool_formats_papers(monkeypatch: pytest.MonkeyPatch)
 
     _install_module(
         monkeypatch,
-        "deeptutor.tools.paper_search_tool",
+        "learndeca.tools.paper_search_tool",
         ArxivSearchTool=FakeArxivSearchTool,
     )
 
@@ -658,12 +658,12 @@ async def test_geogebra_analysis_tool_handles_success(monkeypatch: pytest.Monkey
 
     _install_module(
         monkeypatch,
-        "deeptutor.agents.vision_solver.vision_solver_agent",
+        "learndeca.agents.vision_solver.vision_solver_agent",
         VisionSolverAgent=FakeVisionSolverAgent,
     )
     _install_module(
         monkeypatch,
-        "deeptutor.services.llm.config",
+        "learndeca.services.llm.config",
         get_llm_config=lambda: SimpleNamespace(api_key="k", base_url="u"),
     )
 

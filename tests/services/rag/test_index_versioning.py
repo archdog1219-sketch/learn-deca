@@ -5,7 +5,7 @@ import json
 import logging
 from pathlib import Path
 
-from deeptutor.services.rag.index_versioning import (
+from learndeca.services.rag.index_versioning import (
     EmbeddingSignature,
     find_matching_version,
     list_kb_versions,
@@ -52,7 +52,7 @@ def test_legacy_role_naive_signature_hash_is_stable() -> None:
 def test_jina_role_semantics_changes_signature() -> None:
     from types import SimpleNamespace
 
-    from deeptutor.services.rag.embedding_signature import signature_from_config
+    from learndeca.services.rag.embedding_signature import signature_from_config
 
     config = SimpleNamespace(
         binding="jina",
@@ -185,7 +185,7 @@ def test_list_kb_versions_includes_legacy_nested_and_root_layouts(tmp_path: Path
 
 def test_read_json_treats_unreadable_meta_as_absent(tmp_path: Path, monkeypatch, caplog) -> None:
     """EACCES from ``Path.exists()`` must not escape metadata probing."""
-    from deeptutor.services.rag import index_versioning
+    from learndeca.services.rag import index_versioning
 
     meta_path = tmp_path / "version-1" / "meta.json"
     real_open = open
@@ -203,7 +203,7 @@ def test_read_json_treats_unreadable_meta_as_absent(tmp_path: Path, monkeypatch,
 
 def test_unreadable_flat_version_is_skipped(tmp_path: Path, monkeypatch) -> None:
     """One unreadable version must not abort discovery of its siblings."""
-    from deeptutor.services.rag import index_versioning
+    from learndeca.services.rag import index_versioning
 
     kb_dir = tmp_path / "kb"
     for version in ("version-1", "version-2"):
@@ -224,7 +224,7 @@ def test_unreadable_flat_version_is_skipped(tmp_path: Path, monkeypatch) -> None
 
 
 def test_unreadable_storage_is_not_ready(tmp_path: Path, monkeypatch) -> None:
-    from deeptutor.services.rag import index_versioning
+    from learndeca.services.rag import index_versioning
 
     storage = tmp_path / "version-1"
     storage.mkdir()

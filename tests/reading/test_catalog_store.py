@@ -4,12 +4,12 @@ from pathlib import Path
 
 import pytest
 
-from deeptutor.multi_user.models import CurrentUser, UserScope
-from deeptutor.multi_user.paths import user_context
-from deeptutor.reading.catalog_models import IngestionStatus, SourceKind
-from deeptutor.reading.catalog_store import ReadingCatalogStore
-from deeptutor.reading.models import ReadingError
-from deeptutor.reading.store import ReadingStore
+from learndeca.multi_user.models import CurrentUser, UserScope
+from learndeca.multi_user.paths import user_context
+from learndeca.reading.catalog_models import IngestionStatus, SourceKind
+from learndeca.reading.catalog_store import ReadingCatalogStore
+from learndeca.reading.models import ReadingError
+from learndeca.reading.store import ReadingStore
 
 
 @pytest.fixture

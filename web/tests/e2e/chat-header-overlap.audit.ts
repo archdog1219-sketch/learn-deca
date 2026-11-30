@@ -38,10 +38,10 @@ function session(title: string) {
 async function mockChat(page: Page, title: string) {
   const writes: { path: string; method: string; body: unknown }[] = []
   await page.addInitScript(() => {
-    localStorage.setItem('deeptutor-theme', 'light')
-    localStorage.setItem('deeptutor-language', 'en')
+    localStorage.setItem('learndeca-theme', 'light')
+    localStorage.setItem('learndeca-language', 'en')
     localStorage.setItem(
-      'deeptutor.ui-layout',
+      'learndeca.ui-layout',
       sessionStorage.getItem('chat-header-audit-layout') ?? 'modern'
     )
   })
@@ -166,7 +166,7 @@ test.describe('chat title header overlap', () => {
     }
     await page.evaluate(() => {
       sessionStorage.setItem('chat-header-audit-layout', 'classic')
-      localStorage.setItem('deeptutor.ui-layout', 'classic')
+      localStorage.setItem('learndeca.ui-layout', 'classic')
       document.documentElement.setAttribute('data-ui-layout', 'classic')
     })
     await page.reload({ waitUntil: 'domcontentloaded' })

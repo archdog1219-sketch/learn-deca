@@ -1,4 +1,4 @@
-// DECA Tutor for Windows (x64). Builds on Windows only.
+// Learn DECA for Windows (x64). Builds on Windows only.
 export default {
   id: 'windows-x64', platform: 'win32', arch: 'x64',
   python: { version: '3.12.13', build: 'cpython-3.12.13-windows-x86_64-none' },

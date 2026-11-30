@@ -6,10 +6,10 @@ from pathlib import Path
 
 import pytest
 
-from deeptutor.services.config import test_runner as test_runner_module
-from deeptutor.services.config.model_catalog import ModelCatalogService
-from deeptutor.services.config.test_runner import ConfigTestRunner, TestRun
-from deeptutor.services.llm import factory as llm_factory
+from learndeca.services.config import test_runner as test_runner_module
+from learndeca.services.config.model_catalog import ModelCatalogService
+from learndeca.services.config.test_runner import ConfigTestRunner, TestRun
+from learndeca.services.llm import factory as llm_factory
 
 
 def test_unconfigured_task_probe_skips_the_llm_request(

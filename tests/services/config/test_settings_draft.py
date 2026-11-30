@@ -5,8 +5,8 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from deeptutor.services.config.model_catalog import CATALOG_SECRET_MASK
-from deeptutor.services.config.settings_draft import (
+from learndeca.services.config.model_catalog import CATALOG_SECRET_MASK
+from learndeca.services.config.settings_draft import (
     SettingsDraftService,
     is_empty_draft,
     merge_draft_secrets,

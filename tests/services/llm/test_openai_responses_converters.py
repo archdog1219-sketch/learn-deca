@@ -10,14 +10,14 @@ import httpx
 from openai import AsyncOpenAI
 import pytest
 
-from deeptutor.services.llm.provider_core import azure_openai_provider, openai_compat_provider
-from deeptutor.services.llm.provider_core.openai_responses import (
+from learndeca.services.llm.provider_core import azure_openai_provider, openai_compat_provider
+from learndeca.services.llm.provider_core.openai_responses import (
     adapt_chat_kwargs_to_responses,
     convert_messages,
     convert_tool_choice,
     parse_response_output,
 )
-from deeptutor.services.provider_registry import find_by_name
+from learndeca.services.provider_registry import find_by_name
 
 
 class TestAdaptChatKwargsToResponses:
@@ -69,7 +69,7 @@ class TestAdaptChatKwargsToResponses:
         assert result == {"text": {"format": {"type": "text"}}}
 
     def test_translates_max_completion_tokens_to_max_output_tokens(self) -> None:
-        # Regression for DeepTutor#437: gpt-5.x callers pass
+        # Regression for Learn DECA#437: gpt-5.x callers pass
         # `max_completion_tokens` from `get_token_limit_kwargs(model, n)`,
         # but the Responses API only accepts `max_output_tokens`.
         result = adapt_chat_kwargs_to_responses({"max_completion_tokens": 8192, "temperature": 0.2})
@@ -209,7 +209,7 @@ class TestConvertMessages:
         assert input_items == native_items
 
     def test_replays_a_reasoning_item_as_the_sdk_dumps_it(self) -> None:
-        # Regression for DeepTutor#2373: the dump of a real SDK reasoning item
+        # Regression for Learn DECA#2373: the dump of a real SDK reasoning item
         # carries ``status: None``, which used to be replayed on the next
         # round after a tool call.
         responses = pytest.importorskip("openai.types.responses")

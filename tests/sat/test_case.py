@@ -4,8 +4,8 @@ import json
 
 import pytest
 
-from deeptutor.sat.case import CaseError, generate_case, review_case
-from deeptutor.sat.llm import Completion, SatTask
+from learndeca.sat.case import CaseError, generate_case, review_case
+from learndeca.sat.llm import Completion, SatTask
 
 CASE = {
     "title": "Riverbend Credit Union: a drop in young members",

@@ -9,9 +9,9 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 import pytest
 
-from deeptutor.api.routers import auth as auth_router
-from deeptutor.multi_user import session_handoff
-from deeptutor.services import auth as auth_service
+from learndeca.api.routers import auth as auth_router
+from learndeca.multi_user import session_handoff
+from learndeca.services import auth as auth_service
 
 
 def _loopback_proxy(app):
@@ -66,7 +66,7 @@ def test_private_create_public_exchange_and_complete(tmp_path, monkeypatch) -> N
     created = client.post(
         "/api/auth/session-handoff",
         headers={
-            "x-deeptutor-frontend-host": "private.example:8443",
+            "x-learndeca-frontend-host": "private.example:8443",
             "Authorization": f"Bearer {bearer}",
         },
         json={"public_origin": "https://app.example"},
@@ -78,7 +78,7 @@ def test_private_create_public_exchange_and_complete(tmp_path, monkeypatch) -> N
 
     exchanged = client.post(
         "/api/auth/session-handoff/exchange",
-        headers={"x-deeptutor-frontend-host": "app.example"},
+        headers={"x-learndeca-frontend-host": "app.example"},
         json={"code": body["code"]},
     )
     assert exchanged.status_code == 200
@@ -87,7 +87,7 @@ def test_private_create_public_exchange_and_complete(tmp_path, monkeypatch) -> N
 
     completed = client.post(
         "/api/auth/session-handoff/complete",
-        headers={"x-deeptutor-frontend-host": "app.example"},
+        headers={"x-learndeca-frontend-host": "app.example"},
         json={"ticket": ticket},
     )
     assert completed.status_code == 200
@@ -103,7 +103,7 @@ def test_private_create_public_exchange_and_complete(tmp_path, monkeypatch) -> N
 
     replayed = client.post(
         "/api/auth/session-handoff/complete",
-        headers={"x-deeptutor-frontend-host": "app.example"},
+        headers={"x-learndeca-frontend-host": "app.example"},
         json={"ticket": ticket},
     )
     assert replayed.status_code == 400
@@ -114,7 +114,7 @@ def test_codes_and_tickets_reject_mismatched_frontend_hosts(tmp_path, monkeypatc
     created = client.post(
         "/api/auth/session-handoff",
         headers={
-            "x-deeptutor-frontend-host": "private.example:8443",
+            "x-learndeca-frontend-host": "private.example:8443",
             "Authorization": f"Bearer {bearer}",
         },
         json={"public_origin": "https://app.example"},
@@ -123,21 +123,21 @@ def test_codes_and_tickets_reject_mismatched_frontend_hosts(tmp_path, monkeypatc
     assert (
         client.post(
             "/api/auth/session-handoff/exchange",
-            headers={"x-deeptutor-frontend-host": "attacker.example"},
+            headers={"x-learndeca-frontend-host": "attacker.example"},
             json={"code": created["code"]},
         ).status_code
         == 400
     )
     exchanged = client.post(
         "/api/auth/session-handoff/exchange",
-        headers={"x-deeptutor-frontend-host": "app.example"},
+        headers={"x-learndeca-frontend-host": "app.example"},
         json={"code": created["code"]},
     )
     assert exchanged.status_code == 200
     assert (
         client.post(
             "/api/auth/session-handoff/complete",
-            headers={"x-deeptutor-frontend-host": "attacker.example"},
+            headers={"x-learndeca-frontend-host": "attacker.example"},
             json={"ticket": exchanged.json()["ticket"]},
         ).status_code
         == 400
@@ -149,12 +149,12 @@ def test_malformed_frontend_host_is_rejected_without_server_error(tmp_path, monk
 
     exchange = client.post(
         "/api/auth/session-handoff/exchange",
-        headers={"x-deeptutor-frontend-host": "app.example:not-a-port"},
+        headers={"x-learndeca-frontend-host": "app.example:not-a-port"},
         json={"code": "1234567890abcdef"},
     )
     complete = client.post(
         "/api/auth/session-handoff/complete",
-        headers={"x-deeptutor-frontend-host": "app.example:not-a-port"},
+        headers={"x-learndeca-frontend-host": "app.example:not-a-port"},
         json={"ticket": "x" * 32},
     )
 
@@ -169,18 +169,18 @@ def test_pocketbase_bearer_is_jwe_wrapped_and_cookie_is_http_only(tmp_path, monk
 
     created = client.post(
         "/api/auth/session-handoff",
-        headers={"x-deeptutor-frontend-host": "private.example:8443"},
+        headers={"x-learndeca-frontend-host": "private.example:8443"},
         cookies={"dt_token": bearer},
         json={"public_origin": "https://app.example"},
     ).json()
     ticket = client.post(
         "/api/auth/session-handoff/exchange",
-        headers={"x-deeptutor-frontend-host": "app.example"},
+        headers={"x-learndeca-frontend-host": "app.example"},
         json={"code": created["code"]},
     ).json()["ticket"]
     completed = client.post(
         "/api/auth/session-handoff/complete",
-        headers={"x-deeptutor-frontend-host": "app.example"},
+        headers={"x-learndeca-frontend-host": "app.example"},
         json={"ticket": ticket},
     )
 
@@ -207,12 +207,12 @@ def test_private_login_host_policy_gates_password_login(tmp_path, monkeypatch) -
     with TestClient(_loopback_proxy(app)) as client:
         refused = client.post(
             "/login",
-            headers={"x-deeptutor-frontend-host": "app.example"},
+            headers={"x-learndeca-frontend-host": "app.example"},
             json={"username": "alice", "password": "password123"},
         )
         allowed = client.post(
             "/login",
-            headers={"x-deeptutor-frontend-host": "127.0.0.1:8001"},
+            headers={"x-learndeca-frontend-host": "127.0.0.1:8001"},
             json={"username": "alice", "password": "password123"},
         )
 
@@ -228,7 +228,7 @@ def test_direct_backend_request_cannot_forge_private_frontend_host(tmp_path, mon
         response = direct.post(
             "/api/auth/session-handoff",
             headers={
-                "x-deeptutor-frontend-host": "private.example:8443",
+                "x-learndeca-frontend-host": "private.example:8443",
                 "host": "private.example:8443",
                 "Authorization": f"Bearer {bearer}",
             },

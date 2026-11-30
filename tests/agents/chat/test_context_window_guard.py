@@ -8,9 +8,9 @@ from typing import Any
 
 import pytest
 
-from deeptutor.agents.loop.pipeline import CONTEXT_WINDOW_GUARD_RATIO, AgenticLoopPipeline
-from deeptutor.runtime.stream_bus import StreamBus
-from deeptutor.services.session.context_builder import _count_model_context_tokens, count_tokens
+from learndeca.agents.loop.pipeline import CONTEXT_WINDOW_GUARD_RATIO, AgenticLoopPipeline
+from learndeca.runtime.stream_bus import StreamBus
+from learndeca.services.session.context_builder import _count_model_context_tokens, count_tokens
 
 WINDOW = 8192
 BUDGET = int(WINDOW * CONTEXT_WINDOW_GUARD_RATIO)
@@ -110,7 +110,7 @@ async def test_guard_warns_and_proceeds_when_nothing_is_left_to_trim(caplog) -> 
     before = copy.deepcopy(messages)
     caplog.clear()
 
-    with caplog.at_level(logging.WARNING, logger="deeptutor.agents.loop.pipeline"):
+    with caplog.at_level(logging.WARNING, logger="learndeca.agents.loop.pipeline"):
         await pipeline._guard_context_window(messages, StreamBus())
 
     assert messages == before
@@ -127,7 +127,7 @@ async def test_guard_leaves_a_request_that_fits_alone(caplog) -> None:
     before = copy.deepcopy(messages)
     caplog.clear()
 
-    with caplog.at_level(logging.WARNING, logger="deeptutor.agents.loop.pipeline"):
+    with caplog.at_level(logging.WARNING, logger="learndeca.agents.loop.pipeline"):
         await pipeline._guard_context_window(messages, StreamBus())
 
     assert messages == before

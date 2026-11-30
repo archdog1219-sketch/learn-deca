@@ -5,11 +5,11 @@ import time
 from fastapi import FastAPI
 from starlette.testclient import TestClient
 
-from deeptutor.api.routers import book as book_router
-from deeptutor.book.models import Book, Page, PageStatus
-import deeptutor.book.storage as storage_module
-from deeptutor.multi_user import paths
-from deeptutor.services.path_service import PathService
+from learndeca.api.routers import book as book_router
+from learndeca.book.models import Book, Page, PageStatus
+import learndeca.book.storage as storage_module
+from learndeca.multi_user import paths
+from learndeca.services.path_service import PathService
 
 
 class _StubBookEngine:
@@ -22,13 +22,13 @@ class _StubBookEngine:
         return self.storage.load_book(book_id)
 
     def check_refresh_kb_fingerprints(self, book_id: str, *, force: bool = False) -> bool:
-        from deeptutor.book.kb_health import ensure_can_refresh_fingerprints
+        from learndeca.book.kb_health import ensure_can_refresh_fingerprints
 
         book = ensure_can_refresh_fingerprints(book_id, storage=self.storage, force=force)
         return book is not None
 
     def refresh_kb_fingerprints(self, book_id: str, *, force: bool = False) -> dict | None:
-        from deeptutor.book.kb_health import refresh_book_fingerprints
+        from learndeca.book.kb_health import refresh_book_fingerprints
 
         book = refresh_book_fingerprints(book_id, storage=self.storage, force=force)
         if book is None:

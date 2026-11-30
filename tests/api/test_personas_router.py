@@ -7,8 +7,8 @@ from pathlib import Path
 
 import pytest
 
-from deeptutor.api.routers import personas as router
-from deeptutor.services.persona import PersonaService
+from learndeca.api.routers import personas as router
+from learndeca.services.persona import PersonaService
 
 
 def _seed_presets(root: Path) -> PersonaService:

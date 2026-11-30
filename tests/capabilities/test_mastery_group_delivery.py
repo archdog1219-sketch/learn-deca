@@ -6,17 +6,17 @@ from threading import Barrier
 
 import pytest
 
-from deeptutor.capabilities.mastery.loop import MasteryLoopCapability
-from deeptutor.core.context import UnifiedContext
-from deeptutor.learning.models import (
+from learndeca.capabilities.mastery.loop import MasteryLoopCapability
+from learndeca.core.context import UnifiedContext
+from learndeca.learning.models import (
     KnowledgePoint,
     KnowledgeType,
     LearningModule,
     LearningProgress,
     PendingQuestion,
 )
-from deeptutor.learning.service import LearningService, MasteryInteractionError
-from deeptutor.learning.storage import LearningStore
+from learndeca.learning.service import LearningService, MasteryInteractionError
+from learndeca.learning.storage import LearningStore
 
 
 @pytest.mark.parametrize(
@@ -143,7 +143,7 @@ def test_resume_rejects_committed_partial_answer_until_grade_finishes(service):
 
 @pytest.mark.asyncio
 async def test_tool_resumes_without_constructing_throwaway_question(service, monkeypatch):
-    from deeptutor.capabilities.mastery import tools
+    from learndeca.capabilities.mastery import tools
 
     monkeypatch.setattr(tools, "_new_service", lambda: service)
 
@@ -183,7 +183,7 @@ async def test_tool_resumes_without_constructing_throwaway_question(service, mon
     ],
 )
 async def test_tool_resume_rejects_conflicting_payloads(service, monkeypatch, extra):
-    from deeptutor.capabilities.mastery import tools
+    from learndeca.capabilities.mastery import tools
 
     monkeypatch.setattr(tools, "_new_service", lambda: service)
     before = service.store.load("path").model_dump()
@@ -201,9 +201,9 @@ async def test_tool_resume_rejects_conflicting_payloads(service, monkeypatch, ex
 
 @pytest.mark.asyncio
 async def test_markdown_discussion_preserves_existing_card(service, monkeypatch):
-    from deeptutor.capabilities.mastery import tools
-    from deeptutor.capabilities.mastery.loop import MasteryLoopCapability
-    from deeptutor.core.context import UnifiedContext
+    from learndeca.capabilities.mastery import tools
+    from learndeca.capabilities.mastery.loop import MasteryLoopCapability
+    from learndeca.core.context import UnifiedContext
 
     monkeypatch.setattr(tools, "_new_service", lambda: service)
     context = UnifiedContext(
@@ -234,7 +234,7 @@ async def test_markdown_discussion_preserves_existing_card(service, monkeypatch)
 async def test_blank_optional_arguments_allow_single_question(
     service, monkeypatch, resume_id, questions
 ):
-    from deeptutor.capabilities.mastery import tools
+    from learndeca.capabilities.mastery import tools
 
     monkeypatch.setattr(tools, "_new_service", lambda: service)
     progress = service.store.load("path").model_copy(deep=True)
@@ -270,7 +270,7 @@ async def test_blank_optional_arguments_allow_single_question(
 async def test_nonblank_or_malformed_resume_id_still_requires_resume(
     service, monkeypatch, resume_id
 ):
-    from deeptutor.capabilities.mastery import tools
+    from learndeca.capabilities.mastery import tools
 
     monkeypatch.setattr(tools, "_new_service", lambda: service)
     before = service.store.load("path").model_dump()
@@ -289,7 +289,7 @@ async def test_nonblank_or_malformed_resume_id_still_requires_resume(
 async def test_nonempty_malformed_groups_are_not_treated_as_single_questions(
     service, monkeypatch, questions
 ):
-    from deeptutor.capabilities.mastery import tools
+    from learndeca.capabilities.mastery import tools
 
     monkeypatch.setattr(tools, "_new_service", lambda: service)
     before = service.store.load("path").model_dump()
@@ -352,10 +352,10 @@ def _fresh_path(service):
     ],
 )
 async def test_placeholder_visual_allows_text_only_question(service, monkeypatch, visual):
-    from deeptutor.capabilities.mastery import tools
+    from learndeca.capabilities.mastery import tools
 
     monkeypatch.setattr(tools, "_new_service", lambda: service)
-    monkeypatch.setattr("deeptutor.learning.visual_practice.prepare_visual", _no_source_lookup)
+    monkeypatch.setattr("learndeca.learning.visual_practice.prepare_visual", _no_source_lookup)
     _fresh_path(service)
     ended = []
     result = await tools.MasteryQuizTool().execute(
@@ -384,10 +384,10 @@ async def test_placeholder_visual_allows_text_only_question(service, monkeypatch
 
 @pytest.mark.asyncio
 async def test_group_leaves_with_placeholder_visual_register(service, monkeypatch):
-    from deeptutor.capabilities.mastery import tools
+    from learndeca.capabilities.mastery import tools
 
     monkeypatch.setattr(tools, "_new_service", lambda: service)
-    monkeypatch.setattr("deeptutor.learning.visual_practice.prepare_visual", _no_source_lookup)
+    monkeypatch.setattr("learndeca.learning.visual_practice.prepare_visual", _no_source_lookup)
     _fresh_path(service)
     leaf = {
         "question_type": "short",
@@ -420,7 +420,7 @@ async def test_group_leaves_with_placeholder_visual_register(service, monkeypatc
 @pytest.mark.asyncio
 @pytest.mark.parametrize("reference", [{"kb_name": "other-kb"}, {"asset_id": "figure-1"}])
 async def test_visual_naming_a_source_still_fails(service, monkeypatch, reference):
-    from deeptutor.capabilities.mastery import tools
+    from learndeca.capabilities.mastery import tools
 
     monkeypatch.setattr(tools, "_new_service", lambda: service)
     _fresh_path(service)
@@ -480,7 +480,7 @@ def test_new_session_preserves_committed_ungraded_answers(service):
 
 @pytest.mark.asyncio
 async def test_new_session_quiz_does_not_silently_replay_the_old_card(service, monkeypatch):
-    from deeptutor.capabilities.mastery import tools
+    from learndeca.capabilities.mastery import tools
 
     _assign_pending_session(service, "old")
     monkeypatch.setattr(tools, "_new_service", lambda: service)
@@ -505,7 +505,7 @@ async def test_new_session_quiz_does_not_silently_replay_the_old_card(service, m
 
 @pytest.mark.asyncio
 async def test_status_explains_cross_session_pending_card(service, monkeypatch):
-    from deeptutor.capabilities.mastery import tools
+    from learndeca.capabilities.mastery import tools
 
     _assign_pending_session(service, "old")
     monkeypatch.setattr(tools, "_new_service", lambda: service)

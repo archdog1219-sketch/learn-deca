@@ -4,18 +4,18 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 import pytest
 
-from deeptutor.api.routers.auth import require_admin
-from deeptutor.book.models import Book
-from deeptutor.book.storage import BookStorage
+from learndeca.api.routers.auth import require_admin
+from learndeca.book.models import Book
+from learndeca.book.storage import BookStorage
 
 
 @pytest.fixture
 def permission_client(tmp_path, monkeypatch):
-    from deeptutor.api.routers import multi_user as router
-    from deeptutor.book import engine as engine_module
-    from deeptutor.book import storage as storage_module
-    from deeptutor.multi_user import audit, grants, identity, paths
-    from deeptutor.multi_user.paths import get_admin_path_service
+    from learndeca.api.routers import multi_user as router
+    from learndeca.book import engine as engine_module
+    from learndeca.book import storage as storage_module
+    from learndeca.multi_user import audit, grants, identity, paths
+    from learndeca.multi_user.paths import get_admin_path_service
 
     admin_root = (tmp_path / "data").resolve()
     system_root = admin_root / "system"

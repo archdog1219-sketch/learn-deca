@@ -7,8 +7,8 @@ import json
 
 import pytest
 
-from deeptutor.core.stream import StreamEvent, StreamEventType
-from deeptutor.runtime.stream_bus import StreamBus
+from learndeca.core.stream import StreamEvent, StreamEventType
+from learndeca.runtime.stream_bus import StreamBus
 
 # ---------------------------------------------------------------------------
 # Basic emit / subscribe

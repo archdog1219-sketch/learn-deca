@@ -2,9 +2,9 @@ import json
 
 import pytest
 
-from deeptutor.sat.bankimport import _json_array
-from deeptutor.sat.llm import OpusNotConfirmed, Routing, SatTask, complete
-from deeptutor.sat.usage import UsageLog
+from learndeca.sat.bankimport import _json_array
+from learndeca.sat.llm import OpusNotConfirmed, Routing, SatTask, complete
+from learndeca.sat.usage import UsageLog
 
 
 class ExplodingClient:

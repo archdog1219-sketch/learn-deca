@@ -15,11 +15,11 @@ from types import SimpleNamespace
 
 import pytest
 
-from deeptutor.services.parsing import cache as parse_cache
-from deeptutor.services.parsing.engines import factory
-from deeptutor.services.parsing.engines.docling import local_worker
-from deeptutor.services.parsing.engines.docling.config import DoclingConfig
-from deeptutor.services.parsing.engines.docling.content_list import (
+from learndeca.services.parsing import cache as parse_cache
+from learndeca.services.parsing.engines import factory
+from learndeca.services.parsing.engines.docling import local_worker
+from learndeca.services.parsing.engines.docling.config import DoclingConfig
+from learndeca.services.parsing.engines.docling.content_list import (
     build_content_list,
     write_content_list,
 )
@@ -888,14 +888,14 @@ def test_build_converter_enables_picture_crops(monkeypatch: pytest.MonkeyPatch) 
 def test_local_signature_tracks_content_list_schema(monkeypatch: pytest.MonkeyPatch) -> None:
     """A mapping change must invalidate markdown-only local caches, while the
     unchanged remote output keeps its signature."""
-    from deeptutor.services.parsing.engines.docling import engine as docling_engine
+    from learndeca.services.parsing.engines.docling import engine as docling_engine
 
     parser = factory.get_parser("docling")
 
     assert docling_engine.CONTENT_LIST_SCHEMA_VERSION == 4
     local_before = parser.signature(DoclingConfig(mode="local")).hash()
     monkeypatch.setattr(
-        "deeptutor.services.parsing.engines.docling.remote.remote_version", lambda _: "server-test"
+        "learndeca.services.parsing.engines.docling.remote.remote_version", lambda _: "server-test"
     )
     remote_config = DoclingConfig(mode="remote", api_base_url="http://host:5001")
     remote_before = parser.signature(remote_config).hash()

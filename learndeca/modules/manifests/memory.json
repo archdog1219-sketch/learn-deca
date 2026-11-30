@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "id": "memory",
+  "distribution": "learndeca-memory",
+  "requires": [],
+  "optional": [],
+  "paths": [
+    "learndeca/services/memory",
+    "learndeca_cli/memory.py",
+    "learndeca/api/routers/memory.py",
+    "learndeca/agents/loop/native_memory.py"
+  ],
+  "capabilities": {},
+  "loops": {},
+  "tools": {
+    "read_memory": {
+      "class_path": "learndeca.tools.builtin:ReadMemoryTool",
+      "order": 13
+    },
+    "write_memory": {
+      "class_path": "learndeca.tools.builtin:WriteMemoryTool",
+      "order": 14
+    }
+  },
+  "routes": [
+    {
+      "reference": "learndeca.api.routers.memory:router",
+      "options": {
+        "prefix": "/api/memory",
+        "tags": [
+          "memory"
+        ]
+      },
+      "auth": "learning",
+      "order": 662
+    }
+  ],
+  "commands": [
+    {
+      "name": "memory",
+      "register": "learndeca_cli.memory:register",
+      "help": "Manage memory."
+    }
+  ],
+  "navigation": [
+    "/memory"
+  ],
+  "services": [],
+  "requirements": [],
+  "executables": []
+}

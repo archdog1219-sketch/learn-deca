@@ -1,4 +1,4 @@
-## DeepTutor LightRAG Bridge Fixture
+## Learn DECA LightRAG Bridge Fixture
 
 A short paragraph preserves text and heading hierarchy.
 

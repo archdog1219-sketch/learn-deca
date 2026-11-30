@@ -7,8 +7,8 @@ from types import SimpleNamespace
 import httpx
 import pytest
 
-from deeptutor.runtime.agentic import client as agentic_client
-from deeptutor.services.llm.provider_core.base import LLMResponse
+from learndeca.runtime.agentic import client as agentic_client
+from learndeca.services.llm.provider_core.base import LLMResponse
 
 
 @pytest.mark.asyncio
@@ -154,7 +154,7 @@ async def test_responses_adapter_keeps_native_replay_state(monkeypatch):
             captured.update(kwargs)
             return LLMResponse(content="answer", tool_calls=[], usage={}, finish_reason="stop")
 
-    monkeypatch.setattr("deeptutor.services.llm.provider_core.OpenAICompatProvider", Provider)
+    monkeypatch.setattr("learndeca.services.llm.provider_core.OpenAICompatProvider", Provider)
     client = agentic_client._build_openai_client(
         agentic_client.LLMClientConfig(
             binding="custom",

@@ -19,9 +19,9 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 import pytest
 
-from deeptutor.api.routers import settings as settings_router
-from deeptutor.multi_user.models import CurrentUser, UserScope
-from deeptutor.services.partners.scope import PARTNER_USER_PREFIX
+from learndeca.api.routers import settings as settings_router
+from learndeca.multi_user.models import CurrentUser, UserScope
+from learndeca.services.partners.scope import PARTNER_USER_PREFIX
 
 CODEX_ROUTES = [
     ("post", "/api/settings/providers/openai-codex/oauth/start"),

@@ -8,7 +8,7 @@ from pathlib import Path
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-import deeptutor.services.config as _dt_config
+import learndeca.services.config as _dt_config
 
 _dt_config.load_config_with_main = lambda *_a, **_k: {
     "paths": {},
@@ -16,9 +16,9 @@ _dt_config.load_config_with_main = lambda *_a, **_k: {
     "system": {"language": "en"},
 }
 
-from deeptutor.api.routers import co_writer as co_writer_router
-from deeptutor.co_writer.storage import CoWriterStorage
-from deeptutor.notes.anki_export import ANKI_HEADERS
+from learndeca.api.routers import co_writer as co_writer_router
+from learndeca.co_writer.storage import CoWriterStorage
+from learndeca.notes.anki_export import ANKI_HEADERS
 
 
 class _StubPathService:
@@ -88,14 +88,14 @@ def test_export_one_note_and_all_notes(tmp_path, monkeypatch):
     assert body.splitlines()[: len(ANKI_HEADERS)] == list(ANKI_HEADERS)
     assert "Frequency?" in body
     assert "What is light?" not in body
-    assert "DeepTutor::Fourier" in body
+    assert "LearnDeca::Fourier" in body
 
     all_notes = client.get("/documents/flashcards/export")
     assert all_notes.status_code == 200, all_notes.text
-    assert 'filename="deeptutor-flashcards.txt"' in all_notes.headers["content-disposition"]
+    assert 'filename="learndeca-flashcards.txt"' in all_notes.headers["content-disposition"]
     assert "Frequency?" in all_notes.text
     assert "What is light?" in all_notes.text
-    assert "DeepTutor::Optics" in all_notes.text
+    assert "LearnDeca::Optics" in all_notes.text
 
 
 def test_cardless_note_and_unknown_ids_are_404(tmp_path, monkeypatch):

@@ -6,11 +6,11 @@ from contextlib import suppress
 import httpx
 import pytest
 
-from deeptutor.services.generation_http import GenerationProviderError
-from deeptutor.services.videogen.adapters.async_task import AsyncTaskVideogenAdapter
-from deeptutor.services.videogen.adapters.dashscope import DashScopeVideogenAdapter
-from deeptutor.services.videogen.adapters.xai import XaiVideogenAdapter
-from deeptutor.services.videogen.config import VideogenConfig
+from learndeca.services.generation_http import GenerationProviderError
+from learndeca.services.videogen.adapters.async_task import AsyncTaskVideogenAdapter
+from learndeca.services.videogen.adapters.dashscope import DashScopeVideogenAdapter
+from learndeca.services.videogen.adapters.xai import XaiVideogenAdapter
+from learndeca.services.videogen.config import VideogenConfig
 
 
 @pytest.mark.asyncio

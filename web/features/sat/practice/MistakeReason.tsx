@@ -3,7 +3,7 @@
 import React, { useState } from 'react'
 import { satApi } from '../api'
 
-/** Mirrors REASONS in deeptutor/sat/mistakes.py. */
+/** Mirrors REASONS in learndeca/sat/mistakes.py. */
 export const REASON_LABELS: Record<string, string> = {
   misread: 'Misread the question',
   careless: 'Careless slip',

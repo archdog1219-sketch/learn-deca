@@ -1,6 +1,6 @@
-from deeptutor.sat.attempts import Attempt
-from deeptutor.sat.pack import EXAM_PACK
-from deeptutor.sat.skillmap import compute_skill_map, weakest
+from learndeca.sat.attempts import Attempt
+from learndeca.sat.pack import EXAM_PACK
+from learndeca.sat.skillmap import compute_skill_map, weakest
 
 NOW = 100 * 86400.0
 DAY = 86400.0

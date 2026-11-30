@@ -36,7 +36,7 @@ python scripts/check_repo_hygiene.py
 
 These are separate entry points; select the relevant suites rather than
 assuming the first command covers all changes. The full Python suite is
-`python -m pytest tests deeptutor/learning/tests`. Some integration cases
+`python -m pytest tests learndeca/learning/tests`. Some integration cases
 need fixtures such as Redis, optional engines or platform executables.
 Read skip conditions and report skipped checks accurately.
 
@@ -71,7 +71,7 @@ fixture requirements in [`playwright.config.ts`](../web/playwright.config.ts).
 Do not run browser mutations against a learner's only copy of data.
 
 The EPUB projects use the real API. Start a backend and frontend with a fresh,
-disposable `DEEPTUTOR_HOME` and authentication disabled, then point
+disposable `LEARNDECA_HOME` and authentication disabled, then point
 `WEB_BASE_URL` at that frontend. No model configuration or provider calls are
 needed. The tests upload unique synthetic EPUBs, create reading collections
 and sessions, and remove their own fixtures afterward. They exercise source
@@ -96,7 +96,7 @@ application compatibility tests. The canonical matrix is in
 [`tests.yml`](../.github/workflows/tests.yml) and
 [`modules.yml`](../.github/workflows/modules.yml).
 
-`deeptutor doctor --online` performs a real model request. Prompt-cache,
+`learndeca doctor --online` performs a real model request. Prompt-cache,
 video rendering and multi-worker acceptance tests may require explicit opt-in
 variables. State the actual environment and verification performed; historical
 test counts and a mock provider do not establish current production behavior.

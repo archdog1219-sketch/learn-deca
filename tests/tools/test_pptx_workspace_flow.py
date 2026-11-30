@@ -5,18 +5,18 @@ import zipfile
 
 import pytest
 
-from deeptutor.services.path_service import PathService
-from deeptutor.services.sandbox.backends import RestrictedSubprocessBackend
-from deeptutor.services.session.artifact_attachments import fill_preview_text
-from deeptutor.services.workspace import ContentWorkspaceService
-from deeptutor.services.workspace.execution import prepare_workspace_execution_env
-from deeptutor.tools.exec_tool import ExecTool
-from deeptutor.tools.workspace import WorkspacePresentTool
+from learndeca.services.path_service import PathService
+from learndeca.services.sandbox.backends import RestrictedSubprocessBackend
+from learndeca.services.session.artifact_attachments import fill_preview_text
+from learndeca.services.workspace import ContentWorkspaceService
+from learndeca.services.workspace.execution import prepare_workspace_execution_env
+from learndeca.tools.exec_tool import ExecTool
+from learndeca.tools.workspace import WorkspacePresentTool
 
 
 def test_pptx_skill_teaches_only_unified_exec_and_logical_output_paths() -> None:
     root = Path(__file__).parents[2]
-    skill = (root / "deeptutor" / "skills" / "builtin" / "pptx" / "SKILL.md").read_text(
+    skill = (root / "learndeca" / "skills" / "builtin" / "pptx" / "SKILL.md").read_text(
         encoding="utf-8"
     )
 
@@ -25,7 +25,7 @@ def test_pptx_skill_teaches_only_unified_exec_and_logical_output_paths() -> None
     assert "Use `exec` with complete Python source" in skill
     assert "`language: python`" in skill
     assert "**User workspace**" in skill
-    assert "DEEPTUTOR_WORKSPACE_ROOT" not in skill
+    assert "LEARNDECA_WORKSPACE_ROOT" not in skill
     assert "python -c" not in skill
     assert "heredoc" not in skill
     assert "$PWD" not in skill
@@ -48,7 +48,7 @@ async def test_real_pptx_exec_stays_in_outputs_and_is_presented(
 ) -> None:
     """Exercise the same Python runtime, artifact collector, and presentation path as chat."""
 
-    from deeptutor.services.workspace import service as workspace_service_module
+    from learndeca.services.workspace import service as workspace_service_module
 
     runtime_paths = PathService(workspace_root=tmp_path / "runtime")
     runtime_paths.ensure_all_directories()
@@ -56,8 +56,8 @@ async def test_real_pptx_exec_stays_in_outputs_and_is_presented(
 
     workspace_root = tmp_path / "chosen-workspace"
     workspace_root.mkdir()
-    monkeypatch.setenv("DEEPTUTOR_WORKSPACE_ROOT", str(workspace_root))
-    monkeypatch.setenv("DEEPTUTOR_WORKSPACE_ALLOWED_ROOTS", str(tmp_path))
+    monkeypatch.setenv("LEARNDECA_WORKSPACE_ROOT", str(workspace_root))
+    monkeypatch.setenv("LEARNDECA_WORKSPACE_ALLOWED_ROOTS", str(tmp_path))
 
     workspace_service = ContentWorkspaceService()
     binding = workspace_service.current_binding(ensure_output=True)
@@ -69,9 +69,9 @@ async def test_real_pptx_exec_stays_in_outputs_and_is_presented(
         async def run(self, request, *, user_id: str):
             return await RestrictedSubprocessBackend().exec(request)
 
-    import deeptutor.services.sandbox as sandbox_package
-    import deeptutor.services.workspace as workspace_package
-    import deeptutor.tools.workspace as workspace_tools
+    import learndeca.services.sandbox as sandbox_package
+    import learndeca.services.workspace as workspace_package
+    import learndeca.tools.workspace as workspace_tools
 
     monkeypatch.setattr(sandbox_package, "get_sandbox_service", lambda: DirectSandboxService())
     monkeypatch.setattr(
@@ -92,16 +92,16 @@ async def test_real_pptx_exec_stays_in_outputs_and_is_presented(
             "import zipfile\n"
             "prs = Presentation()\n"
             "slide = prs.slides.add_slide(prs.slide_layouts[0])\n"
-            "slide.shapes.title.text = 'DeepTutor PPTX smoke test'\n"
+            "slide.shapes.title.text = 'Learn DECA PPTX smoke test'\n"
             "slide.placeholders[1].text = 'Generated through unified exec'\n"
-            "path = 'deeptutor_smoke.pptx'\n"
+            "path = 'learndeca_smoke.pptx'\n"
             "prs.save(path)\n"
             "reopened = Presentation(path)\n"
             "assert len(reopened.slides) == 1\n"
-            "assert reopened.slides[0].shapes.title.text == 'DeepTutor PPTX smoke test'\n"
+            "assert reopened.slides[0].shapes.title.text == 'Learn DECA PPTX smoke test'\n"
             "with zipfile.ZipFile(path) as package:\n"
             "    assert 'ppt/presentation.xml' in package.namelist()\n"
-            "print('verified deeptutor_smoke.pptx')\n"
+            "print('verified learndeca_smoke.pptx')\n"
         ),
         language="python",
         _sandbox_user_id="pptx-test",
@@ -123,13 +123,13 @@ async def test_real_pptx_exec_stays_in_outputs_and_is_presented(
     result = await ExecTool().execute(
         code=(
             "from pptx import Presentation\n"
-            "prs = Presentation('deeptutor_smoke.pptx')\n"
+            "prs = Presentation('learndeca_smoke.pptx')\n"
             "slide = prs.slides.add_slide(prs.slide_layouts[5])\n"
             "slide.shapes.title.text = 'Verified revision'\n"
-            "prs.save('deeptutor_smoke.pptx')\n"
-            "reopened = Presentation('deeptutor_smoke.pptx')\n"
+            "prs.save('learndeca_smoke.pptx')\n"
+            "reopened = Presentation('learndeca_smoke.pptx')\n"
             "assert len(reopened.slides) == 2\n"
-            "print('revised deeptutor_smoke.pptx')\n"
+            "print('revised learndeca_smoke.pptx')\n"
         ),
         language="python",
         _sandbox_user_id="pptx-test",
@@ -139,10 +139,10 @@ async def test_real_pptx_exec_stays_in_outputs_and_is_presented(
         _workspace_root=str(workspace_root),
     )
 
-    deck = code_workdir / "deeptutor_smoke.pptx"
+    deck = code_workdir / "learndeca_smoke.pptx"
     assert deck.is_file()
     deck.relative_to(workspace_root / "outputs")
-    assert not (workspace_root / "deeptutor_smoke.pptx").exists()
+    assert not (workspace_root / "learndeca_smoke.pptx").exists()
     assert result.success is True
     assert deck.stat().st_size > 1_000
     assert zipfile.is_zipfile(deck)
@@ -154,7 +154,7 @@ async def test_real_pptx_exec_stays_in_outputs_and_is_presented(
 
     artifacts = result.metadata["artifacts"]
     assert len(artifacts) == 1
-    assert artifacts[0]["filename"] == "deeptutor_smoke.pptx"
+    assert artifacts[0]["filename"] == "learndeca_smoke.pptx"
     assert artifacts[0]["relative_path"].startswith("outputs/")
     assert artifacts[0]["mime_type"] == (
         "application/vnd.openxmlformats-officedocument.presentationml.presentation"
@@ -187,5 +187,5 @@ async def test_real_pptx_exec_stays_in_outputs_and_is_presented(
         }
     ]
     await fill_preview_text(preview_attachments)
-    assert "DeepTutor PPTX smoke test" in preview_attachments[0]["extracted_text"]
+    assert "Learn DECA PPTX smoke test" in preview_attachments[0]["extracted_text"]
     assert "Verified revision" in preview_attachments[0]["extracted_text"]

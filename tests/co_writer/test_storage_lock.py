@@ -5,8 +5,8 @@ from __future__ import annotations
 import sys
 from types import SimpleNamespace
 
-from deeptutor.co_writer.storage import CoWriterStorage
-from deeptutor.services.path_service import PathService
+from learndeca.co_writer.storage import CoWriterStorage
+from learndeca.services.path_service import PathService
 
 
 def test_windows_write_lock_file_keeps_its_single_byte(tmp_path, monkeypatch) -> None:

@@ -10,8 +10,8 @@ from __future__ import annotations
 
 import pytest
 
-from deeptutor.book.engine import BookEngine
-from deeptutor.book.models import (
+from learndeca.book.engine import BookEngine
+from learndeca.book.models import (
     Block,
     BlockStatus,
     BlockType,
@@ -27,8 +27,8 @@ from deeptutor.book.models import (
     Progress,
     Spine,
 )
-from deeptutor.book.storage import BookStorage
-from deeptutor.services.path_service import PathService
+from learndeca.book.storage import BookStorage
+from learndeca.services.path_service import PathService
 
 
 def _storage(tmp_path) -> BookStorage:

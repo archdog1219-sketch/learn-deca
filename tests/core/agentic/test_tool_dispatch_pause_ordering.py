@@ -15,10 +15,10 @@ from typing import Any
 
 import pytest
 
-from deeptutor.core.context import UnifiedContext
-from deeptutor.core.tool_protocol import ToolResult
-from deeptutor.runtime.agentic.tool_dispatch import dispatch_tool_calls
-from deeptutor.runtime.stream_bus import StreamBus
+from learndeca.core.context import UnifiedContext
+from learndeca.core.tool_protocol import ToolResult
+from learndeca.runtime.agentic.tool_dispatch import dispatch_tool_calls
+from learndeca.runtime.stream_bus import StreamBus
 
 
 class _RecordingRegistry:

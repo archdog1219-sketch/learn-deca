@@ -7,11 +7,11 @@ from typing import Any
 
 import pytest
 
-import deeptutor.runtime.agentic.labeled_step as labeled_step_module
-from deeptutor.runtime.agentic.labeled_step import run_labeled_step
-from deeptutor.runtime.agentic.usage import UsageTracker
-from deeptutor.runtime.stream_bus import StreamBus
-from deeptutor.services.llm import LLMProviderTransportError
+import learndeca.runtime.agentic.labeled_step as labeled_step_module
+from learndeca.runtime.agentic.labeled_step import run_labeled_step
+from learndeca.runtime.agentic.usage import UsageTracker
+from learndeca.runtime.stream_bus import StreamBus
+from learndeca.services.llm import LLMProviderTransportError
 
 
 def _chunk(

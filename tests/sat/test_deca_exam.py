@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
-from deeptutor.sat.bank import BankStore
-from deeptutor.sat.deca_exam import import_deca_exam, is_deca_exam, parse_deca_pages
-from deeptutor.sat.pack import EXAM_PACK
+from learndeca.sat.bank import BankStore
+from learndeca.sat.deca_exam import import_deca_exam, is_deca_exam, parse_deca_pages
+from learndeca.sat.pack import EXAM_PACK
 from tests.sat.pdfutil import make_pdf
 
 COVER = ("These test questions were developed by the MBA Research Center. Items have been randomly selected from "

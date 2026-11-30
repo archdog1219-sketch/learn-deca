@@ -14,7 +14,7 @@ const TIER_HINT: Record<Alias, string> = {
 /** What students see for each model size. The names (haiku, sonnet, opus) are the AI company's own, so they stay in small print. */
 const TIER_NAME: Record<Alias, string> = { haiku: 'Fast', sonnet: 'Balanced', opus: 'Deepest' }
 
-/** Mirrors DEFAULT_ROUTES in deeptutor/sat/llm.py. Opus tasks ask for confirmation before running. */
+/** Mirrors DEFAULT_ROUTES in learndeca/sat/llm.py. Opus tasks ask for confirmation before running. */
 const MODE_LABEL: Record<AuthMode, { name: string; help: string }> = {
   claude_code: { name: 'Claude', help: 'Use your own Claude Pro or Max plan. Nothing extra to pay.' },
   chatgpt_cli: { name: 'ChatGPT', help: 'Use your own ChatGPT Plus or Pro plan, through the free Codex app.' },

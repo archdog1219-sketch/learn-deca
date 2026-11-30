@@ -7,11 +7,11 @@ from types import SimpleNamespace
 
 import pytest
 
-from deeptutor.services.session.legacy_migration import (
+from learndeca.services.session.legacy_migration import (
     LegacyChatSessionMigrator,
     LegacyMigrationError,
 )
-from deeptutor.services.session.sqlite_store import SQLiteSessionStore
+from learndeca.services.session.sqlite_store import SQLiteSessionStore
 
 
 def _write_legacy(path: Path, sessions: list[dict]) -> None:
@@ -153,7 +153,7 @@ async def test_migration_is_serialized_with_msvcrt_when_fcntl_is_missing(
 ) -> None:
     # Every worker runs the migration at startup. Unserialized on Windows,
     # they copied, imported and moved the same source at once.
-    import deeptutor.services.session.migration_lock as module
+    import learndeca.services.session.migration_lock as module
 
     store = SQLiteSessionStore(tmp_path / "chat_history.db")
     calls: list[int] = []
@@ -193,7 +193,7 @@ async def test_windows_migration_lock_keeps_waiting_after_lk_lock_gives_up(
 ) -> None:
     # LK_LOCK raises EDEADLK after about ten seconds, but another worker's
     # import of a large legacy store can hold the lock for longer.
-    import deeptutor.services.session.migration_lock as module
+    import learndeca.services.session.migration_lock as module
 
     store = SQLiteSessionStore(tmp_path / "chat_history.db")
     calls: list[int] = []
@@ -211,7 +211,7 @@ async def test_windows_migration_lock_keeps_waiting_after_lk_lock_gives_up(
 
 @pytest.mark.asyncio
 async def test_windows_migration_lock_raises_other_lock_errors(tmp_path, monkeypatch) -> None:
-    import deeptutor.services.session.migration_lock as module
+    import learndeca.services.session.migration_lock as module
 
     store = SQLiteSessionStore(tmp_path / "chat_history.db")
     calls: list[int] = []

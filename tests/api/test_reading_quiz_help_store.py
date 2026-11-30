@@ -6,8 +6,8 @@ import sqlite3
 
 import pytest
 
-from deeptutor.services.session.reading_quiz_help import QuizHelpConflict
-from deeptutor.services.session.sqlite_store import SQLiteSessionStore
+from learndeca.services.session.reading_quiz_help import QuizHelpConflict
+from learndeca.services.session.sqlite_store import SQLiteSessionStore
 
 
 @pytest.fixture

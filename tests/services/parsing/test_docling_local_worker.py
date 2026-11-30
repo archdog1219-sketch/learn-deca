@@ -1,7 +1,7 @@
 """The Docling worker must not degrade to upstream defaults silently.
 
 ``_build_converter`` falls back to a bare ``DocumentConverter()`` when Docling's
-option API moves. Docling defaults ``do_ocr`` to True while DeepTutor defaults it
+option API moves. Docling defaults ``do_ocr`` to True while Learn DECA defaults it
 to False, so a silent fallback flips OCR on, changes the output and slows the run
 with nothing in the log to explain it (#2518). A genuinely missing Docling install
 is a different failure and must keep raising, not fall back.
@@ -15,7 +15,7 @@ from typing import Iterator
 
 import pytest
 
-from deeptutor.services.parsing.engines.docling import local_worker
+from learndeca.services.parsing.engines.docling import local_worker
 
 
 class _StubConverter:

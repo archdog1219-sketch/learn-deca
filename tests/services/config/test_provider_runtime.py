@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from deeptutor.services.config.provider_runtime import (
+from learndeca.services.config.provider_runtime import (
     SEARCH_PROVIDERS,
     resolve_llm_runtime_config,
     resolve_search_runtime_config,
@@ -1180,7 +1180,7 @@ def _zhipu_search_profile(**overrides) -> dict:
 def test_search_engine_resolves_from_active_profile(monkeypatch) -> None:
     """The profile's engine field rides the resolved config into web_search."""
     monkeypatch.setattr(
-        "deeptutor.services.config.provider_runtime.load_config_with_main",
+        "learndeca.services.config.provider_runtime.load_config_with_main",
         lambda *_args, **_kwargs: {},
     )
     catalog = _build_catalog(search_profile=_zhipu_search_profile(search_engine="search_pro"))
@@ -1191,7 +1191,7 @@ def test_search_engine_resolves_from_active_profile(monkeypatch) -> None:
 
 def test_search_engine_accepts_the_engine_alias(monkeypatch) -> None:
     monkeypatch.setattr(
-        "deeptutor.services.config.provider_runtime.load_config_with_main",
+        "learndeca.services.config.provider_runtime.load_config_with_main",
         lambda *_args, **_kwargs: {},
     )
     catalog = _build_catalog(search_profile=_zhipu_search_profile(engine="search_pro"))
@@ -1201,7 +1201,7 @@ def test_search_engine_accepts_the_engine_alias(monkeypatch) -> None:
 def test_search_engine_falls_back_to_web_search_config(monkeypatch) -> None:
     """No profile field: the main.yaml `tools.web_search` default applies."""
     monkeypatch.setattr(
-        "deeptutor.services.config.provider_runtime.load_config_with_main",
+        "learndeca.services.config.provider_runtime.load_config_with_main",
         lambda *_args, **_kwargs: {"tools": {"web_search": {"search_engine": "search_pro"}}},
     )
     catalog = _build_catalog(search_profile=_zhipu_search_profile())
@@ -1212,7 +1212,7 @@ def test_search_engine_falls_back_to_web_search_config(monkeypatch) -> None:
 def test_search_engine_is_none_when_unconfigured(monkeypatch) -> None:
     """Nothing set anywhere: providers keep their own default engine."""
     monkeypatch.setattr(
-        "deeptutor.services.config.provider_runtime.load_config_with_main",
+        "learndeca.services.config.provider_runtime.load_config_with_main",
         lambda *_args, **_kwargs: {},
     )
     catalog = _build_catalog(search_profile=_zhipu_search_profile(search_engine="  "))
@@ -1279,7 +1279,7 @@ def test_search_fallback_candidates_skip_unconfigured_providers() -> None:
 
 
 def test_every_search_provider_has_a_registered_implementation() -> None:
-    from deeptutor.services.search.providers import list_providers
+    from learndeca.services.search.providers import list_providers
 
     registered = set(list_providers())
     expected = {name for name in SEARCH_PROVIDERS if name != "none"}

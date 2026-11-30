@@ -12,10 +12,10 @@ def _auth(token: str) -> dict[str, str]:
 
 
 def _client(mu_isolated_root, monkeypatch) -> tuple[TestClient, dict]:
-    from deeptutor.api.routers import auth as auth_router
-    from deeptutor.multi_user.identity import save_user
-    from deeptutor.services import auth as auth_service
-    from deeptutor.services.auth import create_token, hash_password
+    from learndeca.api.routers import auth as auth_router
+    from learndeca.multi_user.identity import save_user
+    from learndeca.services import auth as auth_service
+    from learndeca.services.auth import create_token, hash_password
 
     admin = save_user("root", hash_password("root-password"), role="admin")
     learner = save_user("learner", hash_password("learner-password"), preset="learner")
@@ -80,7 +80,7 @@ def test_admin_issue_lists_and_secrets_are_not_persisted(mu_isolated_root, monke
 
 def test_only_admins_can_issue_device_credentials(mu_isolated_root, monkeypatch):
     client, users = _client(mu_isolated_root, monkeypatch)
-    from deeptutor.services.auth import create_token
+    from learndeca.services.auth import create_token
 
     learner_token = create_token(
         "learner",
@@ -99,8 +99,8 @@ def test_only_admins_can_issue_device_credentials(mu_isolated_root, monkeypatch)
     )
     assert denied.status_code == 403
 
-    from deeptutor.multi_user.identity import save_user
-    from deeptutor.services.auth import hash_password
+    from learndeca.multi_user.identity import save_user
+    from learndeca.services.auth import hash_password
 
     standard = save_user("standard", hash_password("standard-password"))
     wrong_preset = client.post(
@@ -119,7 +119,7 @@ def test_only_admins_can_issue_device_credentials(mu_isolated_root, monkeypatch)
 
 def test_only_admins_can_list_and_revoke_device_credentials(mu_isolated_root, monkeypatch):
     client, users = _client(mu_isolated_root, monkeypatch)
-    from deeptutor.services.auth import create_token
+    from learndeca.services.auth import create_token
 
     learner_token = create_token(
         "learner",
@@ -229,7 +229,7 @@ def test_relogin_rotates_the_lease_and_charges_elapsed_usage(mu_isolated_root, m
         ]
     )
 
-    from deeptutor.multi_user import device_credentials
+    from learndeca.multi_user import device_credentials
 
     monkeypatch.setattr(device_credentials, "utc_now", lambda: _add_seconds(started, 60))
     second = client.post(
@@ -274,7 +274,7 @@ def test_pin_failures_are_rate_limited(mu_isolated_root, monkeypatch):
     )
     assert locked.status_code == 401
 
-    from deeptutor.multi_user import device_credentials
+    from learndeca.multi_user import device_credentials
 
     records = json.loads(device_credentials.DEVICE_CREDENTIALS_FILE.read_text())
     locked_until = datetime.fromisoformat(records[0]["pin_locked_until"])
@@ -304,7 +304,7 @@ def test_expired_and_deleted_accounts_fail_closed(mu_isolated_root, monkeypatch)
         },
     ).json()
 
-    from deeptutor.multi_user import device_credentials
+    from learndeca.multi_user import device_credentials
 
     real_now = device_credentials.utc_now
     future = datetime.fromisoformat(issued["device"]["expires_at"])
@@ -333,7 +333,7 @@ def test_expired_and_deleted_accounts_fail_closed(mu_isolated_root, monkeypatch)
     assert expired_status.json()["authenticated"] is False
     monkeypatch.setattr(device_credentials, "utc_now", real_now)
 
-    from deeptutor.multi_user.identity import delete_user
+    from learndeca.multi_user.identity import delete_user
 
     assert delete_user("learner") is True
     deleted_status = client.get("/api/auth/status", headers=_auth(token))
@@ -360,7 +360,7 @@ def test_disabled_account_fails_closed(mu_isolated_root, monkeypatch):
     assert login.status_code == 200
     token = login.cookies["dt_token"]
 
-    from deeptutor.multi_user import identity
+    from learndeca.multi_user import identity
 
     users_on_disk = json.loads(identity.USERS_FILE.read_text(encoding="utf-8"))
     users_on_disk["learner"]["disabled"] = True
@@ -381,7 +381,7 @@ def test_disabled_account_fails_closed(mu_isolated_root, monkeypatch):
 def test_heartbeat_enforces_freshness_daily_limit_and_day_rollover(mu_isolated_root, monkeypatch):
     client, users = _client(mu_isolated_root, monkeypatch)
     learner_id = users["learner"]["id"]
-    from deeptutor.multi_user import device_credentials
+    from learndeca.multi_user import device_credentials
 
     # Keep issuance, login, and quota exhaustion on one UTC day before rollover.
     started = datetime.now(timezone.utc).replace(hour=12, minute=0, second=0, microsecond=0)
@@ -466,7 +466,7 @@ def test_stale_heartbeat_cannot_access_authenticated_api(mu_isolated_root, monke
     ).json()["devices"]
     started = datetime.fromisoformat(listed[0]["last_heartbeat_at"])
 
-    from deeptutor.multi_user import device_credentials
+    from learndeca.multi_user import device_credentials
 
     monkeypatch.setattr(device_credentials, "utc_now", lambda: _add_seconds(started, 301))
     stale_status = client.get("/api/auth/status", headers=_auth(token))
@@ -477,7 +477,7 @@ def test_stale_heartbeat_cannot_access_authenticated_api(mu_isolated_root, monke
 
 def test_pocketbase_mode_rejects_local_device_credentials(mu_isolated_root, monkeypatch):
     client, users = _client(mu_isolated_root, monkeypatch)
-    from deeptutor.api.routers import auth as auth_router
+    from learndeca.api.routers import auth as auth_router
 
     monkeypatch.setattr(auth_router, "POCKETBASE_ENABLED", True)
     assert (
@@ -511,8 +511,8 @@ def _add_seconds(value: datetime, seconds: int) -> datetime:
 def test_device_login_admits_non_admin_learner_accounts_and_still_rejects_admins(
     mu_isolated_root, monkeypatch
 ):
-    from deeptutor.multi_user.identity import save_user
-    from deeptutor.services.auth import hash_password
+    from learndeca.multi_user.identity import save_user
+    from learndeca.services.auth import hash_password
 
     client, users = _client(mu_isolated_root, monkeypatch)
     teacher = save_user("tess", hash_password("teacher-password"), role="teacher", preset="learner")

@@ -4,8 +4,8 @@ import asyncio
 
 import pytest
 
-from deeptutor.runtime.background_leader import BackgroundLeaderSupervisor
-from deeptutor.runtime.coordination import MemoryCoordinator
+from learndeca.runtime.background_leader import BackgroundLeaderSupervisor
+from learndeca.runtime.coordination import MemoryCoordinator
 
 
 @pytest.mark.asyncio

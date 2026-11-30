@@ -5,8 +5,8 @@ from pathlib import Path
 
 import pytest
 
-from deeptutor.services.path_service import PathService
-from deeptutor.services.workspace import ContentWorkspaceService
+from learndeca.services.path_service import PathService
+from learndeca.services.workspace import ContentWorkspaceService
 
 try:
     from fastapi import FastAPI
@@ -22,10 +22,10 @@ pytestmark = pytest.mark.skipif(
 
 @pytest.fixture
 def workspace_api(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
-    module = importlib.import_module("deeptutor.api.routers.workspace")
-    service_module = importlib.import_module("deeptutor.services.workspace.service")
-    paths_module = importlib.import_module("deeptutor.multi_user.paths")
-    migration_module = importlib.import_module("deeptutor.services.workspace.data_migration")
+    module = importlib.import_module("learndeca.api.routers.workspace")
+    service_module = importlib.import_module("learndeca.services.workspace.service")
+    paths_module = importlib.import_module("learndeca.multi_user.paths")
+    migration_module = importlib.import_module("learndeca.services.workspace.data_migration")
     paths = PathService(workspace_root=tmp_path / "runtime")
     paths.ensure_all_directories()
     service = ContentWorkspaceService()
@@ -36,11 +36,11 @@ def workspace_api(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     monkeypatch.setattr(migration_module, "get_account_path_service", lambda: paths)
     monkeypatch.setattr(migration_module, "get_path_service", lambda: paths)
     monkeypatch.setattr(module, "get_content_workspace_service", lambda: service)
-    monkeypatch.delenv("DEEPTUTOR_WORKSPACE_ROOT", raising=False)
-    monkeypatch.delenv("DEEPTUTOR_WORKSPACE_ALLOWED_ROOTS", raising=False)
+    monkeypatch.delenv("LEARNDECA_WORKSPACE_ROOT", raising=False)
+    monkeypatch.delenv("LEARNDECA_WORKSPACE_ALLOWED_ROOTS", raising=False)
 
     app = FastAPI()
-    from deeptutor.services.workspace.activity import WorkspaceActivityMiddleware
+    from learndeca.services.workspace.activity import WorkspaceActivityMiddleware
 
     app.add_middleware(WorkspaceActivityMiddleware)
     app.include_router(module.settings_router, prefix="/api/settings/workspace")
@@ -54,7 +54,7 @@ def test_workspace_folder_picker_browses_only_configured_server_roots(
     client, _ = workspace_api
     root = tmp_path / "server-projects"
     (root / "oss" / "flashinfer").mkdir(parents=True)
-    monkeypatch.setenv("DEEPTUTOR_WORKSPACE_BROWSER_ROOTS", str(root))
+    monkeypatch.setenv("LEARNDECA_WORKSPACE_BROWSER_ROOTS", str(root))
     response = client.get("/api/settings/workspace/folders")
     assert response.status_code == 200
     assert response.json()["folders"] == [{"name": "oss", "path": str(root / "oss")}]
@@ -125,7 +125,7 @@ def test_workspace_instructions_create_update_clear_and_validate(workspace_api):
 
 
 def test_instruction_edits_can_be_saved_while_a_turn_holds_its_activity_lease(workspace_api):
-    from deeptutor.services.workspace.activity import data_activity
+    from learndeca.services.workspace.activity import data_activity
 
     client, service = workspace_api
     row = service.create_workspace("Algebra")
@@ -164,11 +164,11 @@ def partner_workspace_api(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     installed, so a scope-aware stand-in for it is what makes the partner
     lookup real rather than mocked.
     """
-    from deeptutor.multi_user.context import get_current_user_or_none
-    from deeptutor.services.partners.scope import partner_user_id
+    from learndeca.multi_user.context import get_current_user_or_none
+    from learndeca.services.partners.scope import partner_user_id
 
-    module = importlib.import_module("deeptutor.api.routers.workspace")
-    service_module = importlib.import_module("deeptutor.services.workspace.service")
+    module = importlib.import_module("learndeca.api.routers.workspace")
+    service_module = importlib.import_module("learndeca.services.workspace.service")
     human = PathService(workspace_root=tmp_path / "human")
     partner = PathService(workspace_root=tmp_path / "partner")
     for paths in (human, partner):
@@ -183,9 +183,9 @@ def partner_workspace_api(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     monkeypatch.setattr(service_module, "get_path_service", scoped_path_service)
     monkeypatch.setattr(module, "get_content_workspace_service", ContentWorkspaceService)
     monkeypatch.setattr(module, "visible_partners", lambda: [{"partner_id": "math-bot"}])
-    monkeypatch.setenv("DEEPTUTOR_HOME", str(tmp_path / "home"))
-    monkeypatch.delenv("DEEPTUTOR_WORKSPACE_ROOT", raising=False)
-    monkeypatch.delenv("DEEPTUTOR_WORKSPACE_ALLOWED_ROOTS", raising=False)
+    monkeypatch.setenv("LEARNDECA_HOME", str(tmp_path / "home"))
+    monkeypatch.delenv("LEARNDECA_WORKSPACE_ROOT", raising=False)
+    monkeypatch.delenv("LEARNDECA_WORKSPACE_ALLOWED_ROOTS", raising=False)
 
     app = FastAPI()
     app.include_router(module.files_router, prefix="/files/workspace-items")
@@ -193,8 +193,8 @@ def partner_workspace_api(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
 
 
 def _publish_in_partner_scope(paths: PathService, filename: str, body: str):
-    from deeptutor.multi_user.paths import user_context
-    from deeptutor.services.partners.scope import partner_user
+    from learndeca.multi_user.paths import user_context
+    from learndeca.services.partners.scope import partner_user
 
     with user_context(partner_user("math-bot")):
         service = ContentWorkspaceService()
@@ -236,7 +236,7 @@ def test_workspace_migration_api_blocks_active_turns_and_keeps_bindings(
 ):
     from unittest.mock import AsyncMock
 
-    import deeptutor.services.session as sessions
+    import learndeca.services.session as sessions
 
     client, service = workspace_api
     store = AsyncMock()

@@ -9,9 +9,9 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from deeptutor.services.prompt import get_prompt_manager
-from deeptutor.services.prompt.language import language_label
-from deeptutor.services.session.context_builder import (
+from learndeca.services.prompt import get_prompt_manager
+from learndeca.services.prompt.language import language_label
+from learndeca.services.session.context_builder import (
     MAX_HISTORY_PLAN_TOKENS,
     MAX_RAW_REBUILD_TOKENS,
     MAX_SUMMARY_OUTPUT_TOKENS,
@@ -24,7 +24,7 @@ from deeptutor.services.session.context_builder import (
     format_messages_as_transcript,
     trim_incomplete_tail,
 )
-from deeptutor.services.session.sqlite_store import SQLiteSessionStore
+from learndeca.services.session.sqlite_store import SQLiteSessionStore
 
 # ---------------------------------------------------------------------------
 # count_tokens
@@ -473,7 +473,7 @@ class TestContextBuilderBuild:
             return 100
 
         with patch(
-            "deeptutor.services.session.context_builder.count_tokens",
+            "learndeca.services.session.context_builder.count_tokens",
             side_effect=_fake_count_tokens,
         ):
             result = await builder.build(session_id="s1", llm_config=cfg)
@@ -516,7 +516,7 @@ class TestContextBuilderSummarize:
         builder = ContextBuilder(store=MagicMock())
 
         with patch(
-            "deeptutor.services.session.context_builder._ContextSummaryAgent",
+            "learndeca.services.session.context_builder._ContextSummaryAgent",
             return_value=agent,
         ):
             summary, _events = await builder._summarize(
@@ -552,7 +552,7 @@ class TestContextBuilderSummarize:
         builder = ContextBuilder(store=MagicMock())
 
         with patch(
-            "deeptutor.services.session.context_builder._ContextSummaryAgent",
+            "learndeca.services.session.context_builder._ContextSummaryAgent",
             return_value=agent,
         ):
             await builder._summarize(
@@ -619,7 +619,7 @@ def _pin_exact_token_counts(monkeypatch: pytest.MonkeyPatch) -> None:
     exercising the real ``count_tokens`` code path.
     """
     monkeypatch.setattr(
-        "deeptutor.services.session.context_builder.get_local_encoding",
+        "learndeca.services.session.context_builder.get_local_encoding",
         lambda: _WordCountEncoding(),
     )
 
@@ -755,7 +755,7 @@ async def test_compaction_uses_discovered_prompt_and_preserves_sources_and_priva
     session_id, _watermark, original = await _seed_compaction_session(sqlite_store)
     captured: dict[str, Any] = {}
     summary = "# Goals\nRetain the explanation [doc:7] [doc:9]."
-    monkeypatch.setattr("deeptutor.agents.base_agent.get_agent_params", lambda _module: {})
+    monkeypatch.setattr("learndeca.agents.base_agent.get_agent_params", lambda _module: {})
 
     async def stream(_self: _ContextSummaryAgent, **kwargs: Any) -> AsyncIterator[str]:
         captured.update(kwargs)
@@ -799,7 +799,7 @@ async def test_failed_compaction_preserves_durable_history_and_retries(
     failure: str,
 ) -> None:
     session_id, watermark, original = await _seed_compaction_session(sqlite_store)
-    monkeypatch.setattr("deeptutor.agents.base_agent.get_agent_params", lambda _module: {})
+    monkeypatch.setattr("learndeca.agents.base_agent.get_agent_params", lambda _module: {})
     manager = get_prompt_manager()
     manager.clear_cache()
 

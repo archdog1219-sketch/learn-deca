@@ -6,7 +6,7 @@ import asyncio
 
 import pytest
 
-from deeptutor.utils.file_types import FileTypeRouter
+from learndeca.utils.file_types import FileTypeRouter
 
 TURKISH_PARAGRAPH = (
     "Öğrenciler sınav haftasında kütüphanede çalışıyor. Şirketin İstanbul'daki "
@@ -58,8 +58,8 @@ def test_read_text_file_uses_the_same_chain(tmp_path) -> None:
 
 
 def test_upload_extractor_uses_account_locale_without_affecting_utf8(monkeypatch):
-    from deeptutor.services.settings import interface_settings
-    from deeptutor.utils.document_extractor import extract_text_from_bytes
+    from learndeca.services.settings import interface_settings
+    from learndeca.utils.document_extractor import extract_text_from_bytes
 
     monkeypatch.setattr(interface_settings, "get_ui_language", lambda: "tr")
     assert extract_text_from_bytes("flower.txt", "Çiçek".encode("cp1254")) == "Çiçek"

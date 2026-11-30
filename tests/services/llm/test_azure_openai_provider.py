@@ -6,8 +6,8 @@ from typing import Any
 
 import pytest
 
-from deeptutor.services.llm.provider_core import azure_openai_provider as azure_mod
-from deeptutor.services.llm.provider_core.azure_openai_provider import normalize_azure_base_url
+from learndeca.services.llm.provider_core import azure_openai_provider as azure_mod
+from learndeca.services.llm.provider_core.azure_openai_provider import normalize_azure_base_url
 
 V1_SURFACE = "https://res.openai.azure.com/openai/v1/"
 

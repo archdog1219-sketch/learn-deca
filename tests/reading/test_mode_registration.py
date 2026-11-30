@@ -11,10 +11,10 @@ from __future__ import annotations
 
 import pytest
 
-from deeptutor.capabilities.reading import READING_TOOL_NAMES
-from deeptutor.capabilities.registry import LOOP_CAPABILITIES, capability_tool_owners
-from deeptutor.runtime.bootstrap.builtin_capabilities import BUILTIN_CAPABILITY_CLASSES
-from deeptutor.runtime.registry.capability_registry import get_capability_registry
+from learndeca.capabilities.reading import READING_TOOL_NAMES
+from learndeca.capabilities.registry import LOOP_CAPABILITIES, capability_tool_owners
+from learndeca.runtime.bootstrap.builtin_capabilities import BUILTIN_CAPABILITY_CLASSES
+from learndeca.runtime.registry.capability_registry import get_capability_registry
 
 
 def test_immersive_reading_is_a_resolvable_mode() -> None:

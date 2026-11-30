@@ -45,7 +45,7 @@ const INSERTABLE_TYPES: BlockType[] = [
   "deep_dive",
   "user_note",
 ];
-const PENDING_CHAPTER_END_KEY = "deeptutor.book.pendingChapterEnd";
+const PENDING_CHAPTER_END_KEY = "learndeca.book.pendingChapterEnd";
 const PENDING_CHAPTER_END_TTL_MS = 30_000;
 
 interface PendingChapterEnd {

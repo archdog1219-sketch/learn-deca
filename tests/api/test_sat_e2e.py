@@ -6,11 +6,11 @@ from __future__ import annotations
 from fastapi.testclient import TestClient
 import pytest
 
-from deeptutor.api.routers import sat as sat_router
-from deeptutor.sat import llm as sat_llm
-from deeptutor.sat import profile as sat_profile
-from deeptutor.sat.claude_status import ClaudeStatus
-from deeptutor.sat.services import build_services
+from learndeca.api.routers import sat as sat_router
+from learndeca.sat import llm as sat_llm
+from learndeca.sat import profile as sat_profile
+from learndeca.sat.claude_status import ClaudeStatus
+from learndeca.sat.services import build_services
 
 QUESTION = {
     "id": "e2e-1", "skill_id": "fi", "kind": "mcq", "difficulty": "easy",
@@ -21,7 +21,7 @@ QUESTION = {
 
 @pytest.fixture
 def client(tmp_path, monkeypatch):
-    from deeptutor.api.main import app
+    from learndeca.api.main import app
 
     monkeypatch.setenv("SAT_FAKE_LLM", "1")
     monkeypatch.setattr(sat_llm, "_routing_path", lambda: tmp_path / "routing.json")

@@ -1,4 +1,4 @@
-from deeptutor.sat.pack import EXAM_PACK
+from learndeca.sat.pack import EXAM_PACK
 
 FINANCE = ["Financial Analysis", "Financial-Information Management", "Risk Management", "Economics", "Business Law"]
 

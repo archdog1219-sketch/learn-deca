@@ -10,14 +10,14 @@ from typing import Any
 
 import pytest
 
-from deeptutor.services.memory import snapshot
-from deeptutor.services.memory.snapshot import adapters
-from deeptutor.services.partners.sessions import PartnerSessionStore
+from learndeca.services.memory import snapshot
+from learndeca.services.memory.snapshot import adapters
+from learndeca.services.partners.sessions import PartnerSessionStore
 
 
 @pytest.fixture
 def partner_root(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
-    import deeptutor.multi_user.paths as paths
+    import learndeca.multi_user.paths as paths
 
     service = SimpleNamespace(workspace_root=tmp_path)
     monkeypatch.setattr(adapters, "get_path_service", lambda: service)
@@ -117,9 +117,9 @@ def test_read_remains_read_only(partner_root: Path) -> None:
 def test_private_scope_preserves_own_valid_history_without_reading_admin_content(
     partner_root: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from deeptutor.multi_user.models import CurrentUser, UserScope
-    import deeptutor.multi_user.partner_access as access
-    from deeptutor.multi_user.paths import user_context
+    from learndeca.multi_user.models import CurrentUser, UserScope
+    import learndeca.multi_user.partner_access as access
+    from learndeca.multi_user.paths import user_context
 
     _history(partner_root, "admin")
     path = _history(partner_root / "users" / "u1")

@@ -11,9 +11,9 @@ pytest.importorskip("fastapi")
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from deeptutor.api.routers import visualizers as visualizers_router
-from deeptutor.visualizers.registry import VisualizerRegistry
-from deeptutor.visualizers.store import VisualizerStore
+from learndeca.api.routers import visualizers as visualizers_router
+from learndeca.visualizers.registry import VisualizerRegistry
+from learndeca.visualizers.store import VisualizerStore
 
 
 def _client(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> TestClient:

@@ -56,7 +56,7 @@ You need Python 3.11 or newer and Node 22. From the repository folder:
 
 ```
 pip install -e .
-python -m deeptutor.api.run_server      # the app's server, on 127.0.0.1 only
+python -m learndeca.api.run_server      # the app's server, on 127.0.0.1 only
 cd web && npm ci --legacy-peer-deps && npm run dev      # the pages
 ```
 
@@ -100,5 +100,5 @@ performance indicators, because the exam does not print them. Check them against
 
 Derived from DeepTutor by HKUDS, licensed under Apache-2.0 (see `LICENSE` and `THIRD_PARTY_NOTICES.md`). This fork keeps the chat
 engine, model-provider layer (including the Claude Code provider) and settings, hides unrelated features by default
-(`DEFAULT_DISABLED_MODULES` in `deeptutor/modules/catalog.py`; set `SAT_ENABLE_ALL_MODULES=1` to restore them), and adds the DECA modules above.
-The original README is kept at `docs/DEEPTUTOR_README.md`.
+(`DEFAULT_DISABLED_MODULES` in `learndeca/modules/catalog.py`; set `SAT_ENABLE_ALL_MODULES=1` to restore them), and adds the DECA modules above.
+The original README is kept at `docs/UPSTREAM_README.md`.

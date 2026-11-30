@@ -17,7 +17,7 @@ import pytest
 # extra) — skip cleanly where it isn't installed (e.g. the CI python-tests job).
 pytest.importorskip("anthropic")
 
-from deeptutor.services.llm.provider_core.anthropic_provider import AnthropicProvider
+from learndeca.services.llm.provider_core.anthropic_provider import AnthropicProvider
 
 
 def _provider(model: str = "claude-opus-4-8", api_base: str | None = None) -> AnthropicProvider:
@@ -374,7 +374,7 @@ def test_stop_reason_is_mapped_to_canonical_finish_reason(stop_reason: str, expe
 
 def test_context_window_exceeded_is_not_an_output_truncation() -> None:
     """A full input context must not drive the "continue the answer" recovery."""
-    from deeptutor.services.llm import finish_was_truncated
+    from learndeca.services.llm import finish_was_truncated
 
     result = AnthropicProvider._parse_response(_response("model_context_window_exceeded"))
     assert not finish_was_truncated(result.finish_reason)

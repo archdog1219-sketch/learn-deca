@@ -4,14 +4,14 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from deeptutor.runtime.agentic import client as agentic_client
-from deeptutor.services.config.provider_runtime import resolve_llm_runtime_config
-from deeptutor.services.llm import provider_factory
-from deeptutor.services.llm.config import LLMConfig
-from deeptutor.services.llm.provider_core.openai_compat_provider import (
+from learndeca.runtime.agentic import client as agentic_client
+from learndeca.services.config.provider_runtime import resolve_llm_runtime_config
+from learndeca.services.llm import provider_factory
+from learndeca.services.llm.config import LLMConfig
+from learndeca.services.llm.provider_core.openai_compat_provider import (
     OpenAICompatProvider,
 )
-from deeptutor.services.provider_registry import find_by_name
+from learndeca.services.provider_registry import find_by_name
 
 
 def _catalog(*, wire_api: str = "responses", binding: str = "custom") -> dict:
@@ -80,7 +80,7 @@ def test_agentic_client_routes_forced_responses_through_adapter(monkeypatch) -> 
             captured.update(kwargs)
 
     monkeypatch.setattr(
-        "deeptutor.services.llm.provider_core.OpenAICompatProvider",
+        "learndeca.services.llm.provider_core.OpenAICompatProvider",
         FakeProvider,
     )
     client = agentic_client._build_openai_client(
@@ -109,7 +109,7 @@ def test_agentic_client_does_not_force_responses_for_azure(monkeypatch) -> None:
 
     monkeypatch.setattr(agentic_client, "AsyncAzureOpenAI", FakeAzureClient)
     monkeypatch.setattr(
-        "deeptutor.services.llm.provider_core.OpenAICompatProvider",
+        "learndeca.services.llm.provider_core.OpenAICompatProvider",
         UnexpectedCompatProvider,
     )
 
@@ -244,7 +244,7 @@ async def test_forced_responses_agentic_stream_maps_tool_calls(monkeypatch) -> N
             pass
 
     monkeypatch.setattr(
-        "deeptutor.services.llm.provider_core.openai_compat_provider.AsyncOpenAI",
+        "learndeca.services.llm.provider_core.openai_compat_provider.AsyncOpenAI",
         FakeOpenAI,
     )
     client = agentic_client._build_openai_client(

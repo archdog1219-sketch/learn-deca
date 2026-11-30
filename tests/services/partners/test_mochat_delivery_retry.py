@@ -5,10 +5,10 @@ import json
 import httpx
 import pytest
 
-from deeptutor.partners.bus.events import OutboundMessage
-from deeptutor.partners.bus.queue import MessageBus
-from deeptutor.partners.channels.manager import send_with_retry
-from deeptutor.partners.channels.mochat import MochatChannel
+from learndeca.partners.bus.events import OutboundMessage
+from learndeca.partners.bus.queue import MessageBus
+from learndeca.partners.channels.manager import send_with_retry
+from learndeca.partners.channels.mochat import MochatChannel
 
 
 @pytest.mark.asyncio

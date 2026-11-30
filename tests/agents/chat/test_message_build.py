@@ -7,8 +7,8 @@ used to filter history to user/assistant roles, silently dropping it.
 
 from __future__ import annotations
 
-from deeptutor.agents.chat.agentic_pipeline import AgenticChatPipeline
-from deeptutor.core.context import UnifiedContext
+from learndeca.agents.chat.agentic_pipeline import AgenticChatPipeline
+from learndeca.core.context import UnifiedContext
 
 
 def test_summary_system_message_reaches_messages() -> None:

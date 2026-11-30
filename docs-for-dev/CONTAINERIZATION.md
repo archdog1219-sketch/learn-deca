@@ -1,8 +1,8 @@
-# DeepTutor Containerization
+# Learn DECA Containerization
 
 [Handbook](README.md) · [Agent setup](AGENT_SETUP.md) · [Storage](DATA_STORAGE.md)
 
-This document covers deploying DeepTutor from a container image: the
+This document covers deploying Learn DECA from a container image: the
 recommended `docker run` path, the hardened rootless-Podman path with a
 read-only root filesystem, runtime configuration, the optional PocketBase
 sidecar, and the security notes that motivate the default posture.
@@ -41,13 +41,13 @@ no longer lives in the frontend bundle. Concretely:
   `wsUrl` as one-line pass-throughs, so the browser fetches relative
   paths through the frontend (`:3782/api/...`).
 - `web/proxy.ts` catches `/api/*` and `/ws/*` and rewrites them to
-  `DEEPTUTOR_API_BASE_URL` at request time. That env var is set by the
+  `LEARNDECA_API_BASE_URL` at request time. That env var is set by the
   container entrypoint on every start, read from
   `data/user/settings/system.json`.
 - `start-frontend.sh` sets `PORT`/`HOSTNAME` and
   `exec`s `node /app/web/server.js`. No mutations of the bundle.
 - `supervisord` runs as root (PID 1) and drops each program (backend,
-  frontend) to a non-root `deeptutor` user (UID 1000) via its per-program
+  frontend) to a non-root `learndeca` user (UID 1000) via its per-program
   `user=` directive, so the app processes stay non-root. With
   `userns_mode: keep-id` on the host that UID maps to your host UID; with a
   regular `docker run` it's a normal unprivileged user inside the container.
@@ -62,30 +62,30 @@ The simplest possible deployment. One container, one private-data volume, and
 one port mapping.
 
 ```bash
-docker run --rm --name deeptutor \
+docker run --rm --name learndeca \
   -p 127.0.0.1:3782:3782 \
-  -v deeptutor-data:/app/data \
+  -v learndeca-data:/app/data \
   ghcr.io/hkuds/deeptutor:latest
 ```
 
 Open <http://127.0.0.1:3782>. The container creates
 `/app/data/user/settings/*.json` on first boot; configure model providers
 from the Web Settings page. Config, API keys, logs, workspace files,
-memory, and knowledge bases persist in the `deeptutor-data` named volume.
+memory, and knowledge bases persist in the `learndeca-data` named volume.
 
 ### Unraid / NAS bind mounts (PUID / PGID)
 
 Unraid and many NAS templates own appdata as a host user that is **not**
 UID 1000 (often `nobody:users` = 99:100, or a named share user). Those
 hosts also revert in-container `chown` on restart. The image still drops
-backend/frontend to the non-root `deeptutor` user; the entrypoint remaps
+backend/frontend to the non-root `learndeca` user; the entrypoint remaps
 that user's UID/GID to match the volume:
 
 ```bash
-docker run --rm --name deeptutor \
+docker run --rm --name learndeca \
   -e PUID=99 -e PGID=100 \
   -p 127.0.0.1:3782:3782 \
-  -v /mnt/user/appdata/deeptutor:/app/data \
+  -v /mnt/user/appdata/learndeca:/app/data \
   ghcr.io/hkuds/deeptutor:latest
 ```
 
@@ -103,20 +103,20 @@ Workspace** that agents can read. To expose a host folder, mount it at the
 stable `/workspace` path and lock the deployment to that path:
 
 ```bash
-mkdir -p "$PWD/deeptutor-workspace/outputs"
-docker run --rm --name deeptutor \
+mkdir -p "$PWD/learndeca-workspace/outputs"
+docker run --rm --name learndeca \
   -p 127.0.0.1:3782:3782 \
-  -v deeptutor-data:/app/data \
-  -v "$PWD/deeptutor-workspace:/workspace" \
-  -e DEEPTUTOR_WORKSPACE_ROOT=/workspace \
-  -e DEEPTUTOR_WORKSPACE_ALLOWED_ROOTS=/workspace \
+  -v learndeca-data:/app/data \
+  -v "$PWD/learndeca-workspace:/workspace" \
+  -e LEARNDECA_WORKSPACE_ROOT=/workspace \
+  -e LEARNDECA_WORKSPACE_ALLOWED_ROOTS=/workspace \
   ghcr.io/hkuds/deeptutor:latest
 ```
 
 For the supplied Compose files:
 
 ```bash
-DEEPTUTOR_WORKSPACE_HOST=/absolute/host/folder \
+LEARNDECA_WORKSPACE_HOST=/absolute/host/folder \
   python scripts/docker_compose.py -f docker-compose.yml up -d
 ```
 
@@ -138,7 +138,7 @@ Notes:
 - **Only `3782` needs to be published.** The browser talks exclusively to
   the frontend origin (`:3782`); all `/api/*` and `/ws/*` traffic is
   forwarded to the FastAPI backend **inside the container** by the Next.js
-  middleware (`web/proxy.ts`), which reads `DEEPTUTOR_API_BASE_URL`
+  middleware (`web/proxy.ts`), which reads `LEARNDECA_API_BASE_URL`
   (`http://localhost:8001` by default) at request time. You do **not** need
   to expose `:8001` to the host for the UI to work. Publishing `:8001`
   (`-p 127.0.0.1:8001:8001`) is optional — handy only for hitting the API
@@ -148,9 +148,9 @@ Notes:
   ports in `data/user/settings/system.json` (`backend_port`,
   `frontend_port`), restart the container and update the right side of
   each mapping to match.
-- **Detached:** add `-d`, then `docker logs -f deeptutor` to follow,
-  `docker stop deeptutor` to stop, `docker rm deeptutor` before reusing
-  the name. The `deeptutor-data` volume keeps private runtime data and the
+- **Detached:** add `-d`, then `docker logs -f learndeca` to follow,
+  `docker stop learndeca` to stop, `docker rm learndeca` before reusing
+  the name. The `learndeca-data` volume keeps private runtime data and the
   default Content Workspace across restarts; a separately mounted Content
   Workspace persists at its host path.
 
@@ -165,11 +165,11 @@ For `docker run`, stop the normal container and temporarily rerun the same
 image and data volume with two extra loopback-only mappings:
 
 ```bash
-docker run --rm --name deeptutor \
+docker run --rm --name learndeca \
   -p 127.0.0.1:3782:3782 \
   -p 127.0.0.1:1455:3782 \
   -p 127.0.0.1:1457:3782 \
-  -v deeptutor-data:/app/data \
+  -v learndeca-data:/app/data \
   ghcr.io/hkuds/deeptutor:latest
 ```
 
@@ -179,22 +179,22 @@ For Compose, add the same temporary overlay to the base file you normally use:
 # Source build with sidecars
 python scripts/docker_compose.py \
   -f docker-compose.yml -f compose.codex-oauth.yaml \
-  up -d --force-recreate deeptutor
+  up -d --force-recreate learndeca
 
 # Pre-built GHCR image
 python scripts/docker_compose.py \
   -f docker-compose.ghcr.yml -f compose.codex-oauth.yaml \
-  up -d --force-recreate deeptutor
+  up -d --force-recreate learndeca
 
 # Rootless Podman
 podman compose -f compose.yaml -f compose.codex-oauth.yaml \
-  up -d --force-recreate deeptutor
+  up -d --force-recreate learndeca
 ```
 
 Complete **Settings → Models → OpenAI Codex → Sign in with Codex**. After the
 status changes to **Connected**, stop the temporary `docker run` container and
 return to the normal command above. For Compose, rerun the same base command
-without `compose.codex-oauth.yaml`; keep `--force-recreate deeptutor` so the
+without `compose.codex-oauth.yaml`; keep `--force-recreate learndeca` so the
 temporary port bindings are removed.
 
 This releases host ports `1455` and `1457`; credentials remain in the persistent
@@ -218,17 +218,17 @@ on every recreate. It now mounts the whole tree, matching
 `docker-compose.yml` and `compose.yaml`.
 
 **Before your first `up -d` after upgrading**, copy that state out of the
-running container, or the empty host directories shadow it and DeepTutor
+running container, or the empty host directories shadow it and Learn DECA
 regenerates the auth secret (logging everyone out) and starts with no
 non-admin accounts:
 
 ```bash
 for tree in system users partners cli-apps; do
-  docker cp "deeptutor:/app/data/$tree" "./data/$tree" 2>/dev/null || true
+  docker cp "learndeca:/app/data/$tree" "./data/$tree" 2>/dev/null || true
 done
 ```
 
-Deployments using a named volume (`-v deeptutor-data:/app/data`) or the
+Deployments using a named volume (`-v learndeca-data:/app/data`) or the
 source-build Compose file were never affected — they already persisted the
 whole tree.
 
@@ -243,8 +243,8 @@ proxy / TLS terminator at the published `:3782` and you're done.
 
 You only need to set an API base for a **split deployment** where the
 backend runs in a separate container. Edit `data/user/settings/system.json`
-on the host (inside the `deeptutor-data` volume — `docker volume inspect
-deeptutor-data` to find its mountpoint) and set the in-network address the
+on the host (inside the `learndeca-data` volume — `docker volume inspect
+learndeca-data` to find its mountpoint) and set the in-network address the
 frontend container uses to reach the backend container:
 
 ```json
@@ -254,15 +254,15 @@ frontend container uses to reach the backend container:
 ```
 
 The entrypoint reads this on every start and exports
-`DEEPTUTOR_API_BASE_URL` for `proxy.ts` (precedence: `next_public_api_base`,
+`LEARNDECA_API_BASE_URL` for `proxy.ts` (precedence: `next_public_api_base`,
 then `next_public_api_base_external`, then `http://localhost:8001`). Note
-that because the proxy is **server-side**, `DEEPTUTOR_API_BASE_URL` is the
+that because the proxy is **server-side**, `LEARNDECA_API_BASE_URL` is the
 address the frontend *server* uses to reach the backend — not a URL the
 browser ever sees. `public_api_base` is accepted as a compatibility alias
 and normalized into `next_public_api_base_external` on save.
 
 CORS uses frontend **origins**, not API URLs. With auth disabled,
-DeepTutor permits normal HTTP/HTTPS browser origins by default. With
+Learn DECA permits normal HTTP/HTTPS browser origins by default. With
 auth enabled, add exact frontend origins:
 
 ```json
@@ -278,10 +278,10 @@ machine. To reach a model service running on the host, use the host
 gateway (recommended):
 
 ```bash
-docker run --rm --name deeptutor \
+docker run --rm --name learndeca \
   -p 127.0.0.1:3782:3782 -p 127.0.0.1:8001:8001 \
   --add-host=host.docker.internal:host-gateway \
-  -v deeptutor-data:/app/data \
+  -v learndeca-data:/app/data \
   ghcr.io/hkuds/deeptutor:latest
 ```
 
@@ -323,7 +323,7 @@ the URL-forwarding `proxy.ts`, and host-side bind mounts to make it all work.
 cp .env.example .env       # then edit if needed
 podman compose -f compose.yaml up -d
 podman compose -f compose.yaml ps
-podman compose -f compose.yaml logs -f deeptutor
+podman compose -f compose.yaml logs -f learndeca
 ```
 
 Verify rootless is active (`podman info | grep -i rootless` should
@@ -368,7 +368,7 @@ if [ ! -f data/user/settings/system.json ]; then
   printf '{}\n' > data/user/settings/system.json
 fi
 
-podman run --rm -d --name deeptutor \
+podman run --rm -d --name learndeca \
   -p 127.0.0.1:8001:8001 \
   -p 127.0.0.1:3782:3782 \
   -v $(pwd)/data:/app/data:U \
@@ -384,8 +384,8 @@ podman run --rm -d --name deeptutor \
 ```
 
 After the container is up, the backend and frontend always run as the
-non-root `deeptutor` user (UID 1000) — `podman exec deeptutor ps -o user,pid,comm`
-shows the `uvicorn`/`node` children as `deeptutor`. `supervisord` itself
+non-root `learndeca` user (UID 1000) — `podman exec learndeca ps -o user,pid,comm`
+shows the `uvicorn`/`node` children as `learndeca`. `supervisord` itself
 (PID 1) runs as whatever UID the runtime started it with: root under rootful
 Docker/Podman, or the host user under rootless podman + `userns_mode: keep-id`.
 
@@ -393,7 +393,7 @@ Docker/Podman, or the host user under rootless podman + `userns_mode: keep-id`.
 
 The `[supervisord]` section carries **no `user=` directive**, so supervisord
 runs as PID 1's UID and never tries to drop its own privilege; only its child
-programs are dropped to `deeptutor` via the per-program `user=` directives.
+programs are dropped to `learndeca` via the per-program `user=` directives.
 Pinning `user=root` here (an earlier design) broke rootless keep-id, where
 PID 1 is the non-root host user and lacks `CAP_SETUID`: supervisord refuses to
 drop privilege and exits at startup with `Can't drop privilege as nonroot
@@ -432,7 +432,7 @@ The two settings most relevant to a fresh install:
 
 - **`system.json` → `next_public_api_base`** (in-network) and
   **`next_public_api_base_external`** (cloud/external override). The
-  entrypoint reads these and exports `DEEPTUTOR_API_BASE_URL`, which
+  entrypoint reads these and exports `LEARNDECA_API_BASE_URL`, which
   `web/proxy.ts` consumes. `public_api_base` is accepted as a
   compatibility alias and is normalized into
   `next_public_api_base_external` on save.
@@ -452,7 +452,7 @@ JSON/YAML files; deep links to each section live in the page sidebar.
 PocketBase is an optional auth + storage sidecar. Activate it by setting
 `integrations.pocketbase_url` to `http://pocketbase:8090` in
 `data/user/settings/integrations.json` and bringing the `pocketbase`
-service up alongside the main `deeptutor` service. With it running, the
+service up alongside the main `learndeca` service. With it running, the
 main app stores user accounts and sessions in PocketBase instead of
 falling back to the SQLite single-user layout.
 
@@ -480,8 +480,8 @@ current image (or, on an old one, set the `/var/run` tmpfs to `mode=1777`).
 
 **Page loads but Settings says "Backend unreachable".** The UI reaches the
 backend through the in-container proxy, not a host port, so this is almost
-always a backend that failed to start (check `docker logs deeptutor` for the
-`[program:backend]` lines) or a wrong `DEEPTUTOR_API_BASE_URL` in a split
+always a backend that failed to start (check `docker logs learndeca` for the
+`[program:backend]` lines) or a wrong `LEARNDECA_API_BASE_URL` in a split
 deployment — **not** a missing `:8001` host mapping (which the UI does not
 need).
 
@@ -495,7 +495,7 @@ is the userns-mapped root problem; switch to a bind mount on a host
 directory you own, or use `:U` on the volume mount.
 
 **`Data directory is not writable` / `Knowledge base not initialized
-(llamaindex)` on Unraid.** The app runs as the non-root `deeptutor` user.
+(llamaindex)` on Unraid.** The app runs as the non-root `learndeca` user.
 Set `PUID`/`PGID` to the host owner of the bind mount (see [Unraid / NAS
 bind mounts](#unraid--nas-bind-mounts-puid--pgid)). Do not run the
 container as root to work around this.
@@ -515,7 +515,7 @@ renormalized on save.
 
 ## Security notes
 
-- The image drops privileges to a non-root `deeptutor` user (UID 1000
+- The image drops privileges to a non-root `learndeca` user (UID 1000
   by default, or `PUID`/`PGID` under rootful Docker) before starting
   `supervisord`. Anything that runs as root is the entrypoint, an
   attempted chown of `/app/data`, and the env-var export. The app
@@ -535,14 +535,14 @@ renormalized on save.
   `sandbox_allow_subprocess`.
 - Auth (`data/user/settings/auth.json` → `auth_enabled = true`) gates
   `/api/*` and `/ws/*` via the `dt_token` cookie. `web/proxy.ts` reads
-  `DEEPTUTOR_AUTH_ENABLED` (exported by the entrypoint on every start)
+  `LEARNDECA_AUTH_ENABLED` (exported by the entrypoint on every start)
   to decide whether to require the cookie.
 - CORS uses frontend **origins**, not API URLs. With auth enabled, set
   `cors_origins` in `system.json` to the exact frontend origins the
   deployment serves.
 - Optional request screening (rate limit, IP allow/deny lists, attack-pattern
   scan) is available through `security_guard` in `system.json` and the
-  `guard` extra (`DEEPTUTOR_EXTRAS: "guard"`). It is off by default; see
+  `guard` extra (`LEARNDECA_EXTRAS: "guard"`). It is off by default; see
   [SECURITY_GUARD.md](SECURITY_GUARD.md).
 
 ## Implementation and verification

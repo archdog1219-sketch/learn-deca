@@ -7,13 +7,13 @@ from types import SimpleNamespace
 
 import pytest
 
-from deeptutor.capabilities.handoff import capability as handoff
-from deeptutor.core.context import TurnRuntimeContext, UnifiedContext
-from deeptutor.core.stream import StreamEventType
-from deeptutor.core.turn_request import TurnRequest
-from deeptutor.runtime.stream_bus import StreamBus
-from deeptutor.services.session._turn_runtime_shared import _should_capture_assistant_content
-from deeptutor.services.subagent.types import ConsultResult, SubagentEvent
+from learndeca.capabilities.handoff import capability as handoff
+from learndeca.core.context import TurnRuntimeContext, UnifiedContext
+from learndeca.core.stream import StreamEventType
+from learndeca.core.turn_request import TurnRequest
+from learndeca.runtime.stream_bus import StreamBus
+from learndeca.services.session._turn_runtime_shared import _should_capture_assistant_content
+from learndeca.services.subagent.types import ConsultResult, SubagentEvent
 
 
 async def _drain(bus: StreamBus, work) -> list:
@@ -42,7 +42,7 @@ def _context(answer_by: str) -> UnifiedContext:
 def test_answer_by_names_a_kind_and_a_target() -> None:
     assert handoff.parse_answer_by("partner:p1") == ("partner", "p1")
     assert handoff.parse_answer_by("subagent:Claude Code") == ("subagent", "Claude Code")
-    assert handoff.parse_answer_by("deeptutor:x") is None
+    assert handoff.parse_answer_by("learndeca:x") is None
     assert handoff.parse_answer_by("partner:") is None
     assert TurnRequest(content="hi", answer_by="partner:p1").answer_by == "partner:p1"
     with pytest.raises(ValueError):
@@ -81,9 +81,9 @@ async def test_an_agent_run_is_written_as_rounds_and_tool_rows(monkeypatch) -> N
             )
             return ConsultResult(final_text="Term frequency saturates at k1.", session_id="s-9")
 
-    import deeptutor.multi_user.knowledge_access as access
-    import deeptutor.services.subagent as subagent
-    import deeptutor.services.subagent.sessions as sessions
+    import learndeca.multi_user.knowledge_access as access
+    import learndeca.services.subagent as subagent
+    import learndeca.services.subagent.sessions as sessions
 
     monkeypatch.setattr(
         access,
@@ -93,7 +93,7 @@ async def test_an_agent_run_is_written_as_rounds_and_tool_rows(monkeypatch) -> N
     monkeypatch.setattr(subagent, "get_backend", lambda kind: Backend())
     seen_config = {}
 
-    from deeptutor.services.subagent.config import BackendConfig
+    from learndeca.services.subagent.config import BackendConfig
 
     monkeypatch.setattr(
         subagent,
@@ -132,7 +132,7 @@ async def test_an_agent_run_is_written_as_rounds_and_tool_rows(monkeypatch) -> N
     assert final.metadata["metadata"]["answered_by"]["name"] == "Claude Code"
     assert final.metadata["metadata"]["answered_by"]["agent"] == "claude_code"
     assert remembered == {"chat-1::Claude Code": "s-9"}
-    # It is told it is answering the learner, not being consulted by DeepTutor.
+    # It is told it is answering the learner, not being consulted by Learn DECA.
     assert "answering the user directly" in seen_config["prompt"]
 
 
@@ -185,9 +185,9 @@ async def test_a_partner_reply_is_forwarded_as_its_own_work(monkeypatch) -> None
             started.update(pid=pid, key=key, content=content)
             return live
 
-    import deeptutor.multi_user.partner_access as access
-    import deeptutor.services.partners as partners
-    import deeptutor.services.subagent.sessions as sessions
+    import learndeca.multi_user.partner_access as access
+    import learndeca.services.partners as partners
+    import learndeca.services.subagent.sessions as sessions
 
     monkeypatch.setattr(access, "assert_partner_allowed", lambda pid: None)
     monkeypatch.setattr(

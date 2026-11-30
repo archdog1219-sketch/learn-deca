@@ -9,9 +9,9 @@ from typing import Any
 import httpx
 import pytest
 
-from deeptutor.services.embedding.adapters import EmbeddingRequest
-from deeptutor.services.embedding.client import EmbeddingClient
-from deeptutor.services.embedding.config import EmbeddingConfig
+from learndeca.services.embedding.adapters import EmbeddingRequest
+from learndeca.services.embedding.client import EmbeddingClient
+from learndeca.services.embedding.config import EmbeddingConfig
 
 
 @pytest.mark.asyncio
@@ -82,7 +82,7 @@ async def test_multimodal_width_is_local_to_each_call_and_preserves_item_order(
             )
 
     monkeypatch.setattr(
-        "deeptutor.services.embedding.client._resolve_adapter_class", lambda _: Adapter
+        "learndeca.services.embedding.client._resolve_adapter_class", lambda _: Adapter
     )
     client = EmbeddingClient(
         EmbeddingConfig(

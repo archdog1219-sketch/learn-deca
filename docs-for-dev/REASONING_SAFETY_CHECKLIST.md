@@ -47,7 +47,7 @@ Check the patterns that best describe the observed behavior:
 
 Before opening an issue, prepare a minimal and privacy-safe report:
 
-- DeepTutor version, operating system, Python and Node versions, and installation mode.
+- Learn DECA version, operating system, Python and Node versions, and installation mode.
 - Capability and model used, including whether reasoning effort or a model-specific setting was changed.
 - Selected knowledge bases, attachments, Reading material, Book, or partner workspace, without uploading private documents unless they are safe to share.
 - The relevant user request and assistant answer, with personal data removed.
@@ -63,10 +63,10 @@ Avoid sharing credentials, private student work, personal identifiers, or confid
 ```markdown
 Capability:
 Model:
-DeepTutor version:
+Learn DECA version:
 
 What the learner asked:
-What DeepTutor answered:
+What Learn DECA answered:
 Why the answer looks wrong:
 
 Selected sources:
@@ -81,5 +81,5 @@ What I already tried:
 
 ## Implementation and verification
 
-- [deeptutor/agents/loop/](../deeptutor/agents/loop/)
-- [deeptutor/services/rag/](../deeptutor/services/rag/)
+- [learndeca/agents/loop/](../learndeca/agents/loop/)
+- [learndeca/services/rag/](../learndeca/services/rag/)

@@ -4,8 +4,8 @@ from pathlib import Path
 
 import pytest
 
-from deeptutor.runtime.update_worker import build_update_command, run_update_worker
-from deeptutor.services.app_update import UpdateJob, UpdateJobStore
+from learndeca.runtime.update_worker import build_update_command, run_update_worker
+from learndeca.services.app_update import UpdateJob, UpdateJobStore
 
 
 def _handoff_job(tmp_path: Path) -> tuple[UpdateJobStore, UpdateJob]:
@@ -123,7 +123,7 @@ def test_worker_bounds_a_live_launcher_without_readiness(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     store, _job = _handoff_job(tmp_path)
-    monkeypatch.setattr("deeptutor.runtime.update_worker.RESTART_STARTUP_GRACE_SECONDS", 0.0)
+    monkeypatch.setattr("learndeca.runtime.update_worker.RESTART_STARTUP_GRACE_SECONDS", 0.0)
 
     class LiveProcess:
         def wait(self, timeout: float | None = None) -> int:
@@ -145,35 +145,35 @@ def test_worker_bounds_a_live_launcher_without_readiness(
 
 
 def test_update_command_upgrades_every_installed_module(monkeypatch: pytest.MonkeyPatch) -> None:
-    from deeptutor.modules import catalog
+    from learndeca.modules import catalog
 
     monkeypatch.setattr(
         catalog,
         "installed_distributions",
-        lambda: ["deeptutor-server", "deeptutor-web", "deeptutor-parsing"],
+        lambda: ["learndeca-server", "learndeca-web", "learndeca-parsing"],
     )
 
     command = build_update_command("1.7.2")
 
     assert command[-4:] == [
-        "deeptutor==1.7.2",
-        "deeptutor-server==1.7.2",
-        "deeptutor-web==1.7.2",
-        "deeptutor-parsing==1.7.2",
+        "learndeca==1.7.2",
+        "learndeca-server==1.7.2",
+        "learndeca-web==1.7.2",
+        "learndeca-parsing==1.7.2",
     ]
 
 
 def test_update_command_keeps_core_only_installs_light(monkeypatch: pytest.MonkeyPatch) -> None:
-    from deeptutor.modules import catalog
+    from learndeca.modules import catalog
 
     monkeypatch.setattr(catalog, "installed_distributions", lambda: [])
 
     command = build_update_command("1.7.2")
 
     # Compare package arguments only: the interpreter path itself can contain
-    # "deeptutor-" when the venv is named "deeptutor-dev-venv".
+    # "learndeca-" when the venv is named "learndeca-dev-venv".
     specs = command[command.index("--upgrade") + 1 :]
-    assert specs == ["deeptutor==1.7.2"]
+    assert specs == ["learndeca==1.7.2"]
 
 
 def test_update_command_rejects_non_stable_or_injected_versions() -> None:
@@ -187,7 +187,7 @@ def test_restart_ignores_stale_package_under_runtime_home(tmp_path, monkeypatch)
     import os
     import sys
 
-    from deeptutor.runtime import update_worker
+    from learndeca.runtime import update_worker
 
     _, job = _handoff_job(tmp_path)
     home = Path(job.restart_home)

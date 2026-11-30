@@ -4,11 +4,11 @@ from types import SimpleNamespace
 
 import pytest
 
-from deeptutor.agents.chat.agentic_pipeline import AgenticChatPipeline
-from deeptutor.agents.loop.prompt_blocks import ChatPromptAssembler
-from deeptutor.capabilities.mastery.pipeline import MasteryLoopPipeline
-from deeptutor.core.context import TurnRuntimeContext, UnifiedContext, WorkspaceRuntimeContext
-from deeptutor.runtime.agentic.tool_dispatch import MAX_PARALLEL_TOOL_CALLS
+from learndeca.agents.chat.agentic_pipeline import AgenticChatPipeline
+from learndeca.agents.loop.prompt_blocks import ChatPromptAssembler
+from learndeca.capabilities.mastery.pipeline import MasteryLoopPipeline
+from learndeca.core.context import TurnRuntimeContext, UnifiedContext, WorkspaceRuntimeContext
+from learndeca.runtime.agentic.tool_dispatch import MAX_PARALLEL_TOOL_CALLS
 
 
 @pytest.fixture(autouse=True)
@@ -21,10 +21,10 @@ def _fake_llm_config(monkeypatch: pytest.MonkeyPatch) -> None:
         api_version=None,
     )
     monkeypatch.setattr(
-        "deeptutor.agents.loop.pipeline.get_llm_config",
+        "learndeca.agents.loop.pipeline.get_llm_config",
         lambda: cfg,
     )
-    monkeypatch.setattr("deeptutor.agents.base_agent.get_llm_config", lambda: cfg)
+    monkeypatch.setattr("learndeca.agents.base_agent.get_llm_config", lambda: cfg)
 
 
 @pytest.mark.parametrize("language", ["en", "zh"])
@@ -56,11 +56,11 @@ def test_agentic_chat_final_prompt_uses_selected_language(
             return "- tool"
 
     monkeypatch.setattr(
-        "deeptutor.agents.loop.pipeline.get_tool_registry",
+        "learndeca.agents.loop.pipeline.get_tool_registry",
         lambda: FakeRegistry(),
     )
 
-    from deeptutor.core.context import UnifiedContext
+    from learndeca.core.context import UnifiedContext
 
     ctx = UnifiedContext()
     zh_prompt = AgenticChatPipeline(language="zh")._build_system_prompt([], ctx)
@@ -72,8 +72,8 @@ def test_agentic_chat_final_prompt_uses_selected_language(
     assert "Write ALL reader-facing text" in en_prompt
     # Persona phrasing differs by language so the prompts are not just
     # English text with a Chinese tail appended.
-    assert "你是 DeepTutor" in zh_prompt
-    assert "You are DeepTutor" in en_prompt
+    assert "你是 Learn DECA" in zh_prompt
+    assert "You are Learn DECA" in en_prompt
 
 
 def test_mastery_plugin_system_prompt_uses_localized_fallback(
@@ -84,11 +84,11 @@ def test_mastery_plugin_system_prompt_uses_localized_fallback(
             return "- tool"
 
     monkeypatch.setattr(
-        "deeptutor.agents.loop.pipeline.get_tool_registry",
+        "learndeca.agents.loop.pipeline.get_tool_registry",
         lambda: FakeRegistry(),
     )
 
-    from deeptutor.core.context import UnifiedContext
+    from learndeca.core.context import UnifiedContext
 
     ctx = UnifiedContext(metadata={"mastery_mode": True, "mastery_path_id": "p1"})
     zh_prompt = AgenticChatPipeline(language="zh")._build_system_prompt([], ctx)
@@ -108,11 +108,11 @@ def test_ask_questions_plugin_system_prompt_uses_localized_fallback(
             return "- tool"
 
     monkeypatch.setattr(
-        "deeptutor.agents.loop.pipeline.get_tool_registry",
+        "learndeca.agents.loop.pipeline.get_tool_registry",
         lambda: FakeRegistry(),
     )
 
-    from deeptutor.core.context import UnifiedContext
+    from learndeca.core.context import UnifiedContext
 
     ctx = UnifiedContext(metadata={"ask_questions_mode": True})
     zh_prompt = AgenticChatPipeline(language="zh")._build_system_prompt([], ctx)
@@ -130,7 +130,7 @@ def test_ask_questions_plugin_system_prompt_uses_localized_fallback(
 
 
 def test_prompt_blocks_include_localized_optional_context() -> None:
-    from deeptutor.core.context import UnifiedContext
+    from learndeca.core.context import UnifiedContext
 
     prompts = {
         "general": "通用",

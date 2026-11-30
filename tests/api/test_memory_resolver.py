@@ -16,9 +16,9 @@ pytest.importorskip("fastapi")
 FastAPI = pytest.importorskip("fastapi").FastAPI
 TestClient = pytest.importorskip("fastapi.testclient").TestClient
 
-memory_router = importlib.import_module("deeptutor.api.routers.memory").router
-paths_mod = importlib.import_module("deeptutor.services.memory.paths")
-document_mod = importlib.import_module("deeptutor.services.memory.document")
+memory_router = importlib.import_module("learndeca.api.routers.memory").router
+paths_mod = importlib.import_module("learndeca.services.memory.paths")
+document_mod = importlib.import_module("learndeca.services.memory.document")
 
 
 @pytest.fixture

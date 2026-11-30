@@ -18,11 +18,11 @@ from typing import Any
 
 import pytest
 
-from deeptutor.agents.chat.agentic_pipeline import AgenticChatPipeline
-from deeptutor.core.context import UnifiedContext
-from deeptutor.core.stream import StreamEvent, StreamEventType
-from deeptutor.core.tool_protocol import ToolResult
-from deeptutor.runtime.stream_bus import StreamBus
+from learndeca.agents.chat.agentic_pipeline import AgenticChatPipeline
+from learndeca.core.context import UnifiedContext
+from learndeca.core.stream import StreamEvent, StreamEventType
+from learndeca.core.tool_protocol import ToolResult
+from learndeca.runtime.stream_bus import StreamBus
 
 
 async def _collect_bus_events(bus: StreamBus) -> tuple[list[StreamEvent], asyncio.Task[Any]]:
@@ -129,7 +129,7 @@ def _make_pipeline(
     client: _ScriptedChatClient,
 ) -> AgenticChatPipeline:
     monkeypatch.setattr(
-        "deeptutor.agents.loop.pipeline.get_llm_config",
+        "learndeca.agents.loop.pipeline.get_llm_config",
         lambda: SimpleNamespace(
             binding="openai", model="gpt-test", api_key="k", base_url="u", api_version=None
         ),
@@ -232,7 +232,7 @@ async def test_run_seeds_coexisting_kb_but_not_owned_vault(
             return {"name": ref, "type": "obsidian", "vault_path": "/tmp/vault"}
         return {"name": ref, "type": None}
 
-    monkeypatch.setattr("deeptutor.multi_user.knowledge_access.resolve_kb_metadata", _fake_meta)
+    monkeypatch.setattr("learndeca.multi_user.knowledge_access.resolve_kb_metadata", _fake_meta)
     registry = _SeedRegistry()
     client = _ScriptedChatClient([[_llm_chunk(content="Done.")]])
     pipeline = _make_pipeline(monkeypatch, registry, client)
@@ -338,7 +338,7 @@ async def test_run_skips_seed_result_that_needs_reindex(
 
 @pytest.mark.asyncio
 async def test_run_clips_oversized_seed_passages(monkeypatch: pytest.MonkeyPatch) -> None:
-    from deeptutor.agents.chat.agentic_pipeline import KB_SEED_CHARS_PER_KB
+    from learndeca.agents.chat.agentic_pipeline import KB_SEED_CHARS_PER_KB
 
     registry = _SeedRegistry(metadata={"content": "x" * (KB_SEED_CHARS_PER_KB + 500)})
     client = _ScriptedChatClient([[_llm_chunk(content="Done.")]])

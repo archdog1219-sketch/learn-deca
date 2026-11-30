@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from deeptutor.services.session.turn_runtime import _sanitize_session_title
+from learndeca.services.session.turn_runtime import _sanitize_session_title
 
 
 def test_sanitize_session_title_removes_reasoning_block() -> None:
@@ -23,7 +23,7 @@ def test_provider_errors_do_not_become_session_titles() -> None:
     and follows the session into every list that shows it. Routing these to the
     existing "no title" fallback is what makes that impossible.
     """
-    from deeptutor.services.session.turn_runtime import _looks_like_error_payload
+    from learndeca.services.session.turn_runtime import _looks_like_error_payload
 
     assert _looks_like_error_payload(
         "Error: {'message': 'Authentication Fails, Your api key: *** is invalid'}"
@@ -35,7 +35,7 @@ def test_provider_errors_do_not_become_session_titles() -> None:
 
 def test_real_titles_survive_the_error_guard() -> None:
     """A false positive silently replaces a good title with a truncated question."""
-    from deeptutor.services.session.turn_runtime import _looks_like_error_payload
+    from learndeca.services.session.turn_runtime import _looks_like_error_payload
 
     for title in (
         "操作系统概述",
@@ -72,10 +72,10 @@ class _Titles:
 @pytest.mark.asyncio
 async def test_learn_deca_names_a_chat_from_the_first_message_without_a_model_call(monkeypatch):
     """A title used to cost a whole extra model call (about two thousand tokens through Claude Code) on every new chat."""
-    from deeptutor.services.session.turns.title_service import SessionTitleService
+    from learndeca.services.session.turns.title_service import SessionTitleService
 
     monkeypatch.delenv("DECA_LLM_TITLES", raising=False)
-    import deeptutor.services.llm as llm
+    import learndeca.services.llm as llm
 
     called = []
 

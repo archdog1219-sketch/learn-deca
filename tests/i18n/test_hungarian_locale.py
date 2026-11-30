@@ -13,28 +13,28 @@ import re
 
 import pytest
 
-from deeptutor.api.routers.quiz_judge import (
+from learndeca.api.routers.quiz_judge import (
     _JUDGE_SYSTEM_PROMPTS,
     SUPPORTED_JUDGE_LANGUAGES,
 )
-from deeptutor.book.export import _LABELS as EXPORT_LABELS
-from deeptutor.book.language import _explicit_language
-from deeptutor.book.overview_copy import _COPY as OVERVIEW_COPY
-from deeptutor.book.overview_copy import REQUIRED_KEYS
-from deeptutor.core.response_languages import SUPPORTED_RESPONSE_LANGUAGES
-from deeptutor.services.config.launch_settings import (
+from learndeca.book.export import _LABELS as EXPORT_LABELS
+from learndeca.book.language import _explicit_language
+from learndeca.book.overview_copy import _COPY as OVERVIEW_COPY
+from learndeca.book.overview_copy import REQUIRED_KEYS
+from learndeca.core.response_languages import SUPPORTED_RESPONSE_LANGUAGES
+from learndeca.services.config.launch_settings import (
     _normalize_language as _launch_language,
 )
-from deeptutor.services.config.settings_spec import (
+from learndeca.services.config.settings_spec import (
     _LANGUAGE_CHOICES,
     _RESPONSE_LANGUAGE_CHOICES,
 )
-from deeptutor.services.prompt.language import language_directive, language_label
-from deeptutor.services.settings.interface_settings import (
+from learndeca.services.prompt.language import language_directive, language_label
+from learndeca.services.settings.interface_settings import (
     _normalize_language,
     _normalize_response_language,
 )
-from deeptutor.services.voice.options import ISO_LANGUAGES
+from learndeca.services.voice.options import ISO_LANGUAGES
 
 WEB = pathlib.Path(__file__).resolve().parents[2] / "web"
 
@@ -134,7 +134,7 @@ def test_frontend_registers_hungarian() -> None:
 
 @pytest.mark.parametrize("raw", ["hu", "hu-HU", "hu_HU", "hungarian", "Magyar"])
 def test_backend_messages_select_hungarian(raw: str) -> None:
-    from deeptutor.services.i18n import _parse_language, t
+    from learndeca.services.i18n import _parse_language, t
 
     assert _parse_language(raw) == "hu"
     assert (
@@ -144,7 +144,7 @@ def test_backend_messages_select_hungarian(raw: str) -> None:
 
 
 def test_backend_hungarian_messages_cover_english_and_preserve_format_fields() -> None:
-    from deeptutor.services.i18n import _MESSAGES
+    from learndeca.services.i18n import _MESSAGES
 
     assert set(_MESSAGES["hu"]) == set(_MESSAGES["en"])
     pattern = re.compile(r"\{[^{}]*\}")

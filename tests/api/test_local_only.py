@@ -8,7 +8,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.testclient import TestClient
 from starlette.websockets import WebSocketDisconnect
 
-from deeptutor.api.local_only import LOCAL_ORIGIN_REGEX, allowed_hosts, allowed_origin, install_local_only, is_local_origin
+from learndeca.api.local_only import LOCAL_ORIGIN_REGEX, allowed_hosts, allowed_origin, install_local_only, is_local_origin
 
 
 def make():
@@ -79,7 +79,7 @@ def test_a_websocket_to_a_hostile_host_is_refused():
 
 
 def test_extra_hosts_and_origins_can_be_added_on_purpose(monkeypatch):
-    monkeypatch.setenv("DEEPTUTOR_ALLOWED_HOSTS", "study.lan, tutor.home")
+    monkeypatch.setenv("LEARNDECA_ALLOWED_HOSTS", "study.lan, tutor.home")
     monkeypatch.setenv("CORS_ORIGIN", "https://tutor.home/")
     assert "study.lan" in allowed_hosts() and "localhost" in allowed_hosts()
     assert allowed_origin("https://tutor.home") and not allowed_origin("https://evil.example")

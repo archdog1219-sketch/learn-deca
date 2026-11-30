@@ -6,20 +6,20 @@ import asyncio
 
 import pytest
 
-from deeptutor.capabilities.reading.capability import ReadingCapability
-from deeptutor.capabilities.reading.tools import (
+from learndeca.capabilities.reading.capability import ReadingCapability
+from learndeca.capabilities.reading.tools import (
     BINDING_KWARG,
     WORKSPACE_KWARG,
     ReadingListTabsTool,
     ReadingSwitchTabTool,
     ReadMaterialTool,
 )
-from deeptutor.multi_user.grants import save_grant
-from deeptutor.reading import ReadingCatalogStore, ReadingStore
-from deeptutor.reading.references import resolve_reading_sources
-from deeptutor.services.session.source_inventory import build_inventory, render_manifest
-from deeptutor.services.session.sqlite_store import SQLiteSessionStore
-from deeptutor.services.session.turn_runtime import TurnRuntimeManager
+from learndeca.multi_user.grants import save_grant
+from learndeca.reading import ReadingCatalogStore, ReadingStore
+from learndeca.reading.references import resolve_reading_sources
+from learndeca.services.session.source_inventory import build_inventory, render_manifest
+from learndeca.services.session.sqlite_store import SQLiteSessionStore
+from learndeca.services.session.turn_runtime import TurnRuntimeManager
 
 
 def _grant(user_id: str, material_ids: list[str]) -> None:

@@ -4,9 +4,9 @@ from fastapi import Depends, FastAPI
 from fastapi.testclient import TestClient
 import pytest
 
-from deeptutor.api.routers import auth, calendar, task_board
-from deeptutor.services.auth import TokenPayload
-from deeptutor.services.workspace.activity import WorkspaceActivityMiddleware
+from learndeca.api.routers import auth, calendar, task_board
+from learndeca.services.auth import TokenPayload
+from learndeca.services.workspace.activity import WorkspaceActivityMiddleware
 from tests.multi_user.conftest import mu_isolated_root as mu_isolated_root
 
 
@@ -61,7 +61,7 @@ def test_export_content_type_and_disposition(client):
     assert "charset=utf-8" in content_type
     disposition = response.headers["content-disposition"]
     assert disposition.startswith("attachment;")
-    assert 'filename="deeptutor.ics"' in disposition
+    assert 'filename="learndeca.ics"' in disposition
     assert "filename*=UTF-8''" in disposition
     assert response.content.startswith(b"BEGIN:VCALENDAR\r\n")
     assert b"SUMMARY:Algebra" in response.content

@@ -6,9 +6,9 @@ import asyncio
 
 import pytest
 
-from deeptutor.services.session import get_sqlite_session_store
-from deeptutor.services.workspace.context import current_workspace_id, workspace_context
-from deeptutor.services.workspace.navigation import session_index
+from learndeca.services.session import get_sqlite_session_store
+from learndeca.services.workspace.context import current_workspace_id, workspace_context
+from learndeca.services.workspace.navigation import session_index
 from tests.services.workspace.test_data_scope import account as account
 from tests.services.workspace.test_http_scope import scoped_client as scoped_client
 
@@ -17,7 +17,7 @@ from tests.services.workspace.test_http_scope import scoped_client as scoped_cli
 async def test_equal_timestamps_use_the_same_order_before_and_after_pagination(account):
     import sqlite3
 
-    from deeptutor.services.path_service import get_path_service
+    from learndeca.services.path_service import get_path_service
 
     target = account.create_workspace("Tied timestamps")["workspace_id"]
     expected = []
@@ -128,9 +128,9 @@ def test_move_rejects_combined_changes_before_mutating_either_store(account, sco
 
 
 def test_learning_index_reads_only_the_request_workspace(account, scoped_client):
-    from deeptutor.api.routers.dashboard import router
-    from deeptutor.book.models import Book
-    from deeptutor.book.storage import get_book_storage
+    from learndeca.api.routers.dashboard import router
+    from learndeca.book.models import Book
+    from learndeca.book.storage import get_book_storage
 
     scoped_client.app.include_router(router, prefix="/api/dashboard")
     a = account.create_workspace("A")["workspace_id"]
@@ -148,9 +148,9 @@ def test_learning_index_reads_only_the_request_workspace(account, scoped_client)
 
 
 def test_learning_library_lists_its_own_workspace_and_mutations_stay_bound(account, scoped_client):
-    from deeptutor.api.routers.dashboard import router
-    from deeptutor.book.models import Book
-    from deeptutor.book.storage import get_book_storage
+    from learndeca.api.routers.dashboard import router
+    from learndeca.book.models import Book
+    from learndeca.book.storage import get_book_storage
 
     scoped_client.app.include_router(router, prefix="/api/dashboard")
     custom = account.create_workspace("Custom")["workspace_id"]
@@ -178,7 +178,7 @@ def test_learning_library_lists_its_own_workspace_and_mutations_stay_bound(accou
 
 
 def test_learning_library_mastery_and_reading_stay_in_their_workspace(account, scoped_client):
-    from deeptutor.api.routers.dashboard import router
+    from learndeca.api.routers.dashboard import router
 
     scoped_client.app.include_router(router, prefix="/api/dashboard")
     target = account.create_workspace("Destination")["workspace_id"]
@@ -207,9 +207,9 @@ def test_learning_library_mastery_and_reading_stay_in_their_workspace(account, s
 async def test_learning_library_is_unaffected_by_another_offline_folder(account):
     from pathlib import Path
 
-    from deeptutor.api.routers.dashboard import get_learning_library
-    from deeptutor.book.models import Book
-    from deeptutor.book.storage import get_book_storage
+    from learndeca.api.routers.dashboard import get_learning_library
+    from learndeca.book.models import Book
+    from learndeca.book.storage import get_book_storage
 
     missing = account.create_workspace("Missing")
     Path(missing["path"]).rename(Path(missing["path"]).with_name("moved"))

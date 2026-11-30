@@ -25,24 +25,24 @@ test("normalizeVersionTag rejects unparseable inputs", () => {
 test("clientEditionLabel names the web client by default", () => {
   assert.equal(
     clientEditionLabel("1.7.0", "Mozilla/5.0 Chrome/140.0"),
-    "Open DeepTutor Web v1.7.0",
+    "Learn DECA Web v1.7.0",
   );
 });
 
-const SHELL = "Mozilla/5.0 Chrome/140.0 Electron/45.1.0 OpenDeepTutor/1.7.1";
+const SHELL = "Mozilla/5.0 Chrome/140.0 Electron/45.1.0 LearnDECA/1.7.1";
 
 test("clientEditionLabel names each desktop edition", () => {
   assert.equal(
     clientEditionLabel("1.7.1", `${SHELL} (macOS; arm64)`),
-    "Open DeepTutor for MacOS with Apple Silicon v1.7.1",
+    "Learn DECA for MacOS with Apple Silicon v1.7.1",
   );
   assert.equal(
     clientEditionLabel("1.7.1", `${SHELL} (macOS; x64)`),
-    "Open DeepTutor for MacOS with Intel Silicon v1.7.1",
+    "Learn DECA for MacOS with Intel Silicon v1.7.1",
   );
   assert.equal(
     clientEditionLabel("1.7.1", `${SHELL} (Windows; x64)`),
-    "Open DeepTutor for Windows v1.7.1",
+    "Learn DECA for Windows v1.7.1",
   );
 });
 
@@ -61,10 +61,10 @@ test("clientEditionLabel has short forms for tight spaces", () => {
 test("clientEditionLabel still recognises 1.7.0 shells", () => {
   assert.equal(
     clientEditionLabel("1.7.0", `${SHELL} (macOS)`),
-    "Open DeepTutor for MacOS v1.7.0",
+    "Learn DECA for MacOS v1.7.0",
   );
 });
 
 test("clientEditionLabel omits an unparseable version", () => {
-  assert.equal(clientEditionLabel(undefined, ""), "Open DeepTutor Web");
+  assert.equal(clientEditionLabel(undefined, ""), "Learn DECA Web");
 });

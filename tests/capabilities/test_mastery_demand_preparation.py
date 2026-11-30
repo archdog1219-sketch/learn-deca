@@ -5,9 +5,9 @@ from unittest.mock import AsyncMock, Mock
 
 import pytest
 
-from deeptutor.capabilities.mastery.pipeline import MasteryLoopPipeline
-from deeptutor.core.context import UnifiedContext
-from deeptutor.learning import lesson_evidence, policy, storage
+from learndeca.capabilities.mastery.pipeline import MasteryLoopPipeline
+from learndeca.core.context import UnifiedContext
+from learndeca.learning import lesson_evidence, policy, storage
 
 
 @pytest.fixture
@@ -186,8 +186,8 @@ async def test_outline_mode_does_not_load_or_prepare_lesson(preparation):
 
 @pytest.mark.asyncio
 async def test_prepare_tool_passes_focused_task_and_runtime_request(monkeypatch):
-    from deeptutor.capabilities.mastery import tools
-    from deeptutor.services.llm import config
+    from learndeca.capabilities.mastery import tools
+    from learndeca.services.llm import config
 
     evidence = {"id": "packet", "coverage": {"complete": False, "missing": "One detail"}}
     prepare = AsyncMock(return_value=evidence)
@@ -237,7 +237,7 @@ async def test_partial_packet_is_delivered_without_automatic_retry(preparation, 
 async def test_explicit_focus_is_runtime_bound_and_expires_when_policy_advances(
     preparation, monkeypatch
 ):
-    from deeptutor.capabilities.mastery.loop import MasteryLoopCapability
+    from learndeca.capabilities.mastery.loop import MasteryLoopCapability
 
     context = UnifiedContext(
         user_message="Explain the earlier objective",

@@ -3,18 +3,18 @@ from pathlib import Path
 
 import pytest
 
-from deeptutor.logging.configure import TolerantRotatingFileHandler
+from learndeca.logging.configure import TolerantRotatingFileHandler
 
 
 @pytest.fixture
 def handler(tmp_path: Path):
     handler = TolerantRotatingFileHandler(
-        tmp_path / "deeptutor.jsonl",
+        tmp_path / "learndeca.jsonl",
         maxBytes=100,
         backupCount=1,
         encoding="utf-8",
     )
-    logger = logging.getLogger("deeptutor.tests.rotation-tolerance")
+    logger = logging.getLogger("learndeca.tests.rotation-tolerance")
     logger.setLevel(logging.DEBUG)
     logger.propagate = False
     logger.addHandler(handler)
@@ -25,7 +25,7 @@ def handler(tmp_path: Path):
 
 def _trigger_rollover(handler: TolerantRotatingFileHandler, message: str) -> None:
     """Emit one record through the handler once the file exceeds maxBytes."""
-    logger = logging.getLogger("deeptutor.tests.rotation-tolerance")
+    logger = logging.getLogger("learndeca.tests.rotation-tolerance")
     pad = "x" * 120
     logger.info(pad)  # pushes the file past maxBytes so the next emit rotates
     handler.flush()
@@ -76,7 +76,7 @@ def test_failed_rollover_does_not_raise_out_of_emit(handler, monkeypatch):
 
     monkeypatch.setattr(handler, "rotate", failing_rotate)
 
-    logger = logging.getLogger("deeptutor.tests.rotation-tolerance")
+    logger = logging.getLogger("learndeca.tests.rotation-tolerance")
     try:
         _trigger_rollover(handler, "no traceback escapes")
     except Exception:  # pragma: no cover - the assertion below is the real check

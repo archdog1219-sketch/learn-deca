@@ -2,11 +2,11 @@
 
 import pytest
 
-from deeptutor.capabilities.mastery.loop import MasteryLoopCapability
-from deeptutor.capabilities.mastery.tools import MasteryQuizTool
-from deeptutor.core.context import UnifiedContext
-from deeptutor.learning.models import KnowledgeType
-from deeptutor.learning.policy import is_mastered
+from learndeca.capabilities.mastery.loop import MasteryLoopCapability
+from learndeca.capabilities.mastery.tools import MasteryQuizTool
+from learndeca.core.context import UnifiedContext
+from learndeca.learning.models import KnowledgeType
+from learndeca.learning.policy import is_mastered
 
 pytest_plugins = ["tests.capabilities.test_mastery_question_groups"]
 
@@ -31,7 +31,7 @@ def test_practice_discussion_does_not_force_an_assessment():
 async def test_grouped_concept_and_design_practice_cannot_open_qualitative_gate(
     service, monkeypatch
 ):
-    from deeptutor.capabilities.mastery import tools
+    from learndeca.capabilities.mastery import tools
 
     progress = service.store.load("p")
     objectives = progress.modules[0].knowledge_points

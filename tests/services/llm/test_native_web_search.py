@@ -2,7 +2,7 @@
 
 Covers the four seams a native web search crosses:
 
-* ``convert_tools`` — DeepTutor's ``web_search`` function tool declared as the
+* ``convert_tools`` — Learn DECA's ``web_search`` function tool declared as the
   provider's native ``{"type": "web_search"}`` tool.
 * provider gating — only DeepSeek's supported Responses model takes this path.
 * parsing — ``web_search_call`` remains provider metadata and the answer is
@@ -17,19 +17,19 @@ from types import SimpleNamespace
 
 import pytest
 
-from deeptutor.runtime.agentic import client as client_module
-from deeptutor.runtime.agentic.client import LLMClientConfig
-from deeptutor.services.llm.provider_core.openai_compat_provider import (
+from learndeca.runtime.agentic import client as client_module
+from learndeca.runtime.agentic.client import LLMClientConfig
+from learndeca.services.llm.provider_core.openai_compat_provider import (
     OpenAICompatProvider,
 )
-from deeptutor.services.llm.provider_core.openai_responses import (
+from learndeca.services.llm.provider_core.openai_responses import (
     consume_sse,
     convert_tools,
 )
-from deeptutor.services.llm.provider_core.openai_responses.parsing import (
+from learndeca.services.llm.provider_core.openai_responses.parsing import (
     parse_response_output,
 )
-from deeptutor.services.provider_registry import find_by_name
+from learndeca.services.provider_registry import find_by_name
 
 
 class _SSEFixture:

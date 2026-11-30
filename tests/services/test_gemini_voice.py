@@ -12,13 +12,13 @@ import wave
 
 import httpx
 
-from deeptutor.services.config.model_catalog import ModelCatalogService
-from deeptutor.services.config.provider_runtime import resolve_tts_runtime_config
-from deeptutor.services.voice.adapters import get_tts_adapter
-from deeptutor.services.voice.adapters.gemini import GeminiTTSAdapter
-from deeptutor.services.voice.base import VoiceProviderError, VoiceProviderHTTPError
-from deeptutor.services.voice.config import TTSConfig
-from deeptutor.services.voice.options import voice_model_options
+from learndeca.services.config.model_catalog import ModelCatalogService
+from learndeca.services.config.provider_runtime import resolve_tts_runtime_config
+from learndeca.services.voice.adapters import get_tts_adapter
+from learndeca.services.voice.adapters.gemini import GeminiTTSAdapter
+from learndeca.services.voice.base import VoiceProviderError, VoiceProviderHTTPError
+from learndeca.services.voice.config import TTSConfig
+from learndeca.services.voice.options import voice_model_options
 
 API_ROOT = "https://generativelanguage.googleapis.com/v1beta"
 
@@ -50,7 +50,7 @@ class GeminiTTSTests(unittest.IsolatedAsyncioTestCase):
 
         client_class = httpx.AsyncClient
         with patch(
-            "deeptutor.services.voice.adapters.gemini.httpx.AsyncClient",
+            "learndeca.services.voice.adapters.gemini.httpx.AsyncClient",
             side_effect=lambda **kwargs: client_class(
                 transport=httpx.MockTransport(handler), **kwargs
             ),
@@ -202,7 +202,7 @@ class GeminiTTSTests(unittest.IsolatedAsyncioTestCase):
             config = self.config()
             setattr(config, field, value)
             with self.subTest(field=field):
-                with patch("deeptutor.services.voice.adapters.gemini.httpx.AsyncClient") as client:
+                with patch("learndeca.services.voice.adapters.gemini.httpx.AsyncClient") as client:
                     with self.assertRaises(VoiceProviderError):
                         await GeminiTTSAdapter().synthesize("你好", config)
                 client.assert_not_called()

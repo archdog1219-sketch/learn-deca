@@ -6,11 +6,11 @@ import re
 
 import pytest
 
-from deeptutor.services.memory import paths
-from deeptutor.services.memory.consolidator.modes import audit
-from deeptutor.services.memory.document import Document, Entry, parse, serialize
-from deeptutor.services.memory.ids import new_entry_id
-from deeptutor.services.memory.settings import ChunkingSettings, MemorySettings, MergeSettings
+from learndeca.services.memory import paths
+from learndeca.services.memory.consolidator.modes import audit
+from learndeca.services.memory.document import Document, Entry, parse, serialize
+from learndeca.services.memory.ids import new_entry_id
+from learndeca.services.memory.settings import ChunkingSettings, MemorySettings, MergeSettings
 
 
 @pytest.mark.asyncio

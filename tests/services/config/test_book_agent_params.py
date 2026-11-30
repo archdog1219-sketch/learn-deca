@@ -15,9 +15,9 @@ from typing import Any
 
 import yaml
 
-from deeptutor.services.config import loader as loader_module
-from deeptutor.services.config.loader import get_agent_params
-from deeptutor.services.setup.init import DEFAULT_AGENTS_SETTINGS
+from learndeca.services.config import loader as loader_module
+from learndeca.services.config.loader import get_agent_params
+from learndeca.services.setup.init import DEFAULT_AGENTS_SETTINGS
 
 
 def _write_agents_yaml(tmp_path: Path, content: dict[str, Any]) -> Path:

@@ -20,10 +20,10 @@ from typing import Any
 
 import pytest
 
-from deeptutor.agents.chat.agentic_pipeline import AgenticChatPipeline
-from deeptutor.core.context import TurnRuntimeContext, UnifiedContext, WorkspaceRuntimeContext
-from deeptutor.core.tool_protocol import ToolResult
-from deeptutor.services.session.model_history import normalize_model_turn, replay_history
+from learndeca.agents.chat.agentic_pipeline import AgenticChatPipeline
+from learndeca.core.context import TurnRuntimeContext, UnifiedContext, WorkspaceRuntimeContext
+from learndeca.core.tool_protocol import ToolResult
+from learndeca.services.session.model_history import normalize_model_turn, replay_history
 
 
 class _Registry:
@@ -39,10 +39,10 @@ class _Registry:
 
 @pytest.fixture(autouse=True)
 def _isolated_runtime(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
-    from deeptutor.capabilities.setup.binding import mark_intro_shown
-    from deeptutor.services.path_service import PathService
+    from learndeca.capabilities.setup.binding import mark_intro_shown
+    from learndeca.services.path_service import PathService
 
-    monkeypatch.setenv("DEEPTUTOR_HOME", str(tmp_path))
+    monkeypatch.setenv("LEARNDECA_HOME", str(tmp_path))
     paths = PathService(workspace_root=tmp_path / "data")
     monkeypatch.setattr(PathService, "_instance", paths)
     paths.ensure_all_directories()
@@ -50,7 +50,7 @@ def _isolated_runtime(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     # Replay tests require stable configuration; setup owns onboarding tests.
     mark_intro_shown()
     monkeypatch.setattr(
-        "deeptutor.agents.loop.pipeline.get_llm_config",
+        "learndeca.agents.loop.pipeline.get_llm_config",
         lambda: SimpleNamespace(
             binding="openai",
             model="gpt-test",

@@ -4,10 +4,10 @@ import json
 
 import pytest
 
-from deeptutor.sat.bank import BankStore
-from deeptutor.sat.generate import GenerateError, generate_questions
-from deeptutor.sat.llm import Completion, SatTask
-from deeptutor.sat.pack import EXAM_PACK
+from learndeca.sat.bank import BankStore
+from learndeca.sat.generate import GenerateError, generate_questions
+from learndeca.sat.llm import Completion, SatTask
+from learndeca.sat.pack import EXAM_PACK
 
 
 def item(stem="A firm has current assets of $90,000 and current liabilities of $40,000. What is its current ratio?", key="B", **over):

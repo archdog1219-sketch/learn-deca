@@ -5,10 +5,10 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from deeptutor.runtime.coordination import MemoryCoordinator
-from deeptutor.runtime.coordination.journal import TurnEventJournal
-from deeptutor.runtime.coordination.recovery import TurnRecoveryService
-from deeptutor.services.session.sqlite_store import SQLiteSessionStore
+from learndeca.runtime.coordination import MemoryCoordinator
+from learndeca.runtime.coordination.journal import TurnEventJournal
+from learndeca.runtime.coordination.recovery import TurnRecoveryService
+from learndeca.services.session.sqlite_store import SQLiteSessionStore
 
 
 @pytest.mark.asyncio
@@ -220,9 +220,9 @@ async def test_other_process_turn_survives_server_recovery_then_recovers_after_e
     script = """
 import asyncio, sys
 from pathlib import Path
-from deeptutor.runtime.coordination import MemoryCoordinator
-from deeptutor.runtime.coordination.worker_identity import new_worker_id
-from deeptutor.services.session.sqlite_store import SQLiteSessionStore
+from learndeca.runtime.coordination import MemoryCoordinator
+from learndeca.runtime.coordination.worker_identity import new_worker_id
+from learndeca.services.session.sqlite_store import SQLiteSessionStore
 async def run():
     store = SQLiteSessionStore(Path(sys.argv[1]))
     session = await store.ensure_session(None)
@@ -275,7 +275,7 @@ def test_worker_identity_handles_pid_reuse_legacy_and_inaccessible_processes(mon
 
     import psutil
 
-    from deeptutor.runtime.coordination import worker_identity as identity
+    from learndeca.runtime.coordination import worker_identity as identity
 
     owner = identity.new_worker_id()
     assert identity.owner_process_may_be_alive({"owner_id": owner})
@@ -296,7 +296,7 @@ def test_worker_identity_handles_pid_reuse_legacy_and_inaccessible_processes(mon
 
 @pytest.mark.asyncio
 async def test_locally_expired_lease_still_recovers_even_while_owner_process_exists(tmp_path):
-    from deeptutor.runtime.coordination.worker_identity import new_worker_id
+    from learndeca.runtime.coordination.worker_identity import new_worker_id
 
     store = SQLiteSessionStore(tmp_path / "expired.db")
     session = await store.ensure_session(None)

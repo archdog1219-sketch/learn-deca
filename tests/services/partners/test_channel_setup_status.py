@@ -4,13 +4,13 @@ from typing import Any
 
 import pytest
 
-from deeptutor.partners.bus.queue import MessageBus
-from deeptutor.partners.channels.discord import DiscordChannel, DiscordConfig
-from deeptutor.partners.channels.email import EmailChannel, EmailConfig
-from deeptutor.partners.channels.mattermost import MattermostChannel, MattermostConfig
-from deeptutor.partners.channels.slack import SlackChannel, SlackConfig
-from deeptutor.partners.channels.telegram import TelegramChannel, TelegramConfig
-from deeptutor.partners.channels.zulip import ZulipChannel, ZulipConfig
+from learndeca.partners.bus.queue import MessageBus
+from learndeca.partners.channels.discord import DiscordChannel, DiscordConfig
+from learndeca.partners.channels.email import EmailChannel, EmailConfig
+from learndeca.partners.channels.mattermost import MattermostChannel, MattermostConfig
+from learndeca.partners.channels.slack import SlackChannel, SlackConfig
+from learndeca.partners.channels.telegram import TelegramChannel, TelegramConfig
+from learndeca.partners.channels.zulip import ZulipChannel, ZulipConfig
 
 
 @pytest.mark.asyncio

@@ -34,12 +34,12 @@ from typing import Any
 
 import pytest
 
-from deeptutor.services.session.context_builder import count_tokens
-import deeptutor.services.session.token_encoding as token_encoding
+from learndeca.services.session.context_builder import count_tokens
+import learndeca.services.session.token_encoding as token_encoding
 
 _FIXTURE_CANDIDATES = (
     Path("/tmp/data-gym-cache") / token_encoding._CACHE_KEY,
-    Path(os.environ.get("DEEPTUTOR_CL100K_FIXTURE", "")),
+    Path(os.environ.get("LEARNDECA_CL100K_FIXTURE", "")),
 )
 
 
@@ -228,7 +228,7 @@ def _warm_real_cache(monkeypatch: pytest.MonkeyPatch, tmp_path: Any) -> Path:
     if ranks is None:
         pytest.skip(
             "optional parity test: no verified local cl100k_base fixture "
-            "(set DEEPTUTOR_CL100K_FIXTURE to provide one)"
+            "(set LEARNDECA_CL100K_FIXTURE to provide one)"
         )
     cache_dir = tmp_path / "ranks"
     cache_dir.mkdir()
@@ -705,7 +705,7 @@ def test_cache_dir_resolves_like_tiktoken(
 def test_count_tokens_prefers_local_encoding_and_falls_back(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    import deeptutor.services.session.context_builder as context_builder
+    import learndeca.services.session.context_builder as context_builder
 
     text = "alpha beta gamma"
     monkeypatch.setattr(context_builder, "get_local_encoding", lambda: _StubEncoding())
@@ -715,7 +715,7 @@ def test_count_tokens_prefers_local_encoding_and_falls_back(
 
 
 def test_count_tokens_edge_cases_without_local_encoding(monkeypatch: pytest.MonkeyPatch) -> None:
-    import deeptutor.services.session.context_builder as context_builder
+    import learndeca.services.session.context_builder as context_builder
 
     monkeypatch.setattr(context_builder, "get_local_encoding", lambda: None)
     assert count_tokens("") == 0
@@ -724,14 +724,14 @@ def test_count_tokens_edge_cases_without_local_encoding(monkeypatch: pytest.Monk
 
 
 def test_count_tokens_survives_encoding_failure(monkeypatch: pytest.MonkeyPatch) -> None:
-    import deeptutor.services.session.context_builder as context_builder
+    import learndeca.services.session.context_builder as context_builder
 
     monkeypatch.setattr(context_builder, "get_local_encoding", lambda: _ExplodingEncoding())
     assert count_tokens("four four four four ") == 5  # 20 chars -> chars/4
 
 
 def test_detect_counter_name_tracks_encoding_availability(monkeypatch: pytest.MonkeyPatch) -> None:
-    from deeptutor.agents.loop.context_budget import detect_counter_name
+    from learndeca.agents.loop.context_budget import detect_counter_name
 
     monkeypatch.setattr(token_encoding, "get_local_encoding", lambda: None)
     assert detect_counter_name() == "heuristic"

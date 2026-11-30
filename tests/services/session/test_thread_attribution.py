@@ -2,13 +2,13 @@ from __future__ import annotations
 
 import pytest
 
-from deeptutor.services.session import thread_attribution
-from deeptutor.services.session._turn_runtime_shared import (
+from learndeca.services.session import thread_attribution
+from learndeca.services.session._turn_runtime_shared import (
     _format_selection_tutor_context,
 )
-from deeptutor.services.session.model_history import SOURCE_MESSAGE_METADATA_KEY
-from deeptutor.services.session.sqlite_store import SQLiteSessionStore
-from deeptutor.services.session.thread_attribution import (
+from learndeca.services.session.model_history import SOURCE_MESSAGE_METADATA_KEY
+from learndeca.services.session.sqlite_store import SQLiteSessionStore
+from learndeca.services.session.thread_attribution import (
     BACKFILL_ATTEMPTED_KEY,
     BACKFILL_FAILED_AT_KEY,
     TUTOR_SOURCE_KEY,

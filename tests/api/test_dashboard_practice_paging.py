@@ -1,6 +1,6 @@
 import pytest
 
-from deeptutor.api.routers import dashboard
+from learndeca.api.routers import dashboard
 
 
 @pytest.mark.asyncio
@@ -12,7 +12,7 @@ async def test_practice_listing_does_one_bounded_search_and_preserves_page_metad
             calls.append(kwargs)
             return {"items": [{"id": 251, "question": "needle"}], "total": 12000}
 
-    monkeypatch.setattr("deeptutor.services.session.get_sqlite_session_store", lambda: Store())
+    monkeypatch.setattr("learndeca.services.session.get_sqlite_session_store", lambda: Store())
 
     async def scoped(reader):
         return [{**row, "content_workspace_id": "school"} for row in await reader()]

@@ -14,14 +14,14 @@ import random
 
 import pytest
 
-from deeptutor.capabilities.mastery.tools import MasteryQuizTool, _shuffle_choice_options
-from deeptutor.learning.models import (
+from learndeca.capabilities.mastery.tools import MasteryQuizTool, _shuffle_choice_options
+from learndeca.learning.models import (
     KnowledgePoint,
     KnowledgeType,
     LearningModule,
     LearningProgress,
 )
-from deeptutor.learning.storage import LearningStore
+from learndeca.learning.storage import LearningStore
 
 
 def _use_store_root(monkeypatch, root: Path) -> None:
@@ -104,7 +104,7 @@ async def test_registration_shuffles_the_card_the_learner_sees(tmp_path, monkeyp
     _use_store_root(monkeypatch, tmp_path)
     real_random_class = random.Random
     monkeypatch.setattr(
-        "deeptutor.capabilities.mastery.tools.random.Random",
+        "learndeca.capabilities.mastery.tools.random.Random",
         lambda *args, **kwargs: real_random_class(7),
     )
     LearningStore().save(_built_path())
@@ -148,7 +148,7 @@ async def test_registration_accepts_the_correct_body_as_expected_answer(
     _use_store_root(monkeypatch, tmp_path)
     real_random_class = random.Random
     monkeypatch.setattr(
-        "deeptutor.capabilities.mastery.tools.random.Random",
+        "learndeca.capabilities.mastery.tools.random.Random",
         lambda *args, **kwargs: real_random_class(7),
     )
     LearningStore().save(_built_path())

@@ -2,9 +2,9 @@ from pathlib import Path
 
 import pytest
 
-import deeptutor.services.config as config_module
-from deeptutor.services.config.runtime_settings import RuntimeSettingsService
-from deeptutor.services.rag.preflight import engine_preflight
+import learndeca.services.config as config_module
+from learndeca.services.config.runtime_settings import RuntimeSettingsService
+from learndeca.services.rag.preflight import engine_preflight
 
 
 @pytest.fixture

@@ -1,21 +1,21 @@
 from __future__ import annotations
 
-from deeptutor.book.models import Book
-from deeptutor.book.storage import BookStorage
-from deeptutor.multi_user import book_access
-from deeptutor.multi_user.book_permission import (
+from learndeca.book.models import Book
+from learndeca.book.storage import BookStorage
+from learndeca.multi_user import book_access
+from learndeca.multi_user.book_permission import (
     DEFAULT_BOOK_PERMISSION,
     BookPermission,
     normalize_book_permission,
     public_permission_dict,
 )
-from deeptutor.multi_user.identity import (
+from learndeca.multi_user.identity import (
     list_user_info,
     load_users,
     remove_book_permission_overrides,
     set_book_permission,
 )
-from deeptutor.multi_user.paths import get_admin_path_service, get_path_service_for_scope
+from learndeca.multi_user.paths import get_admin_path_service, get_path_service_for_scope
 
 
 def test_missing_and_malformed_permissions_fail_closed() -> None:
@@ -88,9 +88,9 @@ def test_access_resolver_prefers_own_and_filters_shared(
     as_user,
     monkeypatch,
 ) -> None:
-    from deeptutor.book import engine as engine_module
-    from deeptutor.book import storage as storage_module
-    from deeptutor.services import auth as auth_service
+    from learndeca.book import engine as engine_module
+    from learndeca.book import storage as storage_module
+    from learndeca.services import auth as auth_service
 
     monkeypatch.setattr(auth_service, "AUTH_ENABLED", True)
     seed_user("root", role="admin")

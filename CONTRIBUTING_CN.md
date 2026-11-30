@@ -1,8 +1,8 @@
-# 参与贡献 DeepTutor
+# 参与贡献 Learn DECA
 
 [English](CONTRIBUTING.md) | **简体中文**
 
-感谢你参与 DeepTutor 的建设！写代码、改文档、做翻译、报告 bug、回答别人的问题，都是贡献。
+感谢你参与 Learn DECA 的建设！写代码、改文档、做翻译、报告 bug、回答别人的问题，都是贡献。
 
 社区：[Discord](https://discord.gg/eRsjPgMU4t) ·
 [飞书](./Communication.md) · [微信](https://github.com/HKUDS/DeepTutor/issues/78) ·
@@ -42,9 +42,9 @@
 
 如果你符合条件，请在本仓库提交一个标题为 "Maintainer request" 的 issue，并附上：
 
-- 你在 DeepTutor 开过的 PR 链接
+- 你在 Learn DECA 开过的 PR 链接
 - 你维护过的其他开源项目
-- 你能为 DeepTutor 投入的时间
+- 你能为 Learn DECA 投入的时间
 
 Maintainer 也可能主动邀请表现出色的贡献者。
 
@@ -107,7 +107,7 @@ Maintainer 也可能主动邀请表现出色的贡献者。
 以[开发者手册](docs-for-dev/README.md)为准：安装和配置看 [Agent setup](docs-for-dev/AGENT_SETUP.md)，源码开发流程看 [Development](docs-for-dev/DEVELOPMENT.md)，代码结构看 [Architecture](docs-for-dev/ARCHITECTURE.md)。简要步骤如下（Python 3.11–3.14，Node.js 22 LTS）：
 
 ```bash
-git clone https://github.com/<you>/DeepTutor.git && cd DeepTutor
+git clone https://github.com/<you>/LearnDeca.git && cd Learn DECA
 git checkout dev
 
 python -m pip install -r requirements/full.txt

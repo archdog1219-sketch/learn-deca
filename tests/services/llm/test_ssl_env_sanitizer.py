@@ -14,8 +14,8 @@ from pathlib import Path
 
 import pytest
 
-from deeptutor.services.llm import openai_http_client
-from deeptutor.services.llm.openai_http_client import sanitize_invalid_ssl_env
+from learndeca.services.llm import openai_http_client
+from learndeca.services.llm.openai_http_client import sanitize_invalid_ssl_env
 
 
 @pytest.fixture(autouse=True)
@@ -80,7 +80,7 @@ def test_build_openai_client_survives_stale_ssl_cert_file(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """The chat client factory must not crash when SSL_CERT_FILE is stale."""
-    from deeptutor.runtime.agentic.client import LLMClientConfig, build_openai_client
+    from learndeca.runtime.agentic.client import LLMClientConfig, build_openai_client
 
     monkeypatch.setenv("SSL_CERT_FILE", "/definitely/not/here/cacert.pem")
     config = LLMClientConfig(

@@ -9,7 +9,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from deeptutor.services.cron import repository
+from learndeca.services.cron import repository
 
 
 class TestMigrationLock:

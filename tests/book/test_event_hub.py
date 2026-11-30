@@ -10,14 +10,14 @@ import asyncio
 
 import pytest
 
-from deeptutor.book import event_hub
-from deeptutor.book.event_hub import (
+from learndeca.book import event_hub
+from learndeca.book.event_hub import (
     BOOK_EVENT_HISTORY_LIMIT,
     close_book_bus,
     get_book_bus,
     get_book_stream,
 )
-from deeptutor.book.streaming import SOURCE as BOOK_SOURCE
+from learndeca.book.streaming import SOURCE as BOOK_SOURCE
 
 
 @pytest.fixture(autouse=True)

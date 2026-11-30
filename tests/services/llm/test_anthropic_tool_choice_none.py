@@ -8,7 +8,7 @@ from threading import Thread
 
 import pytest
 
-from deeptutor.services.llm.provider_core.anthropic_provider import AnthropicProvider
+from learndeca.services.llm.provider_core.anthropic_provider import AnthropicProvider
 
 
 @pytest.mark.parametrize("thinking", [False, True])

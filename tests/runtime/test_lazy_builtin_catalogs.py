@@ -8,8 +8,8 @@ from pathlib import Path
 import subprocess
 import sys
 
-from deeptutor.runtime.bootstrap.builtin_capabilities import BUILTIN_CAPABILITY_SPECS
-from deeptutor.tools.builtin_specs import BUILTIN_TOOL_SPECS
+from learndeca.runtime.bootstrap.builtin_capabilities import BUILTIN_CAPABILITY_SPECS
+from learndeca.tools.builtin_specs import BUILTIN_TOOL_SPECS
 
 
 def test_builtin_tool_descriptors_match_implementations() -> None:
@@ -39,15 +39,15 @@ def test_builtin_catalog_imports_keep_implementations_cold() -> None:
 import json
 import sys
 
-import deeptutor.capabilities.registry
-import deeptutor.runtime.registry.capability_registry
-import deeptutor.runtime.registry.tool_registry
+import learndeca.capabilities.registry
+import learndeca.runtime.registry.capability_registry
+import learndeca.runtime.registry.tool_registry
 
 forbidden = (
-    "deeptutor.agents.chat.agentic_pipeline",
-    "deeptutor.capabilities.solve.loop",
-    "deeptutor.capabilities.mastery.loop",
-    "deeptutor.visualizers.loop_capability",
+    "learndeca.agents.chat.agentic_pipeline",
+    "learndeca.capabilities.solve.loop",
+    "learndeca.capabilities.mastery.loop",
+    "learndeca.visualizers.loop_capability",
 )
 print(json.dumps([name for name in forbidden if name in sys.modules]))
 """

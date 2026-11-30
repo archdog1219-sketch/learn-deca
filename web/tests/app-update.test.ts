@@ -22,7 +22,7 @@ const statusPayload = {
   update_available: true,
   release: {
     version: "1.7.0",
-    name: "DeepTutor 1.7",
+    name: "Learn DECA 1.7",
     published_at: "2026-08-30T00:00:00Z",
     url: "https://github.com/HKUDS/DeepTutor/releases/tag/v1.7.0",
     excerpt: "A stable release.",
@@ -31,7 +31,7 @@ const statusPayload = {
   installation: {
     mode: "pypi",
     automatic_update: true,
-    command: "pip install -U deeptutor",
+    command: "pip install -U learndeca",
     reason: "",
   },
   launcher_managed: true,

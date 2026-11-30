@@ -13,14 +13,14 @@ from pathlib import Path
 
 import pytest
 
-from deeptutor.capabilities.mastery.tools import MasteryQuizTool, _read_choice_options
-from deeptutor.learning.models import (
+from learndeca.capabilities.mastery.tools import MasteryQuizTool, _read_choice_options
+from learndeca.learning.models import (
     KnowledgePoint,
     KnowledgeType,
     LearningModule,
     LearningProgress,
 )
-from deeptutor.learning.storage import LearningStore
+from learndeca.learning.storage import LearningStore
 
 _OBJECTS = [
     {"label": "A", "body": "4.0 2 333"},

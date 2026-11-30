@@ -2,15 +2,15 @@ from pathlib import Path
 
 import pytest
 
-from deeptutor.multi_user.paths import get_current_path_service, local_admin_user, user_context
-from deeptutor.partners.bus.events import InboundMessage
-from deeptutor.partners.bus.queue import MessageBus
-from deeptutor.services.partners.manager import PartnerConfig
-from deeptutor.services.partners.runtime import PartnerRunner
-from deeptutor.services.partners.workspace import provision_assets
-from deeptutor.services.partners.workspace_binding import partner_content_context
-from deeptutor.services.workspace import WorkspaceError, get_content_workspace_service
-from deeptutor.services.workspace.context import current_workspace_id, workspace_context
+from learndeca.multi_user.paths import get_current_path_service, local_admin_user, user_context
+from learndeca.partners.bus.events import InboundMessage
+from learndeca.partners.bus.queue import MessageBus
+from learndeca.services.partners.manager import PartnerConfig
+from learndeca.services.partners.runtime import PartnerRunner
+from learndeca.services.partners.workspace import provision_assets
+from learndeca.services.partners.workspace_binding import partner_content_context
+from learndeca.services.workspace import WorkspaceError, get_content_workspace_service
+from learndeca.services.workspace.context import current_workspace_id, workspace_context
 from tests.services.partners.test_partner_workspace import _seed_admin_connected_kb
 
 
@@ -20,9 +20,9 @@ async def test_shared_turn_reads_live_resources_and_preserves_private_memory(
     fake_orchestrator,
     monkeypatch,
 ):
-    from deeptutor.services.partners.interaction import get_partner_turn_context
-    from deeptutor.services.partners.scope import partner_scope
-    from deeptutor.tools.workspace import WorkspaceReadTool
+    from learndeca.services.partners.interaction import get_partner_turn_context
+    from learndeca.services.partners.scope import partner_scope
+    from learndeca.tools.workspace import WorkspaceReadTool
     from tests.services.partners.scripts import finish
 
     with user_context(local_admin_user()):
@@ -113,10 +113,10 @@ def test_deleted_owner_cannot_fall_back_to_admin(partners_root):
 
 
 def test_workspace_is_resolved_against_owner_not_message_sender(partners_root, monkeypatch):
-    from deeptutor.multi_user.models import CurrentUser
-    from deeptutor.multi_user.paths import scope_for_user
-    from deeptutor.services.partners import workspace_binding
-    from deeptutor.services.partners.workspace_binding import validate_partner_workspace
+    from learndeca.multi_user.models import CurrentUser
+    from learndeca.multi_user.paths import scope_for_user
+    from learndeca.services.partners import workspace_binding
+    from learndeca.services.partners.workspace_binding import validate_partner_workspace
 
     owner = CurrentUser("owner", "Owner", "user", scope_for_user("owner", is_admin=False))
     sender = CurrentUser("sender", "Sender", "user", scope_for_user("sender", is_admin=False))
@@ -153,9 +153,9 @@ def test_binding_follows_registry_move_without_copying_resources(partners_root):
 async def test_copied_ima_pointer_reaches_partner_rag_with_source(
     partners_root, fake_orchestrator, monkeypatch
 ) -> None:
-    from deeptutor.services.rag.pipelines.ima.models import ImaDocument, ImaKnowledgePage
-    from deeptutor.services.rag.pipelines.ima.pipeline import ImaPipeline
-    from deeptutor.tools.builtin import RAGTool
+    from learndeca.services.rag.pipelines.ima.models import ImaDocument, ImaKnowledgePage
+    from learndeca.services.rag.pipelines.ima.pipeline import ImaPipeline
+    from learndeca.tools.builtin import RAGTool
     from tests.services.partners.scripts import finish
 
     name = "宝宝小学"

@@ -10,8 +10,8 @@ from unittest.mock import AsyncMock, patch
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from deeptutor.api.routers import auth, unified_ws
-from deeptutor.app.service import TurnApplicationService
+from learndeca.api.routers import auth, unified_ws
+from learndeca.app.service import TurnApplicationService
 
 
 class CancelProtocolTests(unittest.TestCase):

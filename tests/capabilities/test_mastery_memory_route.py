@@ -6,11 +6,11 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
-from deeptutor.capabilities.mastery.history import project_mastery_replay
-from deeptutor.capabilities.mastery.memory import MasteryContextBuilder
-from deeptutor.services.llm.image_replay import deduplicate_user_images
-from deeptutor.services.session.context_builder import _count_model_context_tokens
-from deeptutor.services.session.model_history import replay_history
+from learndeca.capabilities.mastery.history import project_mastery_replay
+from learndeca.capabilities.mastery.memory import MasteryContextBuilder
+from learndeca.services.llm.image_replay import deduplicate_user_images
+from learndeca.services.session.context_builder import _count_model_context_tokens
+from learndeca.services.session.model_history import replay_history
 
 
 def _routed_rows():

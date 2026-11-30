@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "id": "web",
+  "distribution": "learndeca-web",
+  "requires": [
+    "server"
+  ],
+  "optional": [],
+  "paths": [
+    "learndeca_web"
+  ],
+  "capabilities": {},
+  "loops": {},
+  "tools": {},
+  "routes": [],
+  "commands": [],
+  "navigation": [],
+  "services": [],
+  "requirements": [],
+  "executables": []
+}

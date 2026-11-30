@@ -6,8 +6,8 @@ import asyncio
 
 import pytest
 
-from deeptutor.runtime.agentic.client import LLMProviderError, _ProviderOpenAIAdapter
-from deeptutor.services.llm.provider_core.base import LLMResponse
+from learndeca.runtime.agentic.client import LLMProviderError, _ProviderOpenAIAdapter
+from learndeca.services.llm.provider_core.base import LLMResponse
 
 
 async def make_stream(provider):

@@ -1,7 +1,7 @@
 """API tests for the in-app EduHub skill browser endpoints.
 
 ``GET /api/skills/hub/catalog`` and ``/hub/detail`` proxy a hub's public
-catalog so the web panel can render it in DeepTutor's own UI (no iframe, no
+catalog so the web panel can render it in Learn DECA's own UI (no iframe, no
 login). The hub provider is mocked over an ``httpx`` transport.
 """
 
@@ -23,8 +23,8 @@ pytestmark = pytest.mark.skipif(
     FastAPI is None or TestClient is None, reason="fastapi not installed"
 )
 
-from deeptutor.services.skill import hub as hub_module
-from deeptutor.services.skill.hub import ClawHubProvider
+from learndeca.services.skill import hub as hub_module
+from learndeca.services.skill.hub import ClawHubProvider
 
 
 def _mock_provider() -> ClawHubProvider:
@@ -42,7 +42,7 @@ def _mock_provider() -> ClawHubProvider:
                             "version": "1.0.0",
                             "stats": {"downloads": 8, "stars": 2},
                             "owner": {
-                                "displayName": "DeepTutor",
+                                "displayName": "Learn DECA",
                                 "htmlUrl": "https://deeptutor.info",
                             },
                         }
@@ -61,7 +61,7 @@ def _mock_provider() -> ClawHubProvider:
                         "tags": ["tutor"],
                         "stats": {"downloads": 8, "stars": 2},
                     },
-                    "owner": {"displayName": "DeepTutor", "htmlUrl": "https://deeptutor.info"},
+                    "owner": {"displayName": "Learn DECA", "htmlUrl": "https://deeptutor.info"},
                     "distTags": {"latest": "1.0.0"},
                 },
             )
@@ -75,7 +75,7 @@ def _mock_provider() -> ClawHubProvider:
 
 
 def _build_app() -> FastAPI:
-    router = importlib.import_module("deeptutor.api.routers.skills").router
+    router = importlib.import_module("learndeca.api.routers.skills").router
     app = FastAPI()
     app.include_router(router, prefix="/api/skills")
     return app
@@ -92,7 +92,7 @@ def test_hub_catalog_endpoint(monkeypatch: pytest.MonkeyPatch) -> None:
     row = data["skills"][0]
     assert row["slug"] == "socratic-tutor"
     assert row["downloads"] == 8 and row["stars"] == 2
-    assert row["owner"] == "DeepTutor"
+    assert row["owner"] == "Learn DECA"
 
 
 def test_hub_detail_endpoint(monkeypatch: pytest.MonkeyPatch) -> None:

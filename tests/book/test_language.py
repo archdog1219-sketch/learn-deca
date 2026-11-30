@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from deeptutor.book.language import resolve_book_language
+from learndeca.book.language import resolve_book_language
 
 
 @pytest.mark.parametrize(

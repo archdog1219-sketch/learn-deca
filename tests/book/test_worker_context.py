@@ -13,7 +13,7 @@ import asyncio
 
 import pytest
 
-from deeptutor.services.llm.config import (
+from learndeca.services.llm.config import (
     _SCOPED_LLM_CONFIG,
     set_scoped_llm_config,
 )
@@ -58,7 +58,7 @@ def test_the_worker_actually_clears_it() -> None:
     """Guards the call site, not just the mechanism."""
     import inspect
 
-    from deeptutor.book.engine import BookEngine
+    from learndeca.book.engine import BookEngine
 
     # ``_worker_loop`` only opens the data-activity scope and delegates; the
     # clear itself lives in the body it wraps.

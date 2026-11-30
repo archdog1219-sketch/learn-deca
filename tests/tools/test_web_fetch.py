@@ -8,7 +8,7 @@ import socket
 
 import pytest
 
-from deeptutor.tools.web_fetch import (
+from learndeca.tools.web_fetch import (
     DEFAULT_MAX_CHARS,
     FetchOutcome,
     _extract_readable,
@@ -24,9 +24,9 @@ def _isolated_fetch_backend(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> 
     """Keep backend resolution off the machine state: no deployment env
     override and a throwaway settings dir, so ``backend=None`` always
     resolves to local regardless of the real user settings."""
-    from deeptutor.services.config import runtime_settings
+    from learndeca.services.config import runtime_settings
 
-    monkeypatch.delenv("DEEPTUTOR_FETCH_BACKEND", raising=False)
+    monkeypatch.delenv("LEARNDECA_FETCH_BACKEND", raising=False)
     settings_dir = tmp_path / "settings"
     settings_dir.mkdir(parents=True)
     monkeypatch.setattr(runtime_settings, "_global_settings_dir", lambda: settings_dir)

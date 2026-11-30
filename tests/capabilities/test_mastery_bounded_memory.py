@@ -7,25 +7,25 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
-from deeptutor.capabilities.mastery.history import project_mastery_replay
-from deeptutor.capabilities.mastery.memory import MasteryContextBuilder
-from deeptutor.services.session.context_builder import (
+from learndeca.capabilities.mastery.history import project_mastery_replay
+from learndeca.capabilities.mastery.memory import MasteryContextBuilder
+from learndeca.services.session.context_builder import (
     ContextBuilder,
     _ContextSummaryAgent,
     count_tokens,
 )
-from deeptutor.services.session.model_history import normalize_model_turn
+from learndeca.services.session.model_history import normalize_model_turn
 
 
 @pytest.fixture(autouse=True)
 def isolated_agent_settings(monkeypatch):
     # The provider is stubbed below; no installation-local settings are needed.
-    monkeypatch.setattr("deeptutor.agents.base_agent.get_agent_params", lambda _module: {})
+    monkeypatch.setattr("learndeca.agents.base_agent.get_agent_params", lambda _module: {})
 
 
 @pytest.fixture(autouse=True)
 def fresh_truncation_backoff():
-    from deeptutor.capabilities.mastery import memory as memory_module
+    from learndeca.capabilities.mastery import memory as memory_module
 
     memory_module._truncation_backoff.clear()
     yield
@@ -247,8 +247,8 @@ async def test_complete_json_near_budget_is_not_cut_as_an_incomplete_sentence(mo
 
 @pytest.mark.asyncio
 async def test_provider_truncated_memory_never_advances_watermark_even_if_json_parses(monkeypatch):
-    from deeptutor.capabilities.mastery.memory import archive_id
-    from deeptutor.services.session.model_history import history_groups
+    from learndeca.capabilities.mastery.memory import archive_id
+    from learndeca.services.session.model_history import history_groups
 
     async def stream(_self, **kwargs):
         kwargs["outcome"].finish_reason = "max_tokens"
@@ -288,8 +288,8 @@ async def test_complete_memory_still_has_a_hard_retained_size_limit(monkeypatch)
 
 
 def test_native_manifest_is_not_duplicated_but_deferred_discovery_and_kb_note_survive():
-    from deeptutor.capabilities.mastery.pipeline import MasteryPromptAssembler
-    from deeptutor.core.context import UnifiedContext
+    from learndeca.capabilities.mastery.pipeline import MasteryPromptAssembler
+    from learndeca.core.context import UnifiedContext
 
     assembler = MasteryPromptAssembler(prompts={}, language="hu")
     kwargs = dict(
@@ -308,7 +308,7 @@ def test_native_manifest_is_not_duplicated_but_deferred_discovery_and_kb_note_su
 
 
 def test_turn_factory_uses_tutoring_memory_only_for_tutoring():
-    from deeptutor.services.session.turns.context_assembler import TurnContextAssembler
+    from learndeca.services.session.turns.context_assembler import TurnContextAssembler
 
     assembler = TurnContextAssembler()
     assembler.store = MagicMock()
@@ -318,8 +318,8 @@ def test_turn_factory_uses_tutoring_memory_only_for_tutoring():
 
 @pytest.mark.asyncio
 async def test_actual_store_recall_does_not_expose_sibling_branch(tmp_path):
-    from deeptutor.services.session.sqlite_store import SQLiteSessionStore
-    from deeptutor.tools.builtin import ReadSourceTool
+    from learndeca.services.session.sqlite_store import SQLiteSessionStore
+    from learndeca.tools.builtin import ReadSourceTool
 
     store = SQLiteSessionStore(db_path=tmp_path / "history.db")
     session = await store.create_session()
@@ -365,8 +365,8 @@ async def test_one_oversized_exchange_uses_exact_recall_without_cutting_tool_pai
 
 @pytest.mark.asyncio
 async def test_trailing_memory_snapshot_counts_toward_tutoring_budget():
-    from deeptutor.services.session.context_builder import _count_model_context_tokens
-    from deeptutor.services.session.model_history import summary_snapshot
+    from learndeca.services.session.context_builder import _count_model_context_tokens
+    from learndeca.services.session.model_history import summary_snapshot
 
     rows = records(n=2, padding=1)
     summary = memory(["hs-tutor-2"])
@@ -392,8 +392,8 @@ async def test_reasoning_allowance_does_not_replace_the_retained_memory_budget(
     monkeypatch, configured_limit, saved
 ):
     """A 4k combined reasoning/output cap repeatedly cut off live JSON memory."""
-    from deeptutor.capabilities.mastery.memory import archive_id
-    from deeptutor.services.session.model_history import history_groups
+    from learndeca.capabilities.mastery.memory import archive_id
+    from learndeca.services.session.model_history import history_groups
 
     async def stream(_self, **kwargs):
         kwargs["outcome"].finish_reason = "stop" if kwargs["max_tokens"] >= 5000 else "max_tokens"
@@ -415,8 +415,8 @@ async def test_reasoning_allowance_does_not_replace_the_retained_memory_budget(
 
 
 def _truncating_stream(monkeypatch, calls, *, truncate=lambda kwargs: True):
-    from deeptutor.capabilities.mastery.memory import archive_id
-    from deeptutor.services.session.model_history import history_groups
+    from learndeca.capabilities.mastery.memory import archive_id
+    from learndeca.services.session.model_history import history_groups
 
     async def stream(_self, **kwargs):
         calls.append(kwargs["max_tokens"])
@@ -475,7 +475,7 @@ async def test_raising_the_output_limit_retries_without_waiting_out_the_backoff(
 
 @pytest.mark.asyncio
 async def test_the_backoff_expires(monkeypatch):
-    import deeptutor.capabilities.mastery.memory as memory_module
+    import learndeca.capabilities.mastery.memory as memory_module
 
     calls = []
     holder = _truncating_stream(monkeypatch, calls)
@@ -545,8 +545,8 @@ async def test_failed_memory_retries_stay_within_the_history_plan_as_the_session
 
 @pytest.mark.asyncio
 async def test_a_long_backlog_is_folded_in_bounded_steps(monkeypatch):
-    from deeptutor.capabilities.mastery.memory import archive_id
-    from deeptutor.services.session.model_history import history_groups
+    from learndeca.capabilities.mastery.memory import archive_id
+    from learndeca.services.session.model_history import history_groups
 
     covered = []
 
@@ -603,8 +603,8 @@ async def test_an_oldest_exchange_over_the_plan_sends_no_memory_call(monkeypatch
 @pytest.mark.asyncio
 async def test_the_memory_request_counts_prior_memory_and_instructions(monkeypatch):
     """#2510 review: two exchanges fit the plan, but not with the memory around them."""
-    from deeptutor.capabilities.mastery.memory import archive_id
-    from deeptutor.services.session.model_history import history_groups
+    from learndeca.capabilities.mastery.memory import archive_id
+    from learndeca.services.session.model_history import history_groups
 
     calls = []
 

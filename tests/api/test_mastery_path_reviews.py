@@ -2,8 +2,8 @@
 
 import time
 
-from deeptutor.api.routers.mastery_path import _review_queue
-from deeptutor.learning.models import (
+from learndeca.api.routers.mastery_path import _review_queue
+from learndeca.learning.models import (
     KnowledgePoint,
     KnowledgeType,
     LearningModule,

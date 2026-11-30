@@ -138,7 +138,7 @@ export default function CalendarPage() {
     const timer = setInterval(() => setNow(new Date()), 30_000)
     setPermission(typeof Notification === 'undefined' ? 'unsupported' : Notification.permission)
     try {
-      const prefs = JSON.parse(browserStorage.readRaw('local', 'deeptutor.calendar.preferences') ?? 'null')
+      const prefs = JSON.parse(browserStorage.readRaw('local', 'learndeca.calendar.preferences') ?? 'null')
       if (prefs) {
         if (['day', 'week', 'month', 'agenda'].includes(prefs.view)) setView(prefs.view)
         if (prefs.layers) setToggles({ ...DEFAULT_LAYERS, ...prefs.layers })
@@ -148,7 +148,7 @@ export default function CalendarPage() {
   }, [])
   useEffect(() => {
     browserStorage.writeRaw('local',
-      'deeptutor.calendar.preferences',
+      'learndeca.calendar.preferences',
       JSON.stringify({ view, layers: toggles })
     )
   }, [view, toggles])

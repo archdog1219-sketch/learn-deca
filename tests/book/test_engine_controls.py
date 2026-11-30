@@ -1,7 +1,7 @@
 from __future__ import annotations
 
-from deeptutor.book.engine import BookEngine
-from deeptutor.book.models import (
+from learndeca.book.engine import BookEngine
+from learndeca.book.models import (
     Block,
     BlockStatus,
     BlockType,

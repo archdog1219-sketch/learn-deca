@@ -6,12 +6,12 @@ from fastapi import Depends, FastAPI
 from fastapi.testclient import TestClient
 import pytest
 
-from deeptutor.api.routers import auth as auth_router
-from deeptutor.api.routers import book as book_router
-from deeptutor.book.models import Block, BlockStatus, BlockType, Book, Page, PageStatus
-from deeptutor.book.storage import BookStorage
-from deeptutor.multi_user.book_permission import BookPermission
-from deeptutor.services.auth import TokenPayload
+from learndeca.api.routers import auth as auth_router
+from learndeca.api.routers import book as book_router
+from learndeca.book.models import Block, BlockStatus, BlockType, Book, Page, PageStatus
+from learndeca.book.storage import BookStorage
+from learndeca.multi_user.book_permission import BookPermission
+from learndeca.services.auth import TokenPayload
 
 
 def _headers(token: str) -> dict[str, str]:
@@ -20,13 +20,13 @@ def _headers(token: str) -> dict[str, str]:
 
 @pytest.fixture
 def shared_env(tmp_path, monkeypatch):
-    from deeptutor.book import engine as engine_module
-    from deeptutor.book import storage as storage_module
-    from deeptutor.multi_user import audit, grants, identity, paths
-    from deeptutor.multi_user.grants import learner_grant, save_grant
-    from deeptutor.multi_user.identity import save_user, set_book_permission
-    from deeptutor.multi_user.paths import get_admin_path_service
-    from deeptutor.services import auth as auth_service
+    from learndeca.book import engine as engine_module
+    from learndeca.book import storage as storage_module
+    from learndeca.multi_user import audit, grants, identity, paths
+    from learndeca.multi_user.grants import learner_grant, save_grant
+    from learndeca.multi_user.identity import save_user, set_book_permission
+    from learndeca.multi_user.paths import get_admin_path_service
+    from learndeca.services import auth as auth_service
 
     admin_root = (tmp_path / "data").resolve()
     system_root = admin_root / "system"
@@ -314,8 +314,8 @@ def test_shared_capabilities_are_returned_in_list_and_detail(shared_env) -> None
 
 
 def test_admin_delete_cleans_explicit_book_permissions(shared_env) -> None:
-    from deeptutor.multi_user.book_permission import normalize_book_permission
-    from deeptutor.multi_user.identity import get_user
+    from learndeca.multi_user.book_permission import normalize_book_permission
+    from learndeca.multi_user.identity import get_user
 
     client, canonical = shared_env
     response = client.delete(

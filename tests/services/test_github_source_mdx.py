@@ -13,9 +13,9 @@ import asyncio
 from dataclasses import dataclass
 from pathlib import Path
 
-from deeptutor.services.github_source import sync as sync_module
-from deeptutor.services.github_source.client import FileChange
-from deeptutor.services.rag.file_routing import DocumentType, FileTypeRouter
+from learndeca.services.github_source import sync as sync_module
+from learndeca.services.github_source.client import FileChange
+from learndeca.services.rag.file_routing import DocumentType, FileTypeRouter
 
 
 @dataclass

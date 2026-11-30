@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import pytest
 
-from deeptutor.services.llm.provider_core.sdk_bridge import (
+from learndeca.services.llm.provider_core.sdk_bridge import (
     _consume_messages,
     _error_detail,
     _result_detail,

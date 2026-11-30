@@ -4,8 +4,8 @@ import json
 
 import pytest
 
-from deeptutor.sat.llm import ClaudeUnavailable
-from deeptutor.sat.subscriptions import call_codex_cli, call_grok_cli
+from learndeca.sat.llm import ClaudeUnavailable
+from learndeca.sat.subscriptions import call_codex_cli, call_grok_cli
 
 PNG = b"\x89PNG\r\n\x1a\n" + b"0" * 16
 MSGS = [{"role": "user", "content": "Hello?"}]
@@ -131,7 +131,7 @@ async def test_grok_failures_become_clear_reasons(out, code, err, reason):
 
 # ---- the app's own calls use them when the student picks a subscription ---------------------------------------------
 
-from deeptutor.sat.llm import Routing, SatTask, complete  # noqa: E402
+from learndeca.sat.llm import Routing, SatTask, complete  # noqa: E402
 
 
 class _Usage:

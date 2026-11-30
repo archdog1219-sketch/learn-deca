@@ -2,8 +2,8 @@
 
 import pytest
 
-from deeptutor.learning.models import InteractionStatus
-from deeptutor.learning.service import MasteryInteractionError
+from learndeca.learning.models import InteractionStatus
+from learndeca.learning.service import MasteryInteractionError
 from tests.capabilities.test_mastery_question_groups import group, leaf
 
 pytest_plugins = ["tests.capabilities.test_mastery_question_groups"]
@@ -12,14 +12,14 @@ pytest_plugins = ["tests.capabilities.test_mastery_question_groups"]
 @pytest.mark.asyncio
 @pytest.mark.parametrize("result,quality", [("partial", 0.5), ("incorrect", 0.0)])
 async def test_qualitative_bank_preserves_typed_result(monkeypatch, result, quality):
-    from deeptutor.capabilities.mastery.tools import _sync_qualitative_to_question_bank
+    from learndeca.capabilities.mastery.tools import _sync_qualitative_to_question_bank
 
     captured = []
 
     async def record(value):
         captured.append(value)
 
-    monkeypatch.setattr("deeptutor.learning.assessment.record_assessment", record)
+    monkeypatch.setattr("learndeca.learning.assessment.record_assessment", record)
     await _sync_qualitative_to_question_bank(
         path_id="p",
         session_id="s",
@@ -37,8 +37,8 @@ async def test_qualitative_bank_preserves_typed_result(monkeypatch, result, qual
 
 @pytest.mark.parametrize("grouped", [False, True])
 def test_loop_seed_preserves_partial_and_clarification_receipts(grouped):
-    from deeptutor.capabilities.mastery.loop import MasteryLoopCapability
-    from deeptutor.core.context import UnifiedContext
+    from learndeca.capabilities.mastery.loop import MasteryLoopCapability
+    from learndeca.core.context import UnifiedContext
 
     receipt = {
         "question_id": "q1",
@@ -67,7 +67,7 @@ def test_loop_seed_preserves_partial_and_clarification_receipts(grouped):
 
 @pytest.mark.asyncio
 async def test_corrected_key_does_not_inherit_old_aliases(service, monkeypatch):
-    from deeptutor.learning import semantic_assessment as semantic
+    from learndeca.learning import semantic_assessment as semantic
 
     question = leaf(expected="alpha")
     question.accepted_answers = ["alpha", "first letter"]
@@ -97,7 +97,7 @@ async def test_corrected_key_does_not_inherit_old_aliases(service, monkeypatch):
 async def test_challenged_group_grade_reassesses_saved_answer_and_repairs_all_receipts(
     service, monkeypatch
 ):
-    from deeptutor.learning import semantic_assessment as semantic
+    from learndeca.learning import semantic_assessment as semantic
 
     service.register_question("p", group())
     # Historical lexical judgment incorrectly rejected a correct explanation.
@@ -135,7 +135,7 @@ async def test_challenged_group_grade_reassesses_saved_answer_and_repairs_all_re
 
 @pytest.mark.asyncio
 async def test_paraphrase_is_semantic_and_replay_is_free(service, monkeypatch):
-    from deeptutor.learning import semantic_assessment as semantic
+    from learndeca.learning import semantic_assessment as semantic
 
     calls = []
 
@@ -161,7 +161,7 @@ async def test_paraphrase_is_semantic_and_replay_is_free(service, monkeypatch):
 
 @pytest.mark.asyncio
 async def test_uncertain_group_keeps_only_unfinished_leaf_revisable(service, monkeypatch):
-    from deeptutor.learning import semantic_assessment as semantic
+    from learndeca.learning import semantic_assessment as semantic
 
     async def judge(config, items):
         return {
@@ -191,7 +191,7 @@ async def test_uncertain_group_keeps_only_unfinished_leaf_revisable(service, mon
 
 @pytest.mark.asyncio
 async def test_provider_failure_does_not_save_wrong_answer(service, monkeypatch):
-    from deeptutor.learning import semantic_assessment as semantic
+    from learndeca.learning import semantic_assessment as semantic
 
     async def judge(config, items):
         raise semantic.AssessmentUnavailable("Retry connection")
@@ -205,7 +205,7 @@ async def test_provider_failure_does_not_save_wrong_answer(service, monkeypatch)
 
 @pytest.mark.asyncio
 async def test_partial_has_own_evidence_without_error_record(service, monkeypatch):
-    from deeptutor.learning import semantic_assessment as semantic
+    from learndeca.learning import semantic_assessment as semantic
 
     async def judge(config, items):
         return {
@@ -230,7 +230,7 @@ async def test_partial_has_own_evidence_without_error_record(service, monkeypatc
 
 @pytest.mark.asyncio
 async def test_changed_contract_while_judging_cannot_commit(service, monkeypatch):
-    from deeptutor.learning import semantic_assessment as semantic
+    from learndeca.learning import semantic_assessment as semantic
 
     async def judge(config, items):
         def change(tx):
@@ -250,8 +250,8 @@ async def test_changed_contract_while_judging_cannot_commit(service, monkeypatch
 
 @pytest.mark.asyncio
 async def test_permission_rechecked_after_judgment(service, monkeypatch):
-    from deeptutor.learning import lesson_evidence
-    from deeptutor.learning import semantic_assessment as semantic
+    from learndeca.learning import lesson_evidence
+    from learndeca.learning import semantic_assessment as semantic
 
     allowed = True
 
@@ -274,7 +274,7 @@ async def test_permission_rechecked_after_judgment(service, monkeypatch):
 
 @pytest.mark.asyncio
 async def test_single_uncertain_answer_revises_without_reopening_lifecycle(service, monkeypatch):
-    from deeptutor.learning import semantic_assessment as semantic
+    from learndeca.learning import semantic_assessment as semantic
 
     async def judge(config, items):
         return {
@@ -300,7 +300,7 @@ async def test_single_uncertain_answer_revises_without_reopening_lifecycle(servi
 
 @pytest.mark.asyncio
 async def test_negation_is_not_a_lexical_fast_pass(service, monkeypatch):
-    from deeptutor.learning import semantic_assessment as semantic
+    from learndeca.learning import semantic_assessment as semantic
 
     async def judge(config, items):
         assert items[0]["answer"] == "not alpha"
@@ -321,9 +321,9 @@ async def test_negation_is_not_a_lexical_fast_pass(service, monkeypatch):
 
 @pytest.mark.asyncio
 async def test_qualitative_grades_actual_explanation_not_passed_flag(service, monkeypatch):
-    from deeptutor.capabilities.mastery import tools
-    from deeptutor.learning import semantic_assessment as semantic
-    from deeptutor.learning.models import KnowledgeType
+    from learndeca.capabilities.mastery import tools
+    from learndeca.learning import semantic_assessment as semantic
+    from learndeca.learning.models import KnowledgeType
 
     def concept(tx):
         tx.progress.modules[0].knowledge_points[0].type = KnowledgeType.CONCEPT
@@ -359,8 +359,8 @@ async def test_qualitative_grades_actual_explanation_not_passed_flag(service, mo
 async def test_partial_packet_binds_only_exact_question_and_rejects_forged_original(
     service, monkeypatch
 ):
-    from deeptutor.learning import lesson_evidence
-    from deeptutor.learning import semantic_assessment as semantic
+    from learndeca.learning import lesson_evidence
+    from learndeca.learning import semantic_assessment as semantic
 
     progress = service.store.load("p")
     progress.lesson_evidence["kp1"] = {
@@ -395,8 +395,8 @@ async def test_partial_packet_binds_only_exact_question_and_rejects_forged_origi
 
 @pytest.mark.asyncio
 async def test_question_support_must_quote_real_evidence(service, monkeypatch):
-    from deeptutor.learning import lesson_evidence
-    from deeptutor.learning import semantic_assessment as semantic
+    from learndeca.learning import lesson_evidence
+    from learndeca.learning import semantic_assessment as semantic
 
     progress = service.store.load("p")
     progress.lesson_evidence["kp1"] = {"sources": [{"ref": {}, "text": "unrelated material"}]}
@@ -412,8 +412,8 @@ async def test_question_support_must_quote_real_evidence(service, monkeypatch):
 
 @pytest.mark.asyncio
 async def test_question_support_retries_a_mismatched_quote(service, monkeypatch):
-    from deeptutor.learning import lesson_evidence
-    from deeptutor.learning import semantic_assessment as semantic
+    from learndeca.learning import lesson_evidence
+    from learndeca.learning import semantic_assessment as semantic
 
     progress = service.store.load("p")
     source = "alpha is the first letter"
@@ -451,8 +451,8 @@ async def test_restated_correct_question_is_refused_without_spending_a_request(
     That is not fresh evidence, so ``bind_questions`` refuses the restatement
     before the bounded source request is even attempted.
     """
-    from deeptutor.learning import lesson_evidence
-    from deeptutor.learning import semantic_assessment as semantic
+    from learndeca.learning import lesson_evidence
+    from learndeca.learning import semantic_assessment as semantic
 
     progress = service.store.load("p")
     progress.lesson_evidence["kp1"] = _source_packet("alpha is the first letter")
@@ -483,8 +483,8 @@ async def test_restated_correct_question_is_refused_without_spending_a_request(
 
 @pytest.mark.asyncio
 async def test_distinct_question_on_the_same_objective_is_not_refused(service, monkeypatch):
-    from deeptutor.learning import lesson_evidence
-    from deeptutor.learning import semantic_assessment as semantic
+    from learndeca.learning import lesson_evidence
+    from learndeca.learning import semantic_assessment as semantic
 
     progress = service.store.load("p")
     progress.lesson_evidence["kp1"] = _source_packet("alpha and beta are letters")
@@ -507,8 +507,8 @@ async def test_distinct_question_on_the_same_objective_is_not_refused(service, m
 
 @pytest.mark.asyncio
 async def test_same_answer_key_with_a_different_stem_is_not_refused(service, monkeypatch):
-    from deeptutor.learning import lesson_evidence
-    from deeptutor.learning import semantic_assessment as semantic
+    from learndeca.learning import lesson_evidence
+    from learndeca.learning import semantic_assessment as semantic
 
     progress = service.store.load("p")
     progress.lesson_evidence["kp1"] = _source_packet("alpha is the first letter")
@@ -552,8 +552,8 @@ async def test_same_answer_key_with_a_different_stem_is_not_refused(service, mon
 async def test_faithful_citation_tolerates_formatting_only_differences(
     service, monkeypatch, source_text, quote
 ):
-    from deeptutor.learning import lesson_evidence
-    from deeptutor.learning import semantic_assessment as semantic
+    from learndeca.learning import lesson_evidence
+    from learndeca.learning import semantic_assessment as semantic
 
     progress = service.store.load("p")
     progress.lesson_evidence["kp1"] = {"sources": [{"ref": {}, "text": source_text}]}
@@ -576,8 +576,8 @@ async def test_faithful_citation_tolerates_formatting_only_differences(
 
 @pytest.mark.asyncio
 async def test_whitespace_only_quote_still_rejected_after_normalization(service, monkeypatch):
-    from deeptutor.learning import lesson_evidence
-    from deeptutor.learning import semantic_assessment as semantic
+    from learndeca.learning import lesson_evidence
+    from learndeca.learning import semantic_assessment as semantic
 
     progress = service.store.load("p")
     progress.lesson_evidence["kp1"] = {"sources": [{"ref": {}, "text": "alpha and beta"}]}
@@ -593,8 +593,8 @@ async def test_whitespace_only_quote_still_rejected_after_normalization(service,
 
 @pytest.mark.asyncio
 async def test_group_source_binding_is_one_call_with_individual_contracts(service, monkeypatch):
-    from deeptutor.learning import lesson_evidence
-    from deeptutor.learning import semantic_assessment as semantic
+    from learndeca.learning import lesson_evidence
+    from learndeca.learning import semantic_assessment as semantic
 
     progress = service.store.load("p")
     packet = {"sources": [{"ref": {}, "text": "alpha and beta are letters"}]}
@@ -630,10 +630,10 @@ async def test_group_source_binding_is_one_call_with_individual_contracts(servic
 async def test_source_assessment_sends_pixels_with_no_silent_fallback(monkeypatch):
     from contextlib import nullcontext
 
-    from deeptutor.learning import lesson_evidence
-    from deeptutor.learning import semantic_assessment as semantic
-    from deeptutor.services.llm import factory
-    from deeptutor.services.workspace import knowledge
+    from learndeca.learning import lesson_evidence
+    from learndeca.learning import semantic_assessment as semantic
+    from learndeca.services.llm import factory
+    from learndeca.services.workspace import knowledge
 
     source = {"ref": {"kb_ref": "test-kb"}}
     image = {
@@ -666,8 +666,8 @@ async def test_group_visual_assessment_budgets_unique_pixels_and_retains_source_
     from copy import deepcopy
     import json
 
-    from deeptutor.learning import semantic_assessment as semantic
-    from deeptutor.services.llm import factory
+    from learndeca.learning import semantic_assessment as semantic
+    from learndeca.services.llm import factory
 
     items = [
         {
@@ -731,9 +731,9 @@ async def test_group_visual_assessment_budgets_unique_pixels_and_retains_source_
 
 @pytest.mark.asyncio
 async def test_scoped_group_clarification_resume_and_exactly_once_credit(service, monkeypatch):
-    from deeptutor.learning import lesson_evidence
-    from deeptutor.learning import semantic_assessment as semantic
-    from deeptutor.learning.pending import public_pending_question
+    from learndeca.learning import lesson_evidence
+    from learndeca.learning import semantic_assessment as semantic
+    from learndeca.learning.pending import public_pending_question
 
     packet = {
         "id": "scoped-source",
@@ -817,8 +817,8 @@ async def test_scoped_group_clarification_resume_and_exactly_once_credit(service
 async def test_citation_normalization_does_not_accept_changed_math_or_words(
     service, monkeypatch, source_text, quote
 ):
-    from deeptutor.learning import lesson_evidence
-    from deeptutor.learning import semantic_assessment as semantic
+    from learndeca.learning import lesson_evidence
+    from learndeca.learning import semantic_assessment as semantic
 
     progress = service.store.load("p")
     progress.lesson_evidence["kp1"] = {"sources": [{"ref": {}, "text": source_text}]}
@@ -833,7 +833,7 @@ async def test_citation_normalization_does_not_accept_changed_math_or_words(
 
 
 def test_same_answer_does_not_make_different_math_a_duplicate():
-    from deeptutor.learning import semantic_assessment as semantic
+    from learndeca.learning import semantic_assessment as semantic
 
     prior = leaf(expected="4")
     prior.prompt = "What is 2+2?"
@@ -844,7 +844,7 @@ def test_same_answer_does_not_make_different_math_a_duplicate():
 
 
 def test_repeated_prompt_on_another_objective_or_source_is_allowed():
-    from deeptutor.learning import semantic_assessment as semantic
+    from learndeca.learning import semantic_assessment as semantic
 
     prior = leaf(expected="4")
     prior.source_evidence = _source_packet("First exercise")
@@ -858,8 +858,8 @@ def test_repeated_prompt_on_another_objective_or_source_is_allowed():
 
 @pytest.mark.asyncio
 async def test_review_stage_can_repeat_an_answered_question(service, monkeypatch):
-    from deeptutor.learning import lesson_evidence
-    from deeptutor.learning import semantic_assessment as semantic
+    from learndeca.learning import lesson_evidence
+    from learndeca.learning import semantic_assessment as semantic
 
     progress = service.store.load("p")
     progress.current_stage = "review"
@@ -882,9 +882,9 @@ async def test_review_stage_can_repeat_an_answered_question(service, monkeypatch
 
 @pytest.mark.asyncio
 async def test_qualitative_reference_survives_grading_persistence_and_replay(service, monkeypatch):
-    from deeptutor.capabilities.mastery import tools
-    from deeptutor.learning import semantic_assessment as semantic
-    from deeptutor.learning.models import KnowledgeType
+    from learndeca.capabilities.mastery import tools
+    from learndeca.learning import semantic_assessment as semantic
+    from learndeca.learning.models import KnowledgeType
 
     def concept(tx):
         tx.progress.modules[0].knowledge_points[0].type = KnowledgeType.CONCEPT
@@ -915,7 +915,7 @@ async def test_qualitative_reference_survives_grading_persistence_and_replay(ser
     async def record(value):
         captured.append(value)
 
-    monkeypatch.setattr("deeptutor.learning.assessment.record_assessment", record)
+    monkeypatch.setattr("learndeca.learning.assessment.record_assessment", record)
     kwargs = dict(
         _mastery_path_id="p",
         knowledge_point_id="kp1",
@@ -936,7 +936,7 @@ async def test_qualitative_reference_survives_grading_persistence_and_replay(ser
 
 @pytest.mark.asyncio
 async def test_final_qualitative_grade_without_reference_is_not_saved(monkeypatch):
-    from deeptutor.learning import semantic_assessment as semantic
+    from learndeca.learning import semantic_assessment as semantic
 
     async def request(*args, **kwargs):
         return {

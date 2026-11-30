@@ -7,7 +7,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from deeptutor.services.llm.provider_core.sdk_bridge import _consume_messages
+from learndeca.services.llm.provider_core.sdk_bridge import _consume_messages
 
 USAGE = {
     "input_tokens": 10,
@@ -48,7 +48,7 @@ async def test_tool_handoff_retains_usage_from_the_existing_interrupt_drain():
 
     tool = {
         "content": [
-            {"type": "tool_use", "id": "call-1", "name": "mcp__deeptutor__lookup", "input": {}}
+            {"type": "tool_use", "id": "call-1", "name": "mcp__learndeca__lookup", "input": {}}
         ]
     }
     result = {"type": "result", "result": "interrupted", "usage": USAGE}
@@ -92,7 +92,7 @@ async def test_handoff_without_an_owned_drain_does_not_read_ahead_for_usage():
     async def stream():
         yield {
             "content": [
-                {"type": "tool_use", "id": "call-1", "name": "mcp__deeptutor__lookup", "input": {}}
+                {"type": "tool_use", "id": "call-1", "name": "mcp__learndeca__lookup", "input": {}}
             ]
         }
         raise AssertionError("Do not add an unowned read just to obtain accounting")
@@ -110,7 +110,7 @@ async def test_cancellation_during_interrupt_drain_propagates():
     async def stream():
         yield {
             "content": [
-                {"type": "tool_use", "id": "call-1", "name": "mcp__deeptutor__lookup", "input": {}}
+                {"type": "tool_use", "id": "call-1", "name": "mcp__learndeca__lookup", "input": {}}
             ]
         }
         raise asyncio.CancelledError
@@ -121,7 +121,7 @@ async def test_cancellation_during_interrupt_drain_propagates():
 
 @pytest.mark.asyncio
 async def test_usage_reaches_the_shared_openai_shaped_stream():
-    from deeptutor.runtime.agentic.client import _ProviderOpenAIAdapter
+    from learndeca.runtime.agentic.client import _ProviderOpenAIAdapter
 
     class Provider:
         async def chat_stream(self, **kwargs):

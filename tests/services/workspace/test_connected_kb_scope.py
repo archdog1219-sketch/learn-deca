@@ -9,14 +9,14 @@ from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.testclient import TestClient
 import pytest
 
-from deeptutor.api.routers import knowledge as router
-from deeptutor.services.workspace.context import workspace_context
-from deeptutor.services.workspace.knowledge import library_request, library_viewer
+from learndeca.api.routers import knowledge as router
+from learndeca.services.workspace.context import workspace_context
+from learndeca.services.workspace.knowledge import library_request, library_viewer
 from tests.services.workspace.test_data_scope import account as account
 
 
 def test_library_connect_request_uses_viewer_workspace(account, tmp_path, monkeypatch):
-    from deeptutor.api.routers.auth import _install_request_workspace
+    from learndeca.api.routers.auth import _install_request_workspace
 
     workspace_id = account.create_workspace("Study")["workspace_id"]
     vault = tmp_path / "vault"
@@ -125,7 +125,7 @@ async def test_connect_without_library_viewer_keeps_existing_scope(account, tmp_
 
 @pytest.mark.asyncio
 async def test_connect_does_not_reuse_a_moved_knowledge_id(account, tmp_path, monkeypatch):
-    from deeptutor.multi_user.paths import get_account_path_service
+    from learndeca.multi_user.paths import get_account_path_service
 
     workspace_id = account.create_workspace("Study")["workspace_id"]
     vault = tmp_path / "vault"
@@ -152,10 +152,10 @@ async def test_connect_does_not_reuse_a_moved_knowledge_id(account, tmp_path, mo
 
 @pytest.mark.asyncio
 async def test_other_connected_routes_register_in_viewing_workspace(account, tmp_path, monkeypatch):
-    from deeptutor.services.rag.pipelines.ima import probe as ima_probe
-    from deeptutor.services.rag.pipelines.kiwix import client as kiwix_client
-    from deeptutor.services.rag.pipelines.lightrag_server import probe as lightrag_probe
-    from deeptutor.services.rag.pipelines.weknora import probe as weknora_probe
+    from learndeca.services.rag.pipelines.ima import probe as ima_probe
+    from learndeca.services.rag.pipelines.kiwix import client as kiwix_client
+    from learndeca.services.rag.pipelines.lightrag_server import probe as lightrag_probe
+    from learndeca.services.rag.pipelines.weknora import probe as weknora_probe
 
     workspace_id = account.create_workspace("Study")["workspace_id"]
     folder = tmp_path / "index"

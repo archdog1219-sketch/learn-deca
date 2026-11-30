@@ -6,14 +6,14 @@ from types import SimpleNamespace
 
 import pytest
 
-from deeptutor.agents.base_agent import BaseAgent
-from deeptutor.book import generation_context as context
+from learndeca.agents.base_agent import BaseAgent
+from learndeca.book import generation_context as context
 
 
 @pytest.mark.asyncio
 async def test_agent_and_block_calls_share_frozen_owner_preferences(monkeypatch):
-    from deeptutor.book.agents.ideation_agent import IdeationAgent
-    from deeptutor.book.blocks import _llm_writer as writer
+    from learndeca.book.agents.ideation_agent import IdeationAgent
+    from learndeca.book.blocks import _llm_writer as writer
 
     owner = ContextVar("test_owner", default=("account", "a"))
     prefs = {"a": "Use visual examples", "b": "Use concise German"}
@@ -64,7 +64,7 @@ async def test_agent_and_block_calls_share_frozen_owner_preferences(monkeypatch)
 
 @pytest.mark.asyncio
 async def test_book_agent_preserves_base_positional_arguments(monkeypatch):
-    from deeptutor.book.agents.ideation_agent import IdeationAgent
+    from learndeca.book.agents.ideation_agent import IdeationAgent
 
     monkeypatch.setattr(context, "_owner", lambda: ("account", "workspace"))
     monkeypatch.setattr(context, "_instructions", lambda owner: "Use examples")

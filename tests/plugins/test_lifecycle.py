@@ -9,19 +9,19 @@ import zipfile
 
 import pytest
 
-from deeptutor.plugins import lifecycle
-from deeptutor.plugins.lifecycle import (
+from learndeca.plugins import lifecycle
+from learndeca.plugins.lifecycle import (
     LifecycleResult,
     PluginLifecycleError,
     PluginLifecycleManager,
 )
-from deeptutor.plugins.manifest import parse_manifest
-from deeptutor.plugins.registry import PluginRegistry
+from learndeca.plugins.manifest import parse_manifest
+from learndeca.plugins.registry import PluginRegistry
 
 
 def _raw_manifest(version: str = "1.0.0") -> dict:
     return {
-        "schema_version": "deeptutor.plugin/v1",
+        "schema_version": "learndeca.plugin/v1",
         "id": "org.author.example",
         "name": "Example Plugin",
         "version": version,
@@ -30,7 +30,7 @@ def _raw_manifest(version: str = "1.0.0") -> dict:
         "license": "Apache-2.0",
         "homepage": "https://example.com",
         "source_url": "https://example.com/source",
-        "compatibility": {"deeptutor": ">=1.6,<3", "api": {"tool": "1"}},
+        "compatibility": {"learndeca": ">=1.6,<3", "api": {"tool": "1"}},
         "permissions": {"network": []},
         "dependencies": ["helper==2.0"],
         "extensions": [
@@ -42,7 +42,7 @@ def _raw_manifest(version: str = "1.0.0") -> dict:
 def _wheel(tmp_path: Path, version: str) -> Path:
     path = tmp_path / f"example-plugin-{version}-py3-none-any.whl"
     with zipfile.ZipFile(path, "w") as archive:
-        archive.writestr("example_plugin/deeptutor.plugin.json", json.dumps(_raw_manifest(version)))
+        archive.writestr("example_plugin/learndeca.plugin.json", json.dumps(_raw_manifest(version)))
         archive.writestr(
             "example_plugin-1.dist-info/METADATA", f"Name: example-plugin\nVersion: {version}\n"
         )
@@ -53,7 +53,7 @@ def _manager(tmp_path: Path, *, fail_install: bool = False) -> PluginLifecycleMa
     registry = PluginRegistry(
         state_path=tmp_path / "plugins.json",
         installed_distributions=[],
-        deeptutor_version="1.6.0",
+        learndeca_version="1.6.0",
     )
 
     def runner(argv: list[str], *, env=None) -> tuple[int, str]:
@@ -62,7 +62,7 @@ def _manager(tmp_path: Path, *, fail_install: bool = False) -> PluginLifecycleMa
         if argv[1:3] == ["-m", "venv"]:
             import sys
 
-            from deeptutor.plugins.lifecycle import _venv_python
+            from learndeca.plugins.lifecycle import _venv_python
 
             # Lay the fake venv out the way this platform's venv does, since
             # the installer looks for Scripts/ and Lib/ on Windows.
@@ -166,9 +166,9 @@ def test_install_env_keeps_windows_system_variables_only(monkeypatch, tmp_path) 
     windows = ("SYSTEMROOT", "WINDIR", "TEMP", "TMP", "USERPROFILE", "PATHEXT")
     for key in windows:
         monkeypatch.setenv(key, os.environ.get(key) or str(tmp_path))
-    monkeypatch.setenv("DEEPTUTOR_TEST_PROVIDER_KEY", "not-for-plugins")
+    monkeypatch.setenv("LEARNDECA_TEST_PROVIDER_KEY", "not-for-plugins")
 
     env = lifecycle._clean_env()
 
     assert {key: env.get(key) for key in windows} == {key: os.environ[key] for key in windows}
-    assert "DEEPTUTOR_TEST_PROVIDER_KEY" not in env
+    assert "LEARNDECA_TEST_PROVIDER_KEY" not in env

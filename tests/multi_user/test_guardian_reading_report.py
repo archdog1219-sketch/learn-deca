@@ -7,7 +7,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from deeptutor.multi_user import guardian_reading
+from learndeca.multi_user import guardian_reading
 
 
 def paths_at(root: Path):

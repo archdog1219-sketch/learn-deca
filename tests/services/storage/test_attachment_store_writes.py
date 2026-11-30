@@ -6,8 +6,8 @@ import threading
 
 import pytest
 
-from deeptutor.services.storage import attachment_store
-from deeptutor.services.storage.attachment_store import LocalDiskAttachmentStore
+from learndeca.services.storage import attachment_store
+from learndeca.services.storage.attachment_store import LocalDiskAttachmentStore
 
 
 def test_concurrent_writes_to_same_attachment_publish_complete_bytes(

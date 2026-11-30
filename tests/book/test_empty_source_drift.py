@@ -2,11 +2,11 @@ from pathlib import Path
 
 import pytest
 
-from deeptutor.book.kb_health import mark_drift_on_book, refresh_book_fingerprints
-from deeptutor.book.models import Book, Chapter, Page, PageStatus, SourceAnchor, Spine
-from deeptutor.book.storage import BookStorage
-from deeptutor.knowledge.manager import KnowledgeBaseManager
-from deeptutor.services.path_service import PathService
+from learndeca.book.kb_health import mark_drift_on_book, refresh_book_fingerprints
+from learndeca.book.models import Book, Chapter, Page, PageStatus, SourceAnchor, Spine
+from learndeca.book.storage import BookStorage
+from learndeca.knowledge.manager import KnowledgeBaseManager
+from learndeca.services.path_service import PathService
 
 
 @pytest.mark.parametrize("remove_kb", [False, True])

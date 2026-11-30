@@ -20,8 +20,8 @@ from pathlib import Path
 import httpx
 import pytest
 
-from deeptutor.services.rag.factory import get_pipeline, normalize_provider_name
-from deeptutor.services.rag.pipelines.ima.client import (
+from learndeca.services.rag.factory import get_pipeline, normalize_provider_name
+from learndeca.services.rag.pipelines.ima.client import (
     API_BASE_URL,
     MAX_MEDIA_BYTES,
     ImaAPIError,
@@ -30,16 +30,16 @@ from deeptutor.services.rag.pipelines.ima.client import (
     ImaMediaContent,
     ImaRateLimitError,
 )
-from deeptutor.services.rag.pipelines.ima.config import (
+from learndeca.services.rag.pipelines.ima.config import (
     ImaConfig,
     ImaCredentials,
     ImaNotConfiguredError,
     config_from_entry,
 )
-from deeptutor.services.rag.pipelines.ima.models import parse_knowledge_page
-from deeptutor.services.rag.pipelines.ima.pipeline import ImaPipeline
-from deeptutor.services.rag.pipelines.ima.probe import probe_knowledge_base
-from deeptutor.services.rag.pipelines.ima.sources import (
+from learndeca.services.rag.pipelines.ima.models import parse_knowledge_page
+from learndeca.services.rag.pipelines.ima.pipeline import ImaPipeline
+from learndeca.services.rag.pipelines.ima.probe import probe_knowledge_base
+from learndeca.services.rag.pipelines.ima.sources import (
     DEFAULT_HYDRATION_BUDGET,
     MIN_USEFUL_SNIPPET_CHARS,
 )
@@ -969,8 +969,8 @@ class TestPipelineSearch:
         assert stub.limit == 50
 
     def test_kb_without_credentials_uses_the_account_pair(self, tmp_path, monkeypatch) -> None:
-        import deeptutor.services.config as config_module
-        from deeptutor.services.config.runtime_settings import RuntimeSettingsService
+        import learndeca.services.config as config_module
+        from learndeca.services.config.runtime_settings import RuntimeSettingsService
 
         service = RuntimeSettingsService(tmp_path / "settings", process_env={})
         service.save_ima({"client_id": "cid", "api_key": "key"})
@@ -1093,7 +1093,7 @@ class TestFactoryRouting:
 
 
 def test_subscribed_content_denial_is_actionable_and_never_cited(tmp_path):
-    from deeptutor.services.rag.pipelines.ima.envelope import unwrap
+    from learndeca.services.rag.pipelines.ima.envelope import unwrap
 
     base = _kb_config(tmp_path, {"client_id": "cid", "api_key": "key", "knowledge_base_id": "kb-1"})
 

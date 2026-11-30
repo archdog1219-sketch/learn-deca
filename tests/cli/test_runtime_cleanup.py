@@ -5,10 +5,10 @@ import asyncio
 import pytest
 from typer.testing import CliRunner
 
-from deeptutor.app import container as containers
-from deeptutor.modules.lifecycle import environment_lease
-from deeptutor_cli.common import maybe_run
-from deeptutor_cli.main import app
+from learndeca.app import container as containers
+from learndeca.modules.lifecycle import environment_lease
+from learndeca_cli.common import maybe_run
+from learndeca_cli.main import app
 
 
 @pytest.mark.parametrize("outcome", ["success", "error", "cancel"])

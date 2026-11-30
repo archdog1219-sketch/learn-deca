@@ -4,9 +4,9 @@ from __future__ import annotations
 
 import pytest
 
-from deeptutor.runtime.coordination.memory import MemoryCoordinator
-from deeptutor.services.session.sqlite_store import SQLiteSessionStore
-from deeptutor.services.session.turn_runtime import TurnRuntimeManager
+from learndeca.runtime.coordination.memory import MemoryCoordinator
+from learndeca.services.session.sqlite_store import SQLiteSessionStore
+from learndeca.services.session.turn_runtime import TurnRuntimeManager
 
 
 @pytest.mark.asyncio

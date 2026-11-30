@@ -6,7 +6,7 @@ import copy
 
 import pytest
 
-from deeptutor.services.llm.provider_core.openai_responses import convert_tools
+from learndeca.services.llm.provider_core.openai_responses import convert_tools
 
 
 def _tool(**function_fields):
@@ -61,7 +61,7 @@ def test_native_web_search_ignores_strict() -> None:
 
 
 def test_mastery_quiz_resume_id_can_be_absent() -> None:
-    from deeptutor.capabilities.mastery.tools import MasteryQuizTool
+    from learndeca.capabilities.mastery.tools import MasteryQuizTool
 
     tool = MasteryQuizTool().get_definition().to_openai_schema()
     original = copy.deepcopy(tool)

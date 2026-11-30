@@ -14,8 +14,8 @@ from typing import Any
 
 import pytest
 
-from deeptutor.agents.base_agent import BaseAgent
-from deeptutor.book.agents.spine_synthesizer import SpineSynthesizer
+from learndeca.agents.base_agent import BaseAgent
+from learndeca.book.agents.spine_synthesizer import SpineSynthesizer
 
 
 @pytest.mark.asyncio

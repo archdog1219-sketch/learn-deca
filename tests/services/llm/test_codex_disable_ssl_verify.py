@@ -12,9 +12,9 @@ from typing import Any
 import httpx
 import pytest
 
-from deeptutor.services.llm import openai_http_client
-from deeptutor.services.llm.exceptions import LLMProviderTransportError
-from deeptutor.services.llm.provider_core import openai_codex_provider
+from learndeca.services.llm import openai_http_client
+from learndeca.services.llm.exceptions import LLMProviderTransportError
+from learndeca.services.llm.provider_core import openai_codex_provider
 
 
 @pytest.fixture(autouse=True)

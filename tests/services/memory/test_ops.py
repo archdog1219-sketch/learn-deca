@@ -2,8 +2,8 @@ from __future__ import annotations
 
 import pytest
 
-from deeptutor.services.memory.document import Document, Entry, parse, serialize
-from deeptutor.services.memory.ops import AddOp, ApplyReport, DeleteOp, EditOp, Op, apply
+from learndeca.services.memory.document import Document, Entry, parse, serialize
+from learndeca.services.memory.ops import AddOp, ApplyReport, DeleteOp, EditOp, Op, apply
 
 _BASE_MD = """\
 # Chat memory

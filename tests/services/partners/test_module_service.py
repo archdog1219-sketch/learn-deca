@@ -3,9 +3,9 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from deeptutor.services.partners import manager as manager_module
-from deeptutor.services.partners.manager import PartnerManager
-from deeptutor.services.partners.module_service import start_partners, stop_partners
+from learndeca.services.partners import manager as manager_module
+from learndeca.services.partners.manager import PartnerManager
+from learndeca.services.partners.module_service import start_partners, stop_partners
 
 
 @pytest.mark.asyncio
@@ -13,7 +13,7 @@ async def test_module_starts_real_manager_and_preserves_autostart_on_shutdown(mo
     # Exercise the real public method (an unrestricted mock hid the name mismatch).
     manager = PartnerManager()
     monkeypatch.setattr(manager_module, "_manager", manager)
-    import deeptutor.services.partners as partners
+    import learndeca.services.partners as partners
 
     monkeypatch.setattr(partners, "get_partner_manager", lambda: manager)
     monkeypatch.setattr(manager, "_discover_partner_ids", lambda: ["enabled", "disabled"])

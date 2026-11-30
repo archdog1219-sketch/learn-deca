@@ -6,11 +6,11 @@ from collections.abc import AsyncIterator
 
 import pytest
 
-from deeptutor.agents.math_animator.agents import visual_review_agent as module
-from deeptutor.agents.math_animator.agents.visual_review_agent import VisualReviewAgent
-from deeptutor.agents.math_animator.models import RenderResult
-from deeptutor.core.context import Attachment
-from deeptutor.services.llm.reasoning_params import RETRY_REASONING_EFFORT
+from learndeca.agents.math_animator.agents import visual_review_agent as module
+from learndeca.agents.math_animator.agents.visual_review_agent import VisualReviewAgent
+from learndeca.agents.math_animator.models import RenderResult
+from learndeca.core.context import Attachment
+from learndeca.services.llm.reasoning_params import RETRY_REASONING_EFFORT
 
 _VERDICT = '{"passed": true, "summary": "Visuals are clear.", "issues": []}'
 _FRAMES = 3

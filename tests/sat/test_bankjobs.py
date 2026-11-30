@@ -3,8 +3,8 @@ import json
 
 import pytest
 
-from deeptutor.sat.bankjobs import ImportJobs
-from deeptutor.sat.llm import ClaudeUnavailable, Completion
+from learndeca.sat.bankjobs import ImportJobs
+from learndeca.sat.llm import ClaudeUnavailable, Completion
 from tests.sat.pdfutil import make_pdf
 
 GOOD = {

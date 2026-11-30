@@ -1,7 +1,7 @@
 import pytest
 
-from deeptutor.sat.bank import BankQuestion, BankStore, Choice
-from deeptutor.sat.pack import EXAM_PACK
+from learndeca.sat.bank import BankQuestion, BankStore, Choice
+from learndeca.sat.pack import EXAM_PACK
 
 
 def q(qid="q1", skill="fm", kind="mcq", key="A", choices=True):
@@ -45,14 +45,14 @@ def test_counts_by_skill(store):
 
 
 def test_sat_db_path_is_inside_the_user_root():
-    from deeptutor.sat.db import sat_db_path
+    from learndeca.sat.db import sat_db_path
 
     assert sat_db_path().name == "sat.db"
 
 
 def test_a_mock_draws_only_official_questions(tmp_path):
-    from deeptutor.sat.bank import BankStore
-    from deeptutor.sat.pack import EXAM_PACK
+    from learndeca.sat.bank import BankStore
+    from learndeca.sat.pack import EXAM_PACK
 
     skill = EXAM_PACK.skills()[0].id
     bank = BankStore(tmp_path / "t.db", EXAM_PACK)
@@ -64,8 +64,8 @@ def test_a_mock_draws_only_official_questions(tmp_path):
 
 
 def test_browsing_the_bank_by_area_source_and_words(tmp_path):
-    from deeptutor.sat.bank import BankStore
-    from deeptutor.sat.pack import EXAM_PACK
+    from learndeca.sat.bank import BankStore
+    from learndeca.sat.pack import EXAM_PACK
 
     a, b = EXAM_PACK.skills()[0].id, EXAM_PACK.skills()[1].id
     bank = BankStore(tmp_path / "t.db", EXAM_PACK)

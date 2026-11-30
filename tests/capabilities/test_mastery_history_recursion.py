@@ -7,10 +7,10 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
-from deeptutor.capabilities.mastery.history import project_mastery_replay
-from deeptutor.capabilities.mastery.memory import MasteryContextBuilder, archive_text
-from deeptutor.services.session.model_history import normalize_model_turn
-from deeptutor.tools.builtin import ReadSourceTool
+from learndeca.capabilities.mastery.history import project_mastery_replay
+from learndeca.capabilities.mastery.memory import MasteryContextBuilder, archive_text
+from learndeca.services.session.model_history import normalize_model_turn
+from learndeca.tools.builtin import ReadSourceTool
 
 
 def exchange(number, source_id, content, *, tool_name="read_source"):

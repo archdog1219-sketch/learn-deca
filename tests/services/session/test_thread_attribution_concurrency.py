@@ -5,8 +5,8 @@ from concurrent.futures import ThreadPoolExecutor
 
 import pytest
 
-from deeptutor.services.session.sqlite_store import SQLiteSessionStore
-from deeptutor.services.session.thread_attribution import (
+from learndeca.services.session.sqlite_store import SQLiteSessionStore
+from learndeca.services.session.thread_attribution import (
     BACKFILL_ATTEMPTED_KEY,
     TUTOR_SOURCE_KEY,
     backfill_thread_sources,

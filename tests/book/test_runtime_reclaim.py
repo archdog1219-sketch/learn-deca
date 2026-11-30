@@ -2,8 +2,8 @@ import asyncio
 
 import pytest
 
-from deeptutor.book import engine as engine_module
-from deeptutor.book.engine import BookEngine, _BookRuntime
+from learndeca.book import engine as engine_module
+from learndeca.book.engine import BookEngine, _BookRuntime
 
 
 @pytest.mark.asyncio

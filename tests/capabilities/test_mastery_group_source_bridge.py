@@ -2,8 +2,8 @@
 
 import pytest
 
-from deeptutor.learning import lesson_evidence
-from deeptutor.learning.models import (
+from learndeca.learning import lesson_evidence
+from learndeca.learning.models import (
     InteractionStatus,
     KnowledgePoint,
     KnowledgeType,
@@ -11,8 +11,8 @@ from deeptutor.learning.models import (
     LearningProgress,
     PendingQuestion,
 )
-from deeptutor.learning.service import LearningService, MasteryInteractionError
-from deeptutor.learning.storage import LearningStore
+from learndeca.learning.service import LearningService, MasteryInteractionError
+from learndeca.learning.storage import LearningStore
 
 
 @pytest.fixture

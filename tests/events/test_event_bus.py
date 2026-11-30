@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from deeptutor.events.event_bus import EventBus, get_event_bus
+from learndeca.events.event_bus import EventBus, get_event_bus
 
 
 def test_reset_clears_the_module_level_accessor() -> None:

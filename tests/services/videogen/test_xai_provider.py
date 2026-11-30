@@ -7,9 +7,9 @@ import json
 import httpx
 import pytest
 
-from deeptutor.services.config.provider_runtime import VIDEOGEN_PROVIDERS
-from deeptutor.services.videogen.adapters.xai import XaiVideogenAdapter
-from deeptutor.services.videogen.config import VideogenConfig
+from learndeca.services.config.provider_runtime import VIDEOGEN_PROVIDERS
+from learndeca.services.videogen.adapters.xai import XaiVideogenAdapter
+from learndeca.services.videogen.config import VideogenConfig
 
 
 def transport(monkeypatch, handler):

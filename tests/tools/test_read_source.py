@@ -5,10 +5,10 @@ import json
 
 import pytest
 
-from deeptutor.core.context import UnifiedContext
-from deeptutor.runtime.agentic.tool_dispatch import _prepare_tool_args
-from deeptutor.runtime.registry.tool_registry import ToolRegistry
-from deeptutor.tools.builtin import ReadSourceTool
+from learndeca.core.context import UnifiedContext
+from learndeca.runtime.agentic.tool_dispatch import _prepare_tool_args
+from learndeca.runtime.registry.tool_registry import ToolRegistry
+from learndeca.tools.builtin import ReadSourceTool
 
 
 def _registry() -> ToolRegistry:

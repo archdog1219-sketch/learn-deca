@@ -67,7 +67,7 @@ export default function NoteWorkspace({
   const [outlineOpen, setOutlineOpenState] = useState(true)
   const setOutlineOpen = (open: boolean) => {
     setOutlineOpenState(open)
-    if (owner) browserStorage.writeRaw('local', `deeptutor.notes.outline:${owner}`, String(open))
+    if (owner) browserStorage.writeRaw('local', `learndeca.notes.outline:${owner}`, String(open))
   }
   const [mainEl, setMainEl] = useState<HTMLElement | null>(null)
   // How much margin the page column leaves: room for the open outline, for
@@ -76,7 +76,7 @@ export default function NoteWorkspace({
   const slot = useRef<HTMLDivElement>(null)
   const setTree = (open: boolean) => {
     setTreeOpen(open)
-    if (owner) browserStorage.writeRaw('local', `deeptutor.notes.tree:${owner}`, String(open))
+    if (owner) browserStorage.writeRaw('local', `learndeca.notes.tree:${owner}`, String(open))
   }
   const [sources, setSources] = useState(false)
   const [favorites, setFavorites] = useState(false)
@@ -90,7 +90,7 @@ export default function NoteWorkspace({
   const inflight = useRef<Promise<void> | null>(null)
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const root = useRef<HTMLDivElement>(null)
-  const draftKey = owner ? `deeptutor.notes.draft:${owner}:${docId}` : null
+  const draftKey = owner ? `learndeca.notes.draft:${owner}:${docId}` : null
   const refreshSuggestions = useCallback(() => {
     void getSuggestions(docId)
       .then(r => {
@@ -202,9 +202,9 @@ export default function NoteWorkspace({
         }
         latest.current = doc
         setPage(doc)
-        setTreeOpen(browserStorage.readRaw('local', `deeptutor.notes.tree:${owner}`) === 'true')
+        setTreeOpen(browserStorage.readRaw('local', `learndeca.notes.tree:${owner}`) === 'true')
         setOutlineOpenState(
-          browserStorage.readRaw('local', `deeptutor.notes.outline:${owner}`) !== 'false'
+          browserStorage.readRaw('local', `learndeca.notes.outline:${owner}`) !== 'false'
         )
         refreshPages()
         refreshSuggestions()
@@ -237,11 +237,11 @@ export default function NoteWorkspace({
     const saveBeforeSwitch = (e: Event) => {
       ;(e as CustomEvent<Promise<void>[]>).detail.push(flush())
     }
-    window.addEventListener('deeptutor:before-workspace-switch', saveBeforeSwitch)
+    window.addEventListener('learndeca:before-workspace-switch', saveBeforeSwitch)
     return () => {
       el?.removeEventListener('note-sources', showSources)
       el?.removeEventListener('note-favorites', showFavorites)
-      window.removeEventListener('deeptutor:before-workspace-switch', saveBeforeSwitch)
+      window.removeEventListener('learndeca:before-workspace-switch', saveBeforeSwitch)
     }
   }, [flush])
   const threads = useNoteThreads({

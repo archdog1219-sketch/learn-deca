@@ -20,7 +20,7 @@ it("consume returns a one-time clone with the original ids", () => {
   original.model_id = "mutated";
   const consumed = consumePendingLLMSelection("rt-scope");
   expect(consumed).toEqual({ profile_id: "prof-rt", model_id: "model-rt" });
-  expect(browserStorage.writeRaw).toHaveBeenCalledWith("session", "deeptutor.pendingLLMSelection.rt-scope", expect.any(String));
+  expect(browserStorage.writeRaw).toHaveBeenCalledWith("session", "learndeca.pendingLLMSelection.rt-scope", expect.any(String));
   expect(consumePendingLLMSelection("rt-scope")).toBeNull();
 });
 
@@ -43,7 +43,7 @@ it("null clears only the exact scope", () => {
 
 it('prefers the per-tab map over persisted data when writes fail and tombstones consumed entries', () => {
   const scope = 'b-failed-persist';
-  const key = `deeptutor.pendingLLMSelection.${scope}`;
+  const key = `learndeca.pendingLLMSelection.${scope}`;
   const stale = { profile_id: 'profile-stale', model_id: 'model-stale' };
   const fresh = { profile_id: 'profile-fresh', model_id: 'model-fresh' };
   vi.spyOn(browserStorage, 'readRaw').mockReturnValue(JSON.stringify(stale));

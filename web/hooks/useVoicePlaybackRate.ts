@@ -15,7 +15,7 @@ function readRate(scopeKey?: string): number {
 }
 
 function storageKey(scopeKey: string): string {
-  return `deeptutor.voicePlaybackRate:${scopeKey}`;
+  return `learndeca.voicePlaybackRate:${scopeKey}`;
 }
 
 interface VoicePlaybackRatePreference {

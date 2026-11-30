@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from deeptutor.services.memory.document import Document, Entry, parse, serialize
+from learndeca.services.memory.document import Document, Entry, parse, serialize
 
 _SAMPLE = """\
 # Chat memory

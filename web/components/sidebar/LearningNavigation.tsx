@@ -15,7 +15,7 @@ import { browserStorage } from '@/shared/storage'
 import { displaySessionTitle } from '@/lib/session-title'
 import type { SessionSummary } from '@/lib/session-api'
 
-const OPEN_KEY = 'deeptutor.navigation.learning.open'
+const OPEN_KEY = 'learndeca.navigation.learning.open'
 
 /** The learning conversations of this workspace, and how to draw a few of them. */
 export interface LearningSessions {
@@ -51,7 +51,7 @@ export function LearningNavigation({
 }) {
   const { t } = useTranslation()
   const { sources, loading, failed, retry } = useLearningIndex(active)
-  const view = useRecordView('deeptutor.navigation.learning.sort')
+  const view = useRecordView('learndeca.navigation.learning.sort')
   const pathname = usePathname()
   const query = new URLSearchParams(useSearchParams().toString())
   // A collapsed practice set opens on the question being practised, the same

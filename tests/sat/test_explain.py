@@ -1,8 +1,8 @@
 import pytest
 
-from deeptutor.sat.bank import BankQuestion, Choice
-from deeptutor.sat.explain import ExplanationService
-from deeptutor.sat.llm import OPUS_TASKS, Completion, OpusNotConfirmed, SatTask
+from learndeca.sat.bank import BankQuestion, Choice
+from learndeca.sat.explain import ExplanationService
+from learndeca.sat.llm import OPUS_TASKS, Completion, OpusNotConfirmed, SatTask
 
 
 class FakeLLM:
@@ -64,8 +64,8 @@ async def test_explanations_are_plain_text_and_never_cost_a_second_model_call(tm
 
 
 def test_the_tutor_is_told_to_write_numbers_the_way_the_exam_prints_them():
-    from deeptutor.sat.explain import CHAT_SYSTEM_TAIL
-    from deeptutor.sat.explain_base import BASE_SYSTEM
+    from learndeca.sat.explain import CHAT_SYSTEM_TAIL
+    from learndeca.sat.explain_base import BASE_SYSTEM
 
     for text in (BASE_SYSTEM, CHAT_SYSTEM_TAIL):
         assert "plain text" in text and "$90,000" in text and "Never use LaTeX" in text
@@ -81,8 +81,8 @@ async def test_deep_explanation_needs_confirmation(tmp_path, q):
 
 
 def test_a_dont_know_answer_is_told_to_the_tutor_in_words():
-    from deeptutor.sat.bank import BankQuestion, Choice
-    from deeptutor.sat.explain import DONT_KNOW, ExplanationService
+    from learndeca.sat.bank import BankQuestion, Choice
+    from learndeca.sat.explain import DONT_KNOW, ExplanationService
 
     q = BankQuestion(id="q", skill_id="linear-functions", kind="mcq", stem_latex="Solve.", key="B", source="t",
                      choices=[Choice(label=c, text_latex=c) for c in "ABCD"])
@@ -91,6 +91,6 @@ def test_a_dont_know_answer_is_told_to_the_tutor_in_words():
 
 
 def test_explanations_lead_with_the_answer_and_stay_short():
-    from deeptutor.sat.explain_base import BASE_SYSTEM
+    from learndeca.sat.explain_base import BASE_SYSTEM
 
     assert "no preamble" in BASE_SYSTEM and "100 words" in BASE_SYSTEM

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from deeptutor.services.llm.context_window import (
+from learndeca.services.llm.context_window import (
     DEFAULT_CONTEXT_WINDOW_FALLBACK,
     LARGE_CONTEXT_MODEL_DEFAULT,
     MAX_EFFECTIVE_CONTEXT_WINDOW,

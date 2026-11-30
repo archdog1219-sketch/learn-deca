@@ -4,7 +4,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from deeptutor.runtime.agentic.tool_call_stream import ToolCallAccumulator
+from learndeca.runtime.agentic.tool_call_stream import ToolCallAccumulator
 
 
 def delta(index=None, id=None, name=None, arguments=None, extra_content=None):
@@ -104,7 +104,7 @@ def test_normal_json_code_string_and_fragmented_json_are_preserved():
     ],
 )
 def test_single_truncated_or_valid_nested_arguments_remain_recoverable(arguments, expected):
-    from deeptutor.utils.json_parser import parse_json_response
+    from learndeca.utils.json_parser import parse_json_response
 
     acc = ToolCallAccumulator()
     acc.feed(delta(id="a", name="rag", arguments=arguments))
@@ -215,7 +215,7 @@ def test_late_id_before_preview_is_allowed():
 
 
 def test_reserved_preview_identity_does_not_reparse_each_later_fragment(monkeypatch):
-    from deeptutor.tools import ask_user
+    from learndeca.tools import ask_user
 
     original = ask_user.build_ask_user_preview
     parsed = []

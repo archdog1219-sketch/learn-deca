@@ -6,7 +6,7 @@ import threading
 
 import pytest
 
-from deeptutor.partners.channels import lark_http
+from learndeca.partners.channels import lark_http
 
 
 @pytest.fixture(autouse=True)

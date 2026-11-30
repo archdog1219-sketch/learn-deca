@@ -16,22 +16,22 @@ from types import SimpleNamespace
 
 import pytest
 
-from deeptutor.capabilities.creator.capability import CreatorCapability
-from deeptutor.capabilities.creator.tools import ProposeCreationTool
-from deeptutor.core.context import UnifiedContext
-from deeptutor.multi_user.context import reset_current_user, set_current_user
-from deeptutor.multi_user.models import CurrentUser, UserScope
-from deeptutor.services.creations import drafts as drafts_module
-from deeptutor.services.creations.drafts import CreationDraftStore
-from deeptutor.services.creations.kinds import PersonaKind, SkillKind, get_creation_kind
-from deeptutor.services.persona.service import PersonaService
-from deeptutor.services.skill.service import SkillService
+from learndeca.capabilities.creator.capability import CreatorCapability
+from learndeca.capabilities.creator.tools import ProposeCreationTool
+from learndeca.core.context import UnifiedContext
+from learndeca.multi_user.context import reset_current_user, set_current_user
+from learndeca.multi_user.models import CurrentUser, UserScope
+from learndeca.services.creations import drafts as drafts_module
+from learndeca.services.creations.drafts import CreationDraftStore
+from learndeca.services.creations.kinds import PersonaKind, SkillKind, get_creation_kind
+from learndeca.services.persona.service import PersonaService
+from learndeca.services.skill.service import SkillService
 
 
 @pytest.fixture
 def isolated(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     """Isolate every filesystem-backed service this feature touches."""
-    import deeptutor.multi_user.paths as paths_module
+    import learndeca.multi_user.paths as paths_module
 
     user = CurrentUser(
         id="learner-1",
@@ -51,8 +51,8 @@ def isolated(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     skills = SkillService(root=tmp_path / "skills", builtin_root=None)
     personas = PersonaService(root=tmp_path / "personas")
     admin_personas_root = tmp_path / "admin-personas"
-    monkeypatch.setattr("deeptutor.services.skill.get_skill_service", lambda: skills)
-    monkeypatch.setattr("deeptutor.services.persona.get_persona_service", lambda: personas)
+    monkeypatch.setattr("learndeca.services.skill.get_skill_service", lambda: skills)
+    monkeypatch.setattr("learndeca.services.persona.get_persona_service", lambda: personas)
     monkeypatch.setattr(
         paths_module,
         "get_admin_path_service",

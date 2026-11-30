@@ -2,9 +2,9 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from deeptutor.book.models import LearningCapture, LearningCaptureStatus
-import deeptutor.book.storage as storage_module
-from deeptutor.services.path_service import PathService
+from learndeca.book.models import LearningCapture, LearningCaptureStatus
+import learndeca.book.storage as storage_module
+from learndeca.services.path_service import PathService
 
 
 def _build_storage(tmp_path: Path, monkeypatch) -> storage_module.BookStorage:

@@ -8,9 +8,9 @@ import uuid
 import pytest
 import pytest_asyncio
 
-from deeptutor.runtime.coordination import RedisCoordinator
-from deeptutor.runtime.coordination.recovery import TurnRecoveryService
-from deeptutor.services.session.sqlite_store import SQLiteSessionStore
+from learndeca.runtime.coordination import RedisCoordinator
+from learndeca.runtime.coordination.recovery import TurnRecoveryService
+from learndeca.services.session.sqlite_store import SQLiteSessionStore
 
 pytestmark = [pytest.mark.asyncio, pytest.mark.redis_integration]
 
@@ -76,10 +76,10 @@ async def test_redis_concurrent_events_keep_json_arrays(coordinator) -> None:
 
 @pytest_asyncio.fixture
 async def coordinator():
-    url = os.environ.get("DEEPTUTOR_TEST_REDIS_URL", "")
+    url = os.environ.get("LEARNDECA_TEST_REDIS_URL", "")
     if not url:
-        pytest.skip("DEEPTUTOR_TEST_REDIS_URL is not configured")
-    prefix = f"deeptutor-test-{uuid.uuid4().hex}"
+        pytest.skip("LEARNDECA_TEST_REDIS_URL is not configured")
+    prefix = f"learndeca-test-{uuid.uuid4().hex}"
     instance = RedisCoordinator(url, key_prefix=prefix, lease_ttl_seconds=10)
     if not await instance.health():
         pytest.skip("test Redis is unavailable")

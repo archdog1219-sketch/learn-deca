@@ -12,13 +12,13 @@ from pathlib import Path
 
 import pytest
 
-from deeptutor.services.rag.factory import get_pipeline, normalize_provider_name
-from deeptutor.services.rag.index_versioning import resolve_storage_dir_for_read
-from deeptutor.services.rag.pipelines.pageindex import client as client_mod
-from deeptutor.services.rag.pipelines.pageindex import storage
-from deeptutor.services.rag.pipelines.pageindex.client import PageIndexClient
-from deeptutor.services.rag.pipelines.pageindex.config import PageIndexConfig
-from deeptutor.services.rag.pipelines.pageindex.pipeline import (
+from learndeca.services.rag.factory import get_pipeline, normalize_provider_name
+from learndeca.services.rag.index_versioning import resolve_storage_dir_for_read
+from learndeca.services.rag.pipelines.pageindex import client as client_mod
+from learndeca.services.rag.pipelines.pageindex import storage
+from learndeca.services.rag.pipelines.pageindex.client import PageIndexClient
+from learndeca.services.rag.pipelines.pageindex.config import PageIndexConfig
+from learndeca.services.rag.pipelines.pageindex.pipeline import (
     PageIndexPipeline,
     is_supported_file,
 )
@@ -209,7 +209,7 @@ def test_factory_dispatches_by_provider(tmp_path, monkeypatch) -> None:
     # Constructing a real LlamaIndexPipeline resolves the active embedding model
     # from the catalog; CI has none, so stub the settings hook (the same way the
     # llamaindex pipeline tests do) — this test only asserts factory routing.
-    from deeptutor.services.rag.pipelines.llamaindex.pipeline import LlamaIndexPipeline
+    from learndeca.services.rag.pipelines.llamaindex.pipeline import LlamaIndexPipeline
 
     monkeypatch.setattr(LlamaIndexPipeline, "_configure_settings", lambda self: None)
 
@@ -231,7 +231,7 @@ def test_factory_dispatches_by_provider(tmp_path, monkeypatch) -> None:
 
 
 def test_ragservice_resolves_provider_from_metadata(tmp_path) -> None:
-    from deeptutor.services.rag.service import RAGService
+    from learndeca.services.rag.service import RAGService
 
     kb = tmp_path / "kbx"
     kb.mkdir()
@@ -247,7 +247,7 @@ def test_ragservice_resolves_provider_from_metadata(tmp_path) -> None:
 
 
 def test_ragservice_guard_prevents_pageindex_pipeline(tmp_path, monkeypatch) -> None:
-    from deeptutor.services.rag.service import RAGService
+    from learndeca.services.rag.service import RAGService
 
     service = RAGService(kb_base_dir=str(tmp_path), provider="pageindex-oss")
     monkeypatch.setattr(
@@ -297,9 +297,9 @@ def test_submit_document_uses_sdk_wait() -> None:
 
 
 def test_pageindex_ready_omits_embedding_identity(tmp_path, monkeypatch) -> None:
-    import deeptutor.knowledge.manager as manager_module
-    from deeptutor.knowledge.manager import KnowledgeBaseManager
-    from deeptutor.services.rag import embedding_signature as signature_module
+    import learndeca.knowledge.manager as manager_module
+    from learndeca.knowledge.manager import KnowledgeBaseManager
+    from learndeca.services.rag import embedding_signature as signature_module
 
     pdf = tmp_path / "manual.pdf"
     pdf.write_text("x")

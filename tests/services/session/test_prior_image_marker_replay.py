@@ -23,10 +23,10 @@ from typing import Any
 
 import pytest
 
-from deeptutor.core.context import Attachment
-from deeptutor.services.llm.multimodal import PRIOR_IMAGE_NOTE, prepare_multimodal_messages
-from deeptutor.services.session.source_inventory import collect_prior_image_attachments
-from deeptutor.services.storage import attachment_store
+from learndeca.core.context import Attachment
+from learndeca.services.llm.multimodal import PRIOR_IMAGE_NOTE, prepare_multimodal_messages
+from learndeca.services.session.source_inventory import collect_prior_image_attachments
+from learndeca.services.storage import attachment_store
 
 SESSION_ID = "sess-2632"
 # Minimal placeholder bytes — nothing decodes them, they only need to be

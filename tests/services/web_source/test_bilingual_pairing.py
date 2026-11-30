@@ -7,15 +7,15 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from deeptutor.services.web_source.bilingual import (
+from learndeca.services.web_source.bilingual import (
     detect_bilingual_pairings,
     extract_url_language_and_stem,
     is_supported_pair,
     normalize_language,
 )
-from deeptutor.services.web_source.crawler import CrawledPage
-from deeptutor.services.web_source.html_extractor import extract_page_language_and_alternates
-from deeptutor.services.web_source.repository import (
+from learndeca.services.web_source.crawler import CrawledPage
+from learndeca.services.web_source.html_extractor import extract_page_language_and_alternates
+from learndeca.services.web_source.repository import (
     SQLiteWebSourceSyncRepository,
     WebSourceBilingualPairing,
 )

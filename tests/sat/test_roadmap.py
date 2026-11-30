@@ -1,7 +1,7 @@
 """The mastery roadmap: skills -> checkpoints -> area test, per area, in code (no model)."""
 
-from deeptutor.sat.attempts import Attempt
-from deeptutor.sat.mastery import (
+from learndeca.sat.attempts import Attempt
+from learndeca.sat.mastery import (
     CHECKPOINT_PASS,
     GROUP,
     SKILL_NEEDED,
@@ -14,7 +14,7 @@ from deeptutor.sat.mastery import (
     quiz_spec,
     track_domains,
 )
-from deeptutor.sat.pack import EXAM_PACK
+from learndeca.sat.pack import EXAM_PACK
 
 ALG = [s.id for s in EXAM_PACK.domains[0].skills]   # Finance Essentials: 5 skills
 assert EXAM_PACK.domains[0].id == "finance-essentials" and len(ALG) == 5

@@ -4,7 +4,7 @@ import sqlite3
 
 import pytest
 
-from deeptutor.services.partners.runtime_status import PartnerRuntimeStatusRepository
+from learndeca.services.partners.runtime_status import PartnerRuntimeStatusRepository
 
 
 @pytest.mark.parametrize("operation", ["initialize", "set", "get", "list", "delete"])

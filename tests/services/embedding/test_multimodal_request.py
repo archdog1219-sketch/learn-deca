@@ -8,11 +8,11 @@ from typing import Any
 import httpx
 import pytest
 
-from deeptutor.services.embedding.adapters.base import EmbeddingRequest
-from deeptutor.services.embedding.adapters.cohere import CohereEmbeddingAdapter
-from deeptutor.services.embedding.adapters.jina import JinaEmbeddingAdapter
-from deeptutor.services.embedding.adapters.ollama import OllamaEmbeddingAdapter
-from deeptutor.services.embedding.adapters.openai_compatible import (
+from learndeca.services.embedding.adapters.base import EmbeddingRequest
+from learndeca.services.embedding.adapters.cohere import CohereEmbeddingAdapter
+from learndeca.services.embedding.adapters.jina import JinaEmbeddingAdapter
+from learndeca.services.embedding.adapters.ollama import OllamaEmbeddingAdapter
+from learndeca.services.embedding.adapters.openai_compatible import (
     OpenAICompatibleEmbeddingAdapter,
 )
 

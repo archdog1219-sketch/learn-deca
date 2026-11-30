@@ -1,14 +1,14 @@
-; DECA Tutor for Windows installer. Built by package.mjs, which defines
+; Learn DECA for Windows installer. Built by package.mjs, which defines
 ; SOURCE (packaged app folder), OUTFILE, ICON, VERSION and FILEVERSION.
 ; Installs for the current user only, so no administrator prompt.
 
 Unicode true
 !include "MUI2.nsh"
 
-!define APP "DECA Tutor"
-!define EXE "DECA Tutor.exe"
-!define REG "Software\DECA Tutor"
-!define UNINSTALL "Software\Microsoft\Windows\CurrentVersion\Uninstall\DECA Tutor"
+!define APP "Learn DECA"
+!define EXE "Learn DECA.exe"
+!define REG "Software\Learn DECA"
+!define UNINSTALL "Software\Microsoft\Windows\CurrentVersion\Uninstall\Learn DECA"
 
 Name "${APP}"
 OutFile "${OUTFILE}"
@@ -16,13 +16,13 @@ InstallDir "$LOCALAPPDATA\Programs\${APP}"
 InstallDirRegKey HKCU "${REG}" "InstallDir"
 RequestExecutionLevel user
 SetCompressor /SOLID lzma
-BrandingText "DECA Tutor for Windows v${VERSION}"
+BrandingText "Learn DECA for Windows v${VERSION}"
 
 VIProductVersion "${FILEVERSION}"
 VIAddVersionKey "ProductName" "${APP}"
-VIAddVersionKey "FileDescription" "DECA Tutor for Windows v${VERSION} Setup"
-VIAddVersionKey "CompanyName" "HKUDS"
-VIAddVersionKey "LegalCopyright" "Copyright HKUDS. Licensed under Apache-2.0."
+VIAddVersionKey "FileDescription" "Learn DECA for Windows v${VERSION} Setup"
+VIAddVersionKey "CompanyName" "Learn DECA authors"
+VIAddVersionKey "LegalCopyright" "Copyright the Learn DECA authors. Licensed under Apache-2.0."
 VIAddVersionKey "ProductVersion" "${VERSION}"
 VIAddVersionKey "FileVersion" "${FILEVERSION}"
 
@@ -71,9 +71,9 @@ Section
   CreateShortcut "$SMPROGRAMS\${APP}.lnk" "$INSTDIR\${EXE}"
   CreateShortcut "$DESKTOP\${APP}.lnk" "$INSTDIR\${EXE}"
   WriteRegStr HKCU "${REG}" "InstallDir" "$INSTDIR"
-  WriteRegStr HKCU "${UNINSTALL}" "DisplayName" "DECA Tutor for Windows"
+  WriteRegStr HKCU "${UNINSTALL}" "DisplayName" "Learn DECA for Windows"
   WriteRegStr HKCU "${UNINSTALL}" "DisplayVersion" "${VERSION}"
-  WriteRegStr HKCU "${UNINSTALL}" "Publisher" "HKUDS"
+  WriteRegStr HKCU "${UNINSTALL}" "Publisher" "Learn DECA authors"
   WriteRegStr HKCU "${UNINSTALL}" "DisplayIcon" "$INSTDIR\${EXE}"
   WriteRegStr HKCU "${UNINSTALL}" "InstallLocation" "$INSTDIR"
   WriteRegStr HKCU "${UNINSTALL}" "UninstallString" '"$INSTDIR\Uninstall ${APP}.exe"'

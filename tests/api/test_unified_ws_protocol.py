@@ -6,7 +6,7 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 import pytest
 
-from deeptutor.api.routers import auth, unified_ws
+from learndeca.api.routers import auth, unified_ws
 
 
 class _Turns:
@@ -118,10 +118,10 @@ def test_ws_requires_command_ids_for_retryable_mutations(protocol_client) -> Non
 
 @pytest.mark.parametrize("selected", [False, True])
 def test_ws_reports_missing_llm_access(protocol_client, monkeypatch, tmp_path, selected):
-    from deeptutor.multi_user.context import set_current_user
-    from deeptutor.multi_user.models import CurrentUser, UserScope
-    from deeptutor.services.session.sqlite_store import SQLiteSessionStore
-    from deeptutor.services.session.turn_runtime import TurnRuntimeManager
+    from learndeca.multi_user.context import set_current_user
+    from learndeca.multi_user.models import CurrentUser, UserScope
+    from learndeca.services.session.sqlite_store import SQLiteSessionStore
+    from learndeca.services.session.turn_runtime import TurnRuntimeManager
 
     client, turns = protocol_client
     runtime = TurnRuntimeManager(SQLiteSessionStore(tmp_path / "chat.db"))
@@ -139,7 +139,7 @@ def test_ws_reports_missing_llm_access(protocol_client, monkeypatch, tmp_path, s
 
     monkeypatch.setattr(auth, "ws_require_auth", authenticate)
     monkeypatch.setattr(
-        "deeptutor.multi_user.model_access.redacted_model_access",
+        "learndeca.multi_user.model_access.redacted_model_access",
         lambda _user_id: {"llm": []},
     )
     with client.websocket_connect("/ws") as socket:

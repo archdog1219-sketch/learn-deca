@@ -5,12 +5,12 @@ from types import SimpleNamespace
 
 import pytest
 
-from deeptutor.app.container import RuntimeRegistry
-from deeptutor.app.service import TurnApplicationService
-from deeptutor.core.stream import StreamEvent, StreamEventType
-from deeptutor.runtime.coordination import MemoryCoordinator
-from deeptutor.services.session.sqlite_store import SQLiteSessionStore
-from deeptutor.services.session.turn_runtime import _TurnExecution
+from learndeca.app.container import RuntimeRegistry
+from learndeca.app.service import TurnApplicationService
+from learndeca.core.stream import StreamEvent, StreamEventType
+from learndeca.runtime.coordination import MemoryCoordinator
+from learndeca.services.session.sqlite_store import SQLiteSessionStore
+from learndeca.services.session.turn_runtime import _TurnExecution
 
 
 class _FixedStoreProvider:
@@ -25,8 +25,8 @@ class _FixedStoreProvider:
 async def test_history_budget_failure_is_terminal_before_answer_execution(
     submission_service, monkeypatch
 ):
-    from deeptutor.services.session import context_builder
-    from deeptutor.services.session.context_builder import HistoryBudgetExceeded
+    from learndeca.services.session import context_builder
+    from learndeca.services.session.context_builder import HistoryBudgetExceeded
 
     async def reject_history(self, **kwargs):
         raise HistoryBudgetExceeded(150002, 131072)
@@ -59,10 +59,10 @@ def _service(
 
 @pytest.fixture
 def submission_service(monkeypatch, tmp_path):
-    from deeptutor.services.path_service import PathService
-    from deeptutor.services.session.turns.title_service import SessionTitleService
+    from learndeca.services.path_service import PathService
+    from learndeca.services.session.turns.title_service import SessionTitleService
 
-    monkeypatch.setenv("DEEPTUTOR_HOME", str(tmp_path))
+    monkeypatch.setenv("LEARNDECA_HOME", str(tmp_path))
     monkeypatch.setattr(PathService, "_instance", PathService(workspace_root=tmp_path / "data"))
     calls = {"count": 0, "fail": False}
 
@@ -84,7 +84,7 @@ def submission_service(monkeypatch, tmp_path):
             calls["count"] += 1
             calls["knowledge_bases"] = context.knowledge_bases
             if calls["fail"]:
-                from deeptutor.services.llm.exceptions import LLMProviderTransportError
+                from learndeca.services.llm.exceptions import LLMProviderTransportError
 
                 raise LLMProviderTransportError("controlled upstream failure")
             yield StreamEvent(
@@ -98,11 +98,11 @@ def submission_service(monkeypatch, tmp_path):
     async def noop(*args, **kwargs):
         pass
 
-    monkeypatch.setattr("deeptutor.services.llm.config.get_llm_config", lambda: SimpleNamespace())
-    monkeypatch.setattr("deeptutor.services.session.context_builder.ContextBuilder", Builder)
-    monkeypatch.setattr("deeptutor.runtime.orchestrator.ChatOrchestrator", Orchestrator)
+    monkeypatch.setattr("learndeca.services.llm.config.get_llm_config", lambda: SimpleNamespace())
+    monkeypatch.setattr("learndeca.services.session.context_builder.ContextBuilder", Builder)
+    monkeypatch.setattr("learndeca.runtime.orchestrator.ChatOrchestrator", Orchestrator)
     monkeypatch.setattr(
-        "deeptutor.services.memory.get_memory_store", lambda: SimpleNamespace(emit=noop)
+        "learndeca.services.memory.get_memory_store", lambda: SimpleNamespace(emit=noop)
     )
     monkeypatch.setattr(SessionTitleService, "_maybe_generate_session_title", noop)
     store = SQLiteSessionStore(tmp_path / "submissions.db")
@@ -170,7 +170,7 @@ async def test_running_turn_flushes_visible_prefix_without_waiting_for_more_even
             await finish.wait()
             yield StreamEvent(type=StreamEventType.DONE, source="chat")
 
-    monkeypatch.setattr("deeptutor.runtime.orchestrator.ChatOrchestrator", SlowOrchestrator)
+    monkeypatch.setattr("learndeca.runtime.orchestrator.ChatOrchestrator", SlowOrchestrator)
     _, turn = await service.start_turn({"content": "Hello"})
     try:
         await asyncio.wait_for(streamed.wait(), 3)
@@ -462,7 +462,7 @@ async def test_different_submission_during_admission_still_conflicts(
             contender_blocked.set()
         return lease
 
-    monkeypatch.setattr("deeptutor.runtime.orchestrator.ChatOrchestrator", ParkedOrchestrator)
+    monkeypatch.setattr("learndeca.runtime.orchestrator.ChatOrchestrator", ParkedOrchestrator)
     monkeypatch.setattr(store, "begin_turn", delayed_begin)
     monkeypatch.setattr(coordinator, "acquire_turn", observed_acquire)
     first = asyncio.create_task(service.start_turn(payload))
@@ -758,8 +758,8 @@ async def test_replacement_availability_matches_configured_store_before_mutation
 ):
     from fastapi import HTTPException
 
-    from deeptutor.api.routers import sessions
-    from deeptutor.core.turn_request import TurnRequest
+    from learndeca.api.routers import sessions
+    from learndeca.core.turn_request import TurnRequest
 
     service, store, _, _, calls = submission_service
     monkeypatch.setattr(sessions, "get_session_store", lambda: store)
@@ -785,7 +785,7 @@ async def test_replacement_availability_matches_configured_store_before_mutation
 async def test_interrupted_worker_loss_recovery_replays_failure(
     tmp_path, monkeypatch, interruption, after_seq
 ):
-    from deeptutor.runtime.coordination.recovery import TurnRecoveryService
+    from learndeca.runtime.coordination.recovery import TurnRecoveryService
 
     store = SQLiteSessionStore(tmp_path / "interrupted.db")
     coordinator = MemoryCoordinator()
@@ -840,7 +840,7 @@ async def test_workspace_default_only_fills_an_absent_conversation_choice(
 ):
     from unittest.mock import Mock
 
-    from deeptutor.services.workspace import knowledge
+    from learndeca.services.workspace import knowledge
 
     defaults = Mock(return_value=["account:kb:physics"])
     monkeypatch.setattr(knowledge, "inherited_chat_knowledge_bases", defaults)

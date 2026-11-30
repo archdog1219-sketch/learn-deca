@@ -189,7 +189,7 @@ export default function BookChatPanel({
     useImeComposing();
 
   useEffect(() => {
-    const raw = browserStorage.readRaw("local", "deeptutor.bookChat.width");
+    const raw = browserStorage.readRaw("local", "learndeca.bookChat.width");
     const parsed = Number(raw);
     if (Number.isFinite(parsed) && parsed >= 300 && parsed <= 720) {
       // Hydrate persisted panel width after the SSR-safe default render.
@@ -198,7 +198,7 @@ export default function BookChatPanel({
   }, []);
 
   useEffect(() => {
-    browserStorage.writeRaw("local", "deeptutor.bookChat.width", String(width));
+    browserStorage.writeRaw("local", "learndeca.bookChat.width", String(width));
   }, [width]);
 
   useEffect(() => {

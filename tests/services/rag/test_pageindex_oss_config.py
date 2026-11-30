@@ -6,10 +6,10 @@ from pathlib import Path
 
 import pytest
 
-from deeptutor.services.config import provider_runtime
-from deeptutor.services.config.model_catalog import ModelCatalogService
-from deeptutor.services.model_selection import tasks
-from deeptutor.services.rag.pipelines.pageindex.client import resolve_oss_sdk_config
+from learndeca.services.config import provider_runtime
+from learndeca.services.config.model_catalog import ModelCatalogService
+from learndeca.services.model_selection import tasks
+from learndeca.services.rag.pipelines.pageindex.client import resolve_oss_sdk_config
 
 
 def _codex_llm() -> dict:

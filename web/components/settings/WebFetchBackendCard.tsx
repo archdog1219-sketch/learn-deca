@@ -168,7 +168,7 @@ export function WebFetchBackendCard() {
       )}
       {!loading && payload && payload.effective.backend !== payload.settings.backend && (
         <p className="mt-1 text-[11.5px] leading-relaxed text-[var(--muted-foreground)]">
-          {t("DEEPTUTOR_FETCH_BACKEND is overriding the saved choice for this deployment.")}
+          {t("LEARNDECA_FETCH_BACKEND is overriding the saved choice for this deployment.")}
         </p>
       )}
     </SettingSection>

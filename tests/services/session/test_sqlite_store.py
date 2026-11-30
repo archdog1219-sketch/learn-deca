@@ -10,8 +10,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from deeptutor.services.path_service import PathService
-from deeptutor.services.session.sqlite_store import SQLiteSessionStore
+from learndeca.services.path_service import PathService
+from learndeca.services.session.sqlite_store import SQLiteSessionStore
 
 
 def test_sqlite_store_defaults_to_data_user_chat_history_db(tmp_path: Path) -> None:
@@ -52,7 +52,7 @@ async def test_submission_reservation_and_admission_are_atomic_across_workers(tm
 async def test_submission_identity_does_not_cross_accounts_or_workspaces(tmp_path, monkeypatch):
     from types import SimpleNamespace
 
-    from deeptutor.services.workspace import context
+    from learndeca.services.workspace import context
 
     scope = {"id": "one"}
     monkeypatch.setattr(
@@ -1308,7 +1308,7 @@ def test_schema_setup_takes_the_windows_lock_without_fcntl(tmp_path, monkeypatch
     # Workers opening the store together race the WAL switch ("database is
     # locked") and CREATE TRIGGER ("already exists") unless setup is
     # serialized across processes on Windows too.
-    import deeptutor.services.session.migration_lock as module
+    import learndeca.services.session.migration_lock as module
 
     calls: list[int] = []
 
@@ -1341,7 +1341,7 @@ def _msvcrt_failing_first_lock(calls: list[int], error: OSError) -> SimpleNamesp
 def test_windows_schema_lock_keeps_waiting_after_lk_lock_gives_up(tmp_path, monkeypatch) -> None:
     # LK_LOCK raises EDEADLK after about ten seconds, but another worker's
     # one-time upgrade of a large database can hold the lock for longer.
-    import deeptutor.services.session.migration_lock as module
+    import learndeca.services.session.migration_lock as module
 
     calls: list[int] = []
     timeout = OSError(errno.EDEADLK, "Resource deadlock avoided")
@@ -1354,7 +1354,7 @@ def test_windows_schema_lock_keeps_waiting_after_lk_lock_gives_up(tmp_path, monk
 
 
 def test_windows_schema_lock_raises_other_lock_errors(tmp_path, monkeypatch) -> None:
-    import deeptutor.services.session.migration_lock as module
+    import learndeca.services.session.migration_lock as module
 
     calls: list[int] = []
     denied = OSError(errno.EACCES, "Permission denied")

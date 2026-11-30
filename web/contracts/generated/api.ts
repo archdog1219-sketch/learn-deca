@@ -1686,7 +1686,7 @@ export interface paths {
      *
      *     No language parameter: the output language is the learner's own
      *     model-output setting, resolved server-side. See
-     *     :mod:`deeptutor.services.suggestions`.
+     *     :mod:`learndeca.services.suggestions`.
      */
     readonly get: operations["get_starter_suggestions_api_dashboard_suggestions_get"];
     readonly put?: never;
@@ -3881,7 +3881,7 @@ export interface paths {
     readonly put?: never;
     /**
      * Pair Device
-     * @description Pair a new MN4 device. Requires a DeepTutor session.
+     * @description Pair a new MN4 device. Requires a Learn DECA session.
      *
      *     Returns a one-time token the Add-on stores and presents on every sync.
      */
@@ -5022,7 +5022,7 @@ export interface paths {
      *     The skill lands in the admin workspace — the same pool ``/admin/resources``
      *     lists — so it stays invisible to non-admin users until a grant assigns it.
      *     The install pipeline (verdict gate, safe extraction, ``always`` stripping)
-     *     lives in :func:`deeptutor.services.skill.hub.install_from_hub`; this
+     *     lives in :func:`learndeca.services.skill.hub.install_from_hub`; this
      *     endpoint only chooses the target root and audits the action.
      */
     readonly post: operations["admin_install_skill_api_multi_user_admin_skills_install_post"];
@@ -7500,7 +7500,7 @@ export interface paths {
      * @description Download the material with its annotations applied.
      *
      *     ``pdf`` writes real PDF annotations into a copy of the original, so the
-     *     export keeps working outside DeepTutor; ``markdown`` returns the marks as
+     *     export keeps working outside Learn DECA; ``markdown`` returns the marks as
      *     text, which is what every non-PDF format gets.
      */
     readonly get: operations["export_api_reading_materials__material_id__export_get"];
@@ -10231,7 +10231,7 @@ export interface paths {
      * Hub Catalog
      * @description Proxy a skill hub's public catalog for the in-app browser.
      *
-     *     The web "Import from EduHub" panel renders these rows in DeepTutor's own
+     *     The web "Import from EduHub" panel renders these rows in Learn DECA's own
      *     UI — no embedded iframe, no login — so users can browse, search, and
      *     one-click download skills. Returns ``web_url`` (the hub's site origin) so
      *     the panel can offer a "view on EduHub" link out.
@@ -10281,7 +10281,7 @@ export interface paths {
      *     Lands the package in the same per-user dir that ``/create`` writes to, so
      *     the imported skill shows up in this user's Skills list. The install gate
      *     (``suspicious`` verdict abort, safe extraction, ``always`` stripping)
-     *     lives in :func:`deeptutor.services.skill.hub.install_from_hub`.
+     *     lives in :func:`learndeca.services.skill.hub.install_from_hub`.
      */
     readonly post: operations["install_skill_api_skills_install_post"];
     readonly delete?: never;
@@ -10723,7 +10723,7 @@ export interface paths {
      * @description Send a message straight to a connected subagent and stream its run.
      *
      *     This is the sidebar's "talk to the agent directly" path: it resumes the same
-     *     live session DeepTutor consults (shared via the cross-turn registry, keyed by
+     *     live session Learn DECA consults (shared via the cross-turn registry, keyed by
      *     chat session + connection), so the agent keeps full context. Streams the
      *     native run as newline-delimited JSON, in the same channel shape the chat WS
      *     uses, so the sidebar transcript renders it identically.
@@ -10788,7 +10788,7 @@ export interface paths {
     };
     /**
      * Get Memory Usage
-     * @description Resident memory of the running DeepTutor process tree.
+     * @description Resident memory of the running Learn DECA process tree.
      *
      *     Deliberately separate from ``/status``: that snapshot resolves the LLM,
      *     embedding and search configs and is fetched once per settings mount, while
@@ -12338,7 +12338,7 @@ export interface components {
        */
       readonly language: string;
       readonly llm_selection?:
-        | components["schemas"]["deeptutor__api__routers__memory__LLMSelectionPayload"]
+        | components["schemas"]["learndeca__api__routers__memory__LLMSelectionPayload"]
         | null;
     };
     /**
@@ -12376,7 +12376,7 @@ export interface components {
     /** AutoMarkRequest */
     readonly AutoMarkRequest: {
       readonly llm_selection?:
-        | components["schemas"]["deeptutor__api__routers__co_writer__LLMSelectionPayload"]
+        | components["schemas"]["learndeca__api__routers__co_writer__LLMSelectionPayload"]
         | null;
       /** Text */
       readonly text: string;
@@ -13805,7 +13805,7 @@ export interface components {
        */
       readonly language: string;
       readonly llm_selection?:
-        | components["schemas"]["deeptutor__api__routers__memory__LLMSelectionPayload"]
+        | components["schemas"]["learndeca__api__routers__memory__LLMSelectionPayload"]
         | null;
     };
     /** DeepDiveRequest */
@@ -13827,14 +13827,14 @@ export interface components {
       readonly topic: string;
     };
     /** ProgressRequest */
-    readonly deeptutor__api__routers__book__ProgressRequest: {
+    readonly learndeca__api__routers__book__ProgressRequest: {
       /** Book Id */
       readonly book_id: string;
       /** Page Id */
       readonly page_id: string;
     };
     /** LLMSelectionPayload */
-    readonly deeptutor__api__routers__co_writer__LLMSelectionPayload: {
+    readonly learndeca__api__routers__co_writer__LLMSelectionPayload: {
       /** Model Id */
       readonly model_id: string;
       /** Profile Id */
@@ -13843,14 +13843,14 @@ export interface components {
       readonly reasoning_effort?: string | null;
     };
     /** LLMSelectionPayload */
-    readonly deeptutor__api__routers__memory__LLMSelectionPayload: {
+    readonly learndeca__api__routers__memory__LLMSelectionPayload: {
       /** Model Id */
       readonly model_id: string;
       /** Profile Id */
       readonly profile_id: string;
     };
     /** ProgressRequest */
-    readonly deeptutor__api__routers__video_learning__ProgressRequest: {
+    readonly learndeca__api__routers__video_learning__ProgressRequest: {
       /**
        * Duration Seconds
        * @default 0
@@ -14136,7 +14136,7 @@ export interface components {
       /** Kb Name */
       readonly kb_name?: string | null;
       readonly llm_selection?:
-        | components["schemas"]["deeptutor__api__routers__co_writer__LLMSelectionPayload"]
+        | components["schemas"]["learndeca__api__routers__co_writer__LLMSelectionPayload"]
         | null;
       /** Source */
       readonly source?: ("rag" | "web") | null;
@@ -16661,7 +16661,7 @@ export interface components {
       /** Kb Name */
       readonly kb_name?: string | null;
       readonly llm_selection?:
-        | components["schemas"]["deeptutor__api__routers__co_writer__LLMSelectionPayload"]
+        | components["schemas"]["learndeca__api__routers__co_writer__LLMSelectionPayload"]
         | null;
       /**
        * Mode
@@ -17043,7 +17043,7 @@ export interface components {
       /** Layer */
       readonly layer: string;
       readonly llm_selection?:
-        | components["schemas"]["deeptutor__api__routers__memory__LLMSelectionPayload"]
+        | components["schemas"]["learndeca__api__routers__memory__LLMSelectionPayload"]
         | null;
       /**
        * Mode
@@ -17796,7 +17796,7 @@ export interface components {
      * TopicSourceKind
      * @description What a learner may point a mastery goal at.
      *
-     *     Everything DeepTutor already holds for them is fair game: their library
+     *     Everything Learn DECA already holds for them is fair game: their library
      *     (``BOOK``), their notes (``NOTEBOOK``), an indexed corpus or one document
      *     inside it (``KNOWLEDGE_BASE`` / ``FILE``), and — added with the mastery
      *     goal rework — the working history that shows what they have actually been
@@ -18463,7 +18463,7 @@ export interface components {
        */
       readonly language: string;
       readonly llm_selection?:
-        | components["schemas"]["deeptutor__api__routers__memory__LLMSelectionPayload"]
+        | components["schemas"]["learndeca__api__routers__memory__LLMSelectionPayload"]
         | null;
     };
     /** UpdateSettingsRequest */
@@ -19238,14 +19238,14 @@ export type SchemaDataMigrationPayload =
   components["schemas"]["DataMigrationPayload"];
 export type SchemaDedupRequest = components["schemas"]["DedupRequest"];
 export type SchemaDeepDiveRequest = components["schemas"]["DeepDiveRequest"];
-export type SchemaDeeptutorApiRoutersBookProgressRequest =
-  components["schemas"]["deeptutor__api__routers__book__ProgressRequest"];
-export type SchemaDeeptutorApiRoutersCoWriterLlmSelectionPayload =
-  components["schemas"]["deeptutor__api__routers__co_writer__LLMSelectionPayload"];
-export type SchemaDeeptutorApiRoutersMemoryLlmSelectionPayload =
-  components["schemas"]["deeptutor__api__routers__memory__LLMSelectionPayload"];
-export type SchemaDeeptutorApiRoutersVideoLearningProgressRequest =
-  components["schemas"]["deeptutor__api__routers__video_learning__ProgressRequest"];
+export type SchemaLearnDecaApiRoutersBookProgressRequest =
+  components["schemas"]["learndeca__api__routers__book__ProgressRequest"];
+export type SchemaLearnDecaApiRoutersCoWriterLlmSelectionPayload =
+  components["schemas"]["learndeca__api__routers__co_writer__LLMSelectionPayload"];
+export type SchemaLearnDecaApiRoutersMemoryLlmSelectionPayload =
+  components["schemas"]["learndeca__api__routers__memory__LLMSelectionPayload"];
+export type SchemaLearnDecaApiRoutersVideoLearningProgressRequest =
+  components["schemas"]["learndeca__api__routers__video_learning__ProgressRequest"];
 export type SchemaDeleteBlockRequest =
   components["schemas"]["DeleteBlockRequest"];
 export type SchemaDeleteKnowledgeBaseRequest =
@@ -22213,7 +22213,7 @@ export interface operations {
     };
     readonly requestBody: {
       readonly content: {
-        readonly "application/json": components["schemas"]["deeptutor__api__routers__book__ProgressRequest"];
+        readonly "application/json": components["schemas"]["learndeca__api__routers__book__ProgressRequest"];
       };
     };
     readonly responses: {
@@ -22252,7 +22252,7 @@ export interface operations {
     };
     readonly requestBody: {
       readonly content: {
-        readonly "application/json": components["schemas"]["deeptutor__api__routers__book__ProgressRequest"];
+        readonly "application/json": components["schemas"]["learndeca__api__routers__book__ProgressRequest"];
       };
     };
     readonly responses: {
@@ -45085,7 +45085,7 @@ export interface operations {
     };
     readonly requestBody: {
       readonly content: {
-        readonly "application/json": components["schemas"]["deeptutor__api__routers__video_learning__ProgressRequest"];
+        readonly "application/json": components["schemas"]["learndeca__api__routers__video_learning__ProgressRequest"];
       };
     };
     readonly responses: {

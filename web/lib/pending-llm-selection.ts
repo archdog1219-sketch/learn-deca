@@ -1,7 +1,7 @@
 import type { LLMSelection } from "@/features/chat/model/protocol";
 import { browserStorage } from "@/shared/storage";
 
-const KEY_PREFIX = "deeptutor.pendingLLMSelection.";
+const KEY_PREFIX = "learndeca.pendingLLMSelection.";
 const pending = new Map<string, LLMSelection | null>();
 
 function isNonEmptyString(value: unknown): value is string {

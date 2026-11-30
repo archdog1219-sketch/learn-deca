@@ -7,9 +7,9 @@ import json
 
 import pytest
 
-from deeptutor.services.llm.capabilities import get_capability
-from deeptutor.services.llm.provider_core.cli_subscription_provider import CliSubscriptionProvider
-from deeptutor.services.provider_registry import canonical_provider_name, find_by_name
+from learndeca.services.llm.capabilities import get_capability
+from learndeca.services.llm.provider_core.cli_subscription_provider import CliSubscriptionProvider
+from learndeca.services.provider_registry import canonical_provider_name, find_by_name
 
 PNG = b"\x89PNG\r\n\x1a\n" + b"0" * 16
 

@@ -9,18 +9,18 @@ from fastapi import HTTPException
 import httpx
 import pytest
 
-from deeptutor.book.agents.source_explorer import SourceExplorer
-from deeptutor.book.kb_health import fingerprint_kb_documents
-from deeptutor.knowledge.manager import KnowledgeBaseManager
-from deeptutor.learning.models import TopicSource, TopicSourceKind
-from deeptutor.learning.topic_generation import _ground_knowledge_base_source
-from deeptutor.services.rag.pipelines.kiwix.client import (
+from learndeca.book.agents.source_explorer import SourceExplorer
+from learndeca.book.kb_health import fingerprint_kb_documents
+from learndeca.knowledge.manager import KnowledgeBaseManager
+from learndeca.learning.models import TopicSource, TopicSourceKind
+from learndeca.learning.topic_generation import _ground_knowledge_base_source
+from learndeca.services.rag.pipelines.kiwix.client import (
     KiwixClient,
     KiwixError,
     parse_catalog_xml,
     parse_search_xml,
 )
-from deeptutor.services.rag.pipelines.kiwix.pipeline import KiwixPipeline
+from learndeca.services.rag.pipelines.kiwix.pipeline import KiwixPipeline
 
 SEARCH_XML = b"""<?xml version="1.0"?>
 <rss version="2.0"><channel>
@@ -212,8 +212,8 @@ async def test_article_fetch_rejects_redirects_and_unbounded_bodies() -> None:
 
 @pytest.mark.asyncio
 async def test_book_and_mastery_use_same_access_checked_rag_search(tmp_path, monkeypatch) -> None:
-    access = importlib.import_module("deeptutor.multi_user.knowledge_access")
-    from deeptutor.tools.rag_tool import rag_search
+    access = importlib.import_module("learndeca.multi_user.knowledge_access")
+    from learndeca.tools.rag_tool import rag_search
 
     manager = KnowledgeBaseManager(base_dir=str(tmp_path))
     manager.register_kiwix_kb(
@@ -270,12 +270,12 @@ async def test_book_and_mastery_use_same_access_checked_rag_search(tmp_path, mon
 async def test_reading_import_stores_only_selected_text_and_checks_kb_scope(
     tmp_path, monkeypatch
 ) -> None:
-    reading = importlib.import_module("deeptutor.api.routers.reading")
-    access = importlib.import_module("deeptutor.multi_user.knowledge_access")
-    client_module = importlib.import_module("deeptutor.services.rag.pipelines.kiwix.client")
-    workspace_knowledge = importlib.import_module("deeptutor.services.workspace.knowledge")
-    workspace_resources = importlib.import_module("deeptutor.services.workspace.resources")
-    from deeptutor.reading import ReadingCatalogStore, ReadingStore
+    reading = importlib.import_module("learndeca.api.routers.reading")
+    access = importlib.import_module("learndeca.multi_user.knowledge_access")
+    client_module = importlib.import_module("learndeca.services.rag.pipelines.kiwix.client")
+    workspace_knowledge = importlib.import_module("learndeca.services.workspace.knowledge")
+    workspace_resources = importlib.import_module("learndeca.services.workspace.resources")
+    from learndeca.reading import ReadingCatalogStore, ReadingStore
 
     catalog = ReadingCatalogStore(tmp_path / "reading")
 

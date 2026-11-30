@@ -1,10 +1,10 @@
 import pytest
 
-from deeptutor.sat import llm as sat_llm_module
-from deeptutor.sat.llm import (
+from learndeca.sat import llm as sat_llm_module
+from learndeca.sat.llm import (
     ClaudeUnavailable, OpusNotConfirmed, Routing, SatTask, complete, load_routing, resolve_model, save_routing,
 )
-from deeptutor.sat.usage import UsageLog
+from learndeca.sat.usage import UsageLog
 
 
 class FakeClient:
@@ -145,7 +145,7 @@ async def test_missing_claude_sdk_fails_fast_with_an_install_hint(monkeypatch, u
         calls.append(kw)
         return "never"
 
-    monkeypatch.setattr("deeptutor.services.llm.factory.complete", real_call)
+    monkeypatch.setattr("learndeca.services.llm.factory.complete", real_call)
     with pytest.raises(ClaudeUnavailable) as err:
         await complete(SatTask.EXPLAIN, "s", [{"role": "user", "content": "x"}], routing=Routing(), usage=usage)
     assert err.value.reason == "not_installed" and "claude-agent-sdk" in err.value.hint
@@ -162,6 +162,6 @@ async def test_real_calls_keep_retries_short_so_a_student_is_never_left_waiting(
         seen.update(kw)
         return "ok"
 
-    monkeypatch.setattr("deeptutor.services.llm.factory.complete", real_call)
+    monkeypatch.setattr("learndeca.services.llm.factory.complete", real_call)
     out = await complete(SatTask.EXPLAIN, "s", [{"role": "user", "content": "x"}], routing=Routing(), usage=usage)
     assert out.text == "ok" and seen["max_retries"] == 2 and seen["binding"] == "claude_code"

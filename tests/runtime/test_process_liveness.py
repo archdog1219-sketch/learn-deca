@@ -9,7 +9,7 @@ from unittest.mock import Mock
 
 import pytest
 
-from deeptutor.runtime import process as runtime_process
+from learndeca.runtime import process as runtime_process
 
 STILL_ACTIVE = 259
 LARGE_HANDLE = 0x00001F2E3D4C5B6A

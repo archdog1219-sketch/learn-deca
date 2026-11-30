@@ -7,9 +7,9 @@ from typing import Any
 import pytest
 import pytest_asyncio
 
-from deeptutor.services.llm import provider_factory
-from deeptutor.services.llm.config import LLMConfig
-from deeptutor.services.llm.provider_core.base import LLMResponse
+from learndeca.services.llm import provider_factory
+from learndeca.services.llm.config import LLMConfig
+from learndeca.services.llm.provider_core.base import LLMResponse
 
 
 class _FakeProvider:
@@ -129,7 +129,7 @@ async def test_reset_closes_all_cached_providers(monkeypatch) -> None:
 async def test_invalidation_preserves_inflight_factory_request(
     monkeypatch, mode, invalidation, outcome
 ) -> None:
-    from deeptutor.services.llm import factory
+    from learndeca.services.llm import factory
 
     started = asyncio.Event()
     release = asyncio.Event()
@@ -185,7 +185,7 @@ async def test_invalidation_preserves_inflight_factory_request(
         else:
             release.set()
             if outcome == "error":
-                from deeptutor.services.llm.exceptions import LLMAPIError
+                from learndeca.services.llm.exceptions import LLMAPIError
 
                 with pytest.raises(LLMAPIError, match="request failed"):
                     await asyncio.wait_for(task, timeout=5)
@@ -227,7 +227,7 @@ async def test_retired_provider_closes_after_last_lease_and_new_request_gets_fre
 
 @pytest.mark.asyncio
 async def test_closing_stream_reader_releases_retired_provider(monkeypatch) -> None:
-    from deeptutor.services.llm import factory
+    from learndeca.services.llm import factory
 
     class StreamingProvider(_FakeProvider):
         async def chat_stream_with_retry(self, **kwargs):
@@ -249,10 +249,10 @@ async def test_closing_stream_reader_releases_retired_provider(monkeypatch) -> N
 @pytest.mark.asyncio
 @pytest.mark.parametrize("name", ["github_copilot", "github-copilot"])
 async def test_copilot_pool_separates_owners_and_runtime_homes(tmp_path, monkeypatch, name) -> None:
-    from deeptutor.multi_user.models import CurrentUser, UserScope
-    from deeptutor.multi_user.paths import user_context
+    from learndeca.multi_user.models import CurrentUser, UserScope
+    from learndeca.multi_user.paths import user_context
 
-    monkeypatch.setenv("DEEPTUTOR_HOME", str(tmp_path / "home-one"))
+    monkeypatch.setenv("LEARNDECA_HOME", str(tmp_path / "home-one"))
     monkeypatch.setattr(provider_factory, "_build_runtime_provider", lambda _: _FakeProvider())
     config = _config(binding=name, provider_name=name, api_key="")
     admin = provider_factory.get_runtime_provider(config)
@@ -268,5 +268,5 @@ async def test_copilot_pool_separates_owners_and_runtime_homes(tmp_path, monkeyp
         assert alice is provider_factory.get_runtime_provider(config)
         assert alice is not admin
     assert admin is provider_factory.get_runtime_provider(config)
-    monkeypatch.setenv("DEEPTUTOR_HOME", str(tmp_path / "home-two"))
+    monkeypatch.setenv("LEARNDECA_HOME", str(tmp_path / "home-two"))
     assert provider_factory.get_runtime_provider(config) is not admin

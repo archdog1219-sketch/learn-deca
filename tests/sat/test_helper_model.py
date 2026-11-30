@@ -5,8 +5,8 @@ import json
 import httpx
 import pytest
 
-from deeptutor.sat.helper import HELPER_TASKS, HelperError, HelperModel, call_helper, PRESETS
-from deeptutor.sat.llm import Routing, SatTask, complete
+from learndeca.sat.helper import HELPER_TASKS, HelperError, HelperModel, call_helper, PRESETS
+from learndeca.sat.llm import Routing, SatTask, complete
 
 MSGS = [{"role": "user", "content": "Give me a hint."}]
 
@@ -116,8 +116,8 @@ def test_presets_cover_local_and_free_hosted_options_with_no_keys_in_them():
 
 # ---- when the plan runs out ---------------------------------------------------------------------------------
 
-from deeptutor.sat import fallback
-from deeptutor.sat.llm import ClaudeUnavailable
+from learndeca.sat import fallback
+from learndeca.sat.llm import ClaudeUnavailable
 
 
 @pytest.fixture(autouse=True)
@@ -179,7 +179,7 @@ async def test_unsafe_helper_addresses_are_refused_before_any_request(url, key):
 def test_the_routing_file_with_a_key_is_readable_only_by_its_owner(tmp_path):
     import stat
 
-    from deeptutor.sat.llm import save_routing
+    from learndeca.sat.llm import save_routing
 
     path = tmp_path / "routing.json"
     save_routing(Routing(helper=HelperModel(base_url="https://x/v1", model="m", api_key="sk-secret-1234567890")), path)

@@ -22,14 +22,14 @@ from typing import Any
 
 import pytest
 
-from deeptutor.core.context import UnifiedContext
-from deeptutor.core.stream import StreamEvent, StreamEventType
-from deeptutor.core.tool_protocol import ToolDefinition, ToolParameter, ToolResult
-from deeptutor.core.trace import derive_trace_metadata
-from deeptutor.runtime.agentic.tool_dispatch import dispatch_tool_calls
-from deeptutor.runtime.registry.tool_registry import ToolRegistry
-from deeptutor.runtime.stream_bus import StreamBus
-from deeptutor.services.sandbox import Mount
+from learndeca.core.context import UnifiedContext
+from learndeca.core.stream import StreamEvent, StreamEventType
+from learndeca.core.tool_protocol import ToolDefinition, ToolParameter, ToolResult
+from learndeca.core.trace import derive_trace_metadata
+from learndeca.runtime.agentic.tool_dispatch import dispatch_tool_calls
+from learndeca.runtime.registry.tool_registry import ToolRegistry
+from learndeca.runtime.stream_bus import StreamBus
+from learndeca.services.sandbox import Mount
 
 
 class _Registry:

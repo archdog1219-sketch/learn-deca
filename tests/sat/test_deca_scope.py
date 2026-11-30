@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
-from deeptutor.agents.loop.prompt_blocks import LoopPromptAssembler
-from deeptutor.sat.pack import EXAM_PACK
-from deeptutor.sat.scope import DECA_SCOPE
+from learndeca.agents.loop.prompt_blocks import LoopPromptAssembler
+from learndeca.sat.pack import EXAM_PACK
+from learndeca.sat.scope import DECA_SCOPE
 
 
 def test_the_scope_names_the_exam_and_every_instructional_area():
@@ -45,8 +45,8 @@ def test_every_system_prompt_carries_the_scope_right_after_the_identity():
 
 def test_the_chat_only_mounts_the_few_tools_a_tutor_needs():
     """Every tool costs prompt tokens on every turn, and DECA's tutor needs almost none of them."""
-    from deeptutor.agents._shared.tool_composition import ToolMountFlags, compose_enabled_tools
-    from deeptutor.sat.scope import DECA_CHAT_TOOLS
+    from learndeca.agents._shared.tool_composition import ToolMountFlags, compose_enabled_tools
+    from learndeca.sat.scope import DECA_CHAT_TOOLS
 
     class Registry:
         def get_enabled(self, names):
@@ -61,7 +61,7 @@ def test_the_chat_only_mounts_the_few_tools_a_tutor_needs():
 
 
 def test_a_developer_can_get_every_tool_back(monkeypatch):
-    from deeptutor.agents._shared.tool_composition import ToolMountFlags, compose_enabled_tools
+    from learndeca.agents._shared.tool_composition import ToolMountFlags, compose_enabled_tools
 
     class Registry:
         def get_enabled(self, names):
@@ -96,7 +96,7 @@ def test_the_whole_system_prompt_stays_small_in_learn_deca(monkeypatch):
     import yaml
     from pathlib import Path
 
-    prompts = yaml.safe_load(Path("deeptutor/agents/chat/prompts/en/agentic_chat.yaml").read_text())
+    prompts = yaml.safe_load(Path("learndeca/agents/chat/prompts/en/agentic_chat.yaml").read_text())
 
     class Ctx:
         metadata: dict = {}

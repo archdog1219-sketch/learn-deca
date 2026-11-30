@@ -13,7 +13,7 @@ vi.mock('next/link', () => ({
   ),
 }))
 
-const KEY = 'deeptutor.composer-tray'
+const KEY = 'learndeca.composer-tray'
 
 function renderTray(answer: { open?: boolean; onOpenChange?: (open: boolean) => void } = {}) {
   const view = render(<ComposerTray placement="down" answer={answer} />)

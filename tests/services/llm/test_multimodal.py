@@ -19,7 +19,7 @@ from urllib.parse import quote
 
 import pytest
 
-from deeptutor.services.llm.multimodal import (
+from learndeca.services.llm.multimodal import (
     PRIOR_IMAGE_NOTE,
     has_image_parts,
     prepare_multimodal_messages,
@@ -27,7 +27,7 @@ from deeptutor.services.llm.multimodal import (
     strip_image_parts,
     strip_image_parts_inplace,
 )
-from deeptutor.services.storage import attachment_store
+from learndeca.services.storage import attachment_store
 
 
 def _msgs() -> list[dict]:

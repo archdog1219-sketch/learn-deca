@@ -221,7 +221,7 @@ test("GLM effort choices follow the documented model family and retain invalid v
 });
 
 test("the wire vocabulary mirrors the backend VALID_REASONING_EFFORTS", () => {
-  // deeptutor/services/model_selection/llm.py::VALID_REASONING_EFFORTS. A
+  // learndeca/services/model_selection/llm.py::VALID_REASONING_EFFORTS. A
   // turn's llm_selection.reasoning_effort is rejected outside this set, so
   // chat-side pickers filter on it.
   assert.deepEqual([...VALID_REASONING_EFFORTS].sort(), [

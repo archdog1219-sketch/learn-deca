@@ -13,11 +13,11 @@ import re
 
 import pytest
 
-from deeptutor.multi_user.context import reset_current_user, set_current_user
-from deeptutor.multi_user.models import CurrentUser, UserScope
-from deeptutor.services.session.pocketbase_store import PocketBaseSessionStore
-from deeptutor.services.session.sqlite_store import SQLiteSessionStore
-from deeptutor.services.session.turn_runtime import TurnRuntimeManager, _TurnExecution
+from learndeca.multi_user.context import reset_current_user, set_current_user
+from learndeca.multi_user.models import CurrentUser, UserScope
+from learndeca.services.session.pocketbase_store import PocketBaseSessionStore
+from learndeca.services.session.sqlite_store import SQLiteSessionStore
+from learndeca.services.session.turn_runtime import TurnRuntimeManager, _TurnExecution
 
 pytestmark = pytest.mark.asyncio
 
@@ -76,7 +76,7 @@ class _FakeClient:
 def fake_pb(monkeypatch):
     client = _FakeClient()
     monkeypatch.setattr(
-        "deeptutor.services.pocketbase_client.get_pb_client", lambda: client, raising=True
+        "learndeca.services.pocketbase_client.get_pb_client", lambda: client, raising=True
     )
     return client
 

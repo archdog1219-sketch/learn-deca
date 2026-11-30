@@ -3,16 +3,16 @@ from __future__ import annotations
 from fastapi import FastAPI
 from starlette.testclient import TestClient
 
-from deeptutor.api.routers import book as book_router
-from deeptutor.book.models import (
+from learndeca.api.routers import book as book_router
+from learndeca.book.models import (
     Book,
     ContentType,
     LearningCapture,
     Page,
     PageStatus,
 )
-import deeptutor.book.storage as storage_module
-from deeptutor.services.path_service import PathService
+import learndeca.book.storage as storage_module
+from learndeca.services.path_service import PathService
 
 
 class _StubBookEngine:

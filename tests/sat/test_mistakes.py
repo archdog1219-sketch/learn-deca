@@ -1,8 +1,8 @@
 import pytest
 
-from deeptutor.sat.attempts import Attempt, AttemptStore
-from deeptutor.sat.mistakes import REASONS, MistakeStore
-from deeptutor.sat.pack import EXAM_PACK
+from learndeca.sat.attempts import Attempt, AttemptStore
+from learndeca.sat.mistakes import REASONS, MistakeStore
+from learndeca.sat.pack import EXAM_PACK
 
 
 @pytest.fixture

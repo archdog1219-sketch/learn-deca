@@ -4,7 +4,7 @@ import asyncio
 
 import pytest
 
-from deeptutor.runtime.coordination import MemoryCoordinator, RuntimeCoordinator
+from learndeca.runtime.coordination import MemoryCoordinator, RuntimeCoordinator
 
 
 @pytest.mark.asyncio

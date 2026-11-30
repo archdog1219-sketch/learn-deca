@@ -5,13 +5,13 @@ import time
 
 import pytest
 
-from deeptutor.api.routers import dashboard, practice
-from deeptutor.book.inputs import build_book_inputs
-from deeptutor.learning.models import TopicSource
-from deeptutor.learning.topic_materials import build_topic_materials, render_topic_manifest
-from deeptutor.services.practice.storage import PracticeStore
-from deeptutor.services.session import get_sqlite_session_store
-from deeptutor.services.workspace.context import current_workspace_id, workspace_context
+from learndeca.api.routers import dashboard, practice
+from learndeca.book.inputs import build_book_inputs
+from learndeca.learning.models import TopicSource
+from learndeca.learning.topic_materials import build_topic_materials, render_topic_manifest
+from learndeca.services.practice.storage import PracticeStore
+from learndeca.services.session import get_sqlite_session_store
+from learndeca.services.workspace.context import current_workspace_id, workspace_context
 from tests.services.workspace.test_data_scope import account as account
 from tests.services.workspace.test_http_scope import scoped_client as scoped_client
 
@@ -79,9 +79,9 @@ async def test_selected_materials_are_read_from_their_origin_without_moving_dest
 
 @pytest.mark.asyncio
 async def test_created_book_keeps_source_snapshot_in_destination(account, monkeypatch):
-    from deeptutor.book.engine import BookEngine
-    from deeptutor.book.models import BookProposal
-    from deeptutor.book.storage import get_book_storage
+    from learndeca.book.engine import BookEngine
+    from learndeca.book.models import BookProposal
+    from learndeca.book.storage import get_book_storage
 
     await seed_question("", "Original source material")
     target = account.create_workspace("Books")["workspace_id"]

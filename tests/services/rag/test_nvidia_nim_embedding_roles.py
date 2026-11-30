@@ -9,8 +9,8 @@ from types import ModuleType
 import httpx
 import pytest
 
-from deeptutor.services.embedding.client import EmbeddingClient
-from deeptutor.services.embedding.config import EmbeddingConfig
+from learndeca.services.embedding.client import EmbeddingClient
+from learndeca.services.embedding.config import EmbeddingConfig
 
 
 @pytest.fixture
@@ -53,7 +53,7 @@ def nim_client(monkeypatch):
 
 @pytest.mark.asyncio
 async def test_llamaindex_document_query_and_batch_reach_nim(nim_client, monkeypatch) -> None:
-    from deeptutor.services.rag.pipelines.llamaindex import embedding_adapter
+    from learndeca.services.rag.pipelines.llamaindex import embedding_adapter
 
     client, calls = nim_client
     monkeypatch.setattr(embedding_adapter, "get_embedding_client", lambda config=None: client)
@@ -68,11 +68,11 @@ async def test_llamaindex_document_query_and_batch_reach_nim(nim_client, monkeyp
 async def test_lightrag_context_reaches_nim_with_lightweight_sdk_wrapper(
     nim_client, monkeypatch
 ) -> None:
-    from deeptutor.services.rag.pipelines.lightrag.config import build_embedding_func
+    from learndeca.services.rag.pipelines.lightrag.config import build_embedding_func
 
     client, calls = nim_client
 
-    # Exercise DeepTutor's real bridge with a minimal SDK shell; no graph/vector
+    # Exercise Learn DECA's real bridge with a minimal SDK shell; no graph/vector
     # server is required to verify the requests leaving its embedding callback.
     class EmbeddingFunc:
         def __init__(self, *, func, embedding_dim, max_token_size, supports_asymmetric=False):

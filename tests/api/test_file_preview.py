@@ -11,10 +11,10 @@ from fastapi.testclient import TestClient
 import pytest
 from starlette.datastructures import QueryParams
 
-from deeptutor.api.routers import file_preview, outputs
-from deeptutor.multi_user import learning_access
-from deeptutor.services import office_preview
-from deeptutor.services.path_service import PathService
+from learndeca.api.routers import file_preview, outputs
+from learndeca.multi_user import learning_access
+from learndeca.services import office_preview
+from learndeca.services.path_service import PathService
 
 
 def _request(query: str = "") -> SimpleNamespace:
@@ -50,7 +50,7 @@ def _file_preview_routes(app):
 def test_file_preview_route_normalizer_keeps_auth_dependency(lazy: bool) -> None:
     from fastapi import Depends
 
-    from deeptutor.api.routers.auth import require_auth
+    from learndeca.api.routers.auth import require_auth
 
     eager_dependency = SimpleNamespace(call=require_auth)
     if lazy:
@@ -77,8 +77,8 @@ def test_file_preview_route_normalizer_keeps_auth_dependency(lazy: bool) -> None
 
 
 def test_preview_route_requires_authentication(monkeypatch) -> None:
-    from deeptutor.api.main import app
-    from deeptutor.api.routers import auth
+    from learndeca.api.main import app
+    from learndeca.api.routers import auth
 
     routes = _file_preview_routes(app)
     assert len(routes) == 2  # GET source and POST uploaded bytes

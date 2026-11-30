@@ -9,23 +9,23 @@ from typing import Any
 import httpx
 import pytest
 
-from deeptutor.agents.chat.agentic_pipeline import AgenticChatPipeline
-from deeptutor.agents.loop import agent_loop as agent_loop_mod
-from deeptutor.agents.loop.agent_loop import InlineThinkFilter
-from deeptutor.capabilities.explore_context import explorer as explorer_mod
-from deeptutor.capabilities.mastery import MASTERY_TOOL_NAMES
-from deeptutor.capabilities.mastery.pipeline import MasteryLoopPipeline
-from deeptutor.capabilities.mastery.tools import MasteryQuizTool
-from deeptutor.capabilities.partner_group.tools import InvokeOtherTool
-from deeptutor.core.context import Attachment, TurnRuntimeContext, UnifiedContext
-from deeptutor.core.stream import StreamEvent, StreamEventType
-from deeptutor.core.tool_protocol import ToolResult
-from deeptutor.core.trace import ANSWER_BEARING_CALL_KINDS
-from deeptutor.learning.models import KnowledgePoint, LearningModule, LearningProgress
-from deeptutor.learning.storage import LearningStore
-from deeptutor.runtime.stream_bus import StreamBus
-from deeptutor.services.llm import LLMProviderTransportError, LLMReasoningBudgetExhausted
-from deeptutor.services.llm.provider_core.openai_responses import convert_messages
+from learndeca.agents.chat.agentic_pipeline import AgenticChatPipeline
+from learndeca.agents.loop import agent_loop as agent_loop_mod
+from learndeca.agents.loop.agent_loop import InlineThinkFilter
+from learndeca.capabilities.explore_context import explorer as explorer_mod
+from learndeca.capabilities.mastery import MASTERY_TOOL_NAMES
+from learndeca.capabilities.mastery.pipeline import MasteryLoopPipeline
+from learndeca.capabilities.mastery.tools import MasteryQuizTool
+from learndeca.capabilities.partner_group.tools import InvokeOtherTool
+from learndeca.core.context import Attachment, TurnRuntimeContext, UnifiedContext
+from learndeca.core.stream import StreamEvent, StreamEventType
+from learndeca.core.tool_protocol import ToolResult
+from learndeca.core.trace import ANSWER_BEARING_CALL_KINDS
+from learndeca.learning.models import KnowledgePoint, LearningModule, LearningProgress
+from learndeca.learning.storage import LearningStore
+from learndeca.runtime.stream_bus import StreamBus
+from learndeca.services.llm import LLMProviderTransportError, LLMReasoningBudgetExhausted
+from learndeca.services.llm.provider_core.openai_responses import convert_messages
 
 
 async def _collect_bus_events(bus: StreamBus) -> tuple[list[StreamEvent], asyncio.Task[Any]]:
@@ -169,12 +169,12 @@ class _Registry:
 
 @pytest.fixture(autouse=True)
 def _isolated_runtime(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
-    from deeptutor.capabilities.setup.binding import mark_intro_shown
-    from deeptutor.services.path_service import PathService
+    from learndeca.capabilities.setup.binding import mark_intro_shown
+    from learndeca.services.path_service import PathService
 
     # Exercise the loop in an initialized install, independent of developer
     # data or whether another test has already created the default workspace.
-    monkeypatch.setenv("DEEPTUTOR_HOME", str(tmp_path))
+    monkeypatch.setenv("LEARNDECA_HOME", str(tmp_path))
     paths = PathService(workspace_root=tmp_path / "data")
     monkeypatch.setattr(PathService, "_instance", paths)
     paths.ensure_all_directories()
@@ -182,7 +182,7 @@ def _isolated_runtime(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     # Replay tests require stable configuration; setup owns onboarding tests.
     mark_intro_shown()
     monkeypatch.setattr(
-        "deeptutor.agents.loop.pipeline.get_llm_config",
+        "learndeca.agents.loop.pipeline.get_llm_config",
         lambda: SimpleNamespace(
             binding="openai",
             model="gpt-test",
@@ -213,10 +213,10 @@ async def test_active_mastery_retrieves_verified_pixels_without_persisting_them(
     """#1611: exercise the active Mastery loop, real RAG tool and verified store."""
     import base64
 
-    from deeptutor.multi_user import knowledge_access
-    from deeptutor.services.rag.visual_assets import VisualAssetStore, collect_visual_assets
-    from deeptutor.tools import rag_tool
-    from deeptutor.tools.builtin import RAGTool
+    from learndeca.multi_user import knowledge_access
+    from learndeca.services.rag.visual_assets import VisualAssetStore, collect_visual_assets
+    from learndeca.tools import rag_tool
+    from learndeca.tools.builtin import RAGTool
     from tests.services.rag.test_visual_assets import _fixture
 
     kb_dir, source, image, parsed = _fixture(tmp_path)
@@ -337,7 +337,7 @@ async def test_active_loop_bounds_source_images_across_rounds_and_retains_fallba
     """Private source evidence is bounded and rejected pixels are not retried each round."""
     from copy import deepcopy
 
-    from deeptutor.services.llm.multimodal import has_image_parts
+    from learndeca.services.llm.multimodal import has_image_parts
 
     class Registry(_Registry):
         async def execute(self, name, **kwargs):
@@ -483,9 +483,9 @@ async def test_context_guard_is_told_which_tool_schemas_each_request_carries(mon
 @pytest.mark.asyncio
 async def test_persisted_tool_turn_extends_request_prefix_after_resume(monkeypatch, tmp_path):
     """A new pipeline/database read must preserve seed, reasoning and tools."""
-    from deeptutor.core.context import WorkspaceRuntimeContext
-    from deeptutor.services.session.context_builder import ContextBuilder
-    from deeptutor.services.session.sqlite_store import SQLiteSessionStore
+    from learndeca.core.context import WorkspaceRuntimeContext
+    from learndeca.services.session.context_builder import ContextBuilder
+    from learndeca.services.session.sqlite_store import SQLiteSessionStore
 
     client = _ScriptedChatClient(
         [
@@ -1025,7 +1025,7 @@ async def test_anthropic_gateway_request_carries_cache_control_breakpoints(
     It now marks system, the last message, and the end of the durable history.
     """
     monkeypatch.setattr(
-        "deeptutor.agents.loop.pipeline.get_llm_config",
+        "learndeca.agents.loop.pipeline.get_llm_config",
         lambda: SimpleNamespace(
             binding="openrouter",
             model="anthropic/claude-haiku-5.5",
@@ -1087,7 +1087,7 @@ async def test_non_anthropic_gateway_request_gets_no_cache_control(
 ) -> None:
     """A non-Anthropic model on the same gateway must not receive markers."""
     monkeypatch.setattr(
-        "deeptutor.agents.loop.pipeline.get_llm_config",
+        "learndeca.agents.loop.pipeline.get_llm_config",
         lambda: SimpleNamespace(
             binding="openrouter",
             model="google/gemini-2.0-flash",
@@ -1121,7 +1121,7 @@ async def test_native_anthropic_binding_leaves_markers_to_the_provider(
     would be added on top of the loop's.
     """
     monkeypatch.setattr(
-        "deeptutor.agents.loop.pipeline.get_llm_config",
+        "learndeca.agents.loop.pipeline.get_llm_config",
         lambda: SimpleNamespace(
             binding="anthropic",
             model="claude-sonnet-4-5",
@@ -1771,7 +1771,7 @@ async def test_mastery_card_promise_repair_uses_real_question_tool(
     repair: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """Only a selected tool operation needs repair; prose remains visible."""
-    monkeypatch.setenv("DEEPTUTOR_WORKSPACE_ROOT", str(tmp_path))
+    monkeypatch.setenv("LEARNDECA_WORKSPACE_ROOT", str(tmp_path))
 
     def init_store(self: LearningStore, root: Path | None = None) -> None:
         self._root = tmp_path / "learning"
@@ -1950,10 +1950,10 @@ async def test_mastery_preparation_at_settlement_boundary_gets_one_delivery_roun
     recovery: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """A successful source repair gets one restricted chance to deliver its card."""
-    from deeptutor.capabilities.mastery.tools import MasteryPrepareLessonTool
-    from deeptutor.learning import semantic_assessment
+    from learndeca.capabilities.mastery.tools import MasteryPrepareLessonTool
+    from learndeca.learning import semantic_assessment
 
-    monkeypatch.setenv("DEEPTUTOR_WORKSPACE_ROOT", str(tmp_path))
+    monkeypatch.setenv("LEARNDECA_WORKSPACE_ROOT", str(tmp_path))
 
     def init_store(self, root=None):
         self._root = tmp_path / "learning"
@@ -2199,7 +2199,7 @@ async def test_repeated_reasoning_budget_exhaustion_is_retryable_error(
 @pytest.mark.asyncio
 @pytest.mark.parametrize("engine", ["python", "typescript", "typescript-native"])
 async def test_reasoning_recovery_uses_one_explicit_budget_and_records_usage(monkeypatch, engine):
-    from deeptutor.agents.loop import pipeline as pipeline_module
+    from learndeca.agents.loop import pipeline as pipeline_module
 
     if (
         engine != "python"
@@ -2208,7 +2208,7 @@ async def test_reasoning_recovery_uses_one_explicit_budget_and_records_usage(mon
         ).is_file()
     ):
         pytest.skip("Build the experimental TypeScript engine first")
-    monkeypatch.setenv("DEEPTUTOR_CHAT_ENGINE", engine)
+    monkeypatch.setenv("LEARNDECA_CHAT_ENGINE", engine)
 
     monkeypatch.setattr(
         pipeline_module,
@@ -2254,7 +2254,7 @@ async def test_reasoning_recovery_uses_one_explicit_budget_and_records_usage(mon
 
 @pytest.mark.asyncio
 async def test_reasoning_recovery_stop_does_not_spend_another_call(monkeypatch):
-    from deeptutor.agents.loop import pipeline as pipeline_module
+    from learndeca.agents.loop import pipeline as pipeline_module
 
     monkeypatch.setattr(
         pipeline_module,
@@ -2282,7 +2282,7 @@ async def test_reasoning_recovery_stop_does_not_spend_another_call(monkeypatch):
 async def test_recovery_budget_is_single_use_and_does_not_change_visible_continuation(
     monkeypatch, visible
 ):
-    from deeptutor.agents.loop import pipeline as pipeline_module
+    from learndeca.agents.loop import pipeline as pipeline_module
 
     monkeypatch.setattr(
         pipeline_module,
@@ -2312,7 +2312,7 @@ async def test_recovery_budget_is_single_use_and_does_not_change_visible_continu
 
 @pytest.mark.asyncio
 async def test_increased_reasoning_budget_still_stops_after_one_recovery(monkeypatch):
-    from deeptutor.agents.loop import pipeline as pipeline_module
+    from learndeca.agents.loop import pipeline as pipeline_module
 
     monkeypatch.setattr(
         pipeline_module,
@@ -2357,7 +2357,7 @@ async def test_increased_reasoning_budget_still_stops_after_one_recovery(monkeyp
     ],
 )
 def test_invalid_reasoning_recovery_configuration_is_rejected(config):
-    from deeptutor.agents.loop.reasoning_recovery import ReasoningBudgetRecovery
+    from learndeca.agents.loop.reasoning_recovery import ReasoningBudgetRecovery
 
     with pytest.raises(ValueError):
         ReasoningBudgetRecovery.from_config(config, base_max_tokens=1024)
@@ -2367,7 +2367,7 @@ def test_invalid_reasoning_recovery_configuration_is_rejected(config):
 async def test_pending_recovery_budget_reaches_existing_terminal_call_without_extra_rounds(
     monkeypatch,
 ):
-    from deeptutor.agents.loop import pipeline as pipeline_module
+    from learndeca.agents.loop import pipeline as pipeline_module
 
     monkeypatch.setattr(
         pipeline_module,
@@ -3435,7 +3435,7 @@ async def test_context_checkpoint_state_replaces_instead_of_stacking(
 
 @pytest.mark.asyncio
 async def test_solve_checkpoint_fold_keeps_remaining_plan(monkeypatch: pytest.MonkeyPatch) -> None:
-    from deeptutor.capabilities.solve.tools import SolveFinishStepTool, SolvePlanTool
+    from learndeca.capabilities.solve.tools import SolveFinishStepTool, SolvePlanTool
 
     tools = {"solve_plan": SolvePlanTool(), "solve_finish_step": SolveFinishStepTool()}
 
@@ -4186,11 +4186,11 @@ def test_compose_enabled_tools_injects_rag_when_kb_selected(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     monkeypatch.setattr(
-        "deeptutor.services.memory.get_memory_store",
+        "learndeca.services.memory.get_memory_store",
         lambda: SimpleNamespace(read_raw=lambda *_args, **_kwargs: ""),
     )
     monkeypatch.setattr(
-        "deeptutor.services.notebook.get_notebook_manager",
+        "learndeca.services.notebook.get_notebook_manager",
         lambda: SimpleNamespace(list_notebooks=lambda: []),
     )
     pipeline = AgenticChatPipeline.__new__(AgenticChatPipeline)
@@ -4212,11 +4212,11 @@ def test_compose_enabled_tools_mounts_mastery_plugin_only_in_mastery_mode(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     monkeypatch.setattr(
-        "deeptutor.services.memory.get_memory_store",
+        "learndeca.services.memory.get_memory_store",
         lambda: SimpleNamespace(read_raw=lambda *_args, **_kwargs: ""),
     )
     monkeypatch.setattr(
-        "deeptutor.services.notebook.get_notebook_manager",
+        "learndeca.services.notebook.get_notebook_manager",
         lambda: SimpleNamespace(list_notebooks=lambda: []),
     )
     pipeline = AgenticChatPipeline.__new__(AgenticChatPipeline)
@@ -4570,7 +4570,7 @@ async def test_request_guard_budgets_projected_images_and_preserves_tool_history
 async def test_image_fallback_strips_all_canonical_copies_after_wire_deduplication(monkeypatch):
     from copy import deepcopy
 
-    from deeptutor.services.llm.multimodal import has_image_parts
+    from learndeca.services.llm.multimodal import has_image_parts
 
     image = {"type": "image_url", "image_url": {"url": "data:image/png;base64,YWJj"}}
     messages = [

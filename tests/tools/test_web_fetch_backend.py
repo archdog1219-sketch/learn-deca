@@ -11,8 +11,8 @@ from typing import Any
 
 import pytest
 
-from deeptutor.services.fetch.base import FetchProviderError
-from deeptutor.tools.web_fetch import FetchOutcome, fetch_url_as_markdown
+from learndeca.services.fetch.base import FetchProviderError
+from learndeca.tools.web_fetch import FetchOutcome, fetch_url_as_markdown
 
 _ALLOW_ALL = lambda host: False  # noqa: E731 — single-use stub
 _ALLOW_ALL.__doc__ = "Treat every host as public; the response is pinned by a stub."
@@ -88,16 +88,16 @@ def _mount_provider(monkeypatch, provider: _StubRemoteProvider) -> None:
         assert name == "deepseek"
         return provider
 
-    monkeypatch.setattr("deeptutor.services.fetch.get_fetch_provider", _fake_get)
+    monkeypatch.setattr("learndeca.services.fetch.get_fetch_provider", _fake_get)
 
 
 @pytest.fixture(autouse=True)
 def _clean_backend_env(tmp_path, monkeypatch):
-    monkeypatch.delenv("DEEPTUTOR_FETCH_BACKEND", raising=False)
+    monkeypatch.delenv("LEARNDECA_FETCH_BACKEND", raising=False)
     # ``backend=None`` reads the persisted system setting; point it at a
     # throwaway dir so the suite never depends on (or writes) the real
     # user settings.
-    from deeptutor.services.config import runtime_settings
+    from learndeca.services.config import runtime_settings
 
     settings_dir = tmp_path / "settings"
     settings_dir.mkdir(parents=True)
@@ -317,7 +317,7 @@ async def test_backend_none_uses_the_deployed_default(monkeypatch) -> None:
         outcome=FetchOutcome(ok=True, markdown="via default", url="", title="")
     )
     _mount_provider(monkeypatch, provider)
-    monkeypatch.setenv("DEEPTUTOR_FETCH_BACKEND", "deepseek")
+    monkeypatch.setenv("LEARNDECA_FETCH_BACKEND", "deepseek")
 
     outcome = await fetch_url_as_markdown("https://example.com/p", host_validator=_ALLOW_ALL)
 
@@ -330,7 +330,7 @@ async def test_backend_none_uses_the_deployed_default(monkeypatch) -> None:
 async def test_explicit_local_overrides_a_remote_default(monkeypatch) -> None:
     provider = _StubRemoteProvider(error=AssertionError("remote backend must not be contacted"))
     _mount_provider(monkeypatch, provider)
-    monkeypatch.setenv("DEEPTUTOR_FETCH_BACKEND", "deepseek")
+    monkeypatch.setenv("LEARNDECA_FETCH_BACKEND", "deepseek")
     local_client = _StubLocalClient(_StubLocalResponse())
 
     outcome = await fetch_url_as_markdown(
@@ -349,7 +349,7 @@ async def test_explicit_local_overrides_a_remote_default(monkeypatch) -> None:
 async def test_invalid_env_default_keeps_the_local_path(monkeypatch) -> None:
     provider = _StubRemoteProvider(error=AssertionError("remote backend must not be contacted"))
     _mount_provider(monkeypatch, provider)
-    monkeypatch.setenv("DEEPTUTOR_FETCH_BACKEND", "tarball")
+    monkeypatch.setenv("LEARNDECA_FETCH_BACKEND", "tarball")
     local_client = _StubLocalClient(_StubLocalResponse())
 
     outcome = await fetch_url_as_markdown(

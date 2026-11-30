@@ -4,12 +4,12 @@ import json
 
 import pytest
 
-from deeptutor.capabilities.mastery.loop import MasteryLoopCapability
-from deeptutor.capabilities.mastery.tools import MasteryStatusTool
-from deeptutor.core.context import UnifiedContext
-from deeptutor.learning.models import KnowledgePoint, LearningModule, LearningProgress
-from deeptutor.learning.service import LearningService
-from deeptutor.learning.storage import LearningStore
+from learndeca.capabilities.mastery.loop import MasteryLoopCapability
+from learndeca.capabilities.mastery.tools import MasteryStatusTool
+from learndeca.core.context import UnifiedContext
+from learndeca.learning.models import KnowledgePoint, LearningModule, LearningProgress
+from learndeca.learning.service import LearningService
+from learndeca.learning.storage import LearningStore
 
 
 @pytest.mark.asyncio
@@ -43,7 +43,7 @@ async def test_runtime_brief_retains_live_objective_prerequisites_and_discovery(
             ],
         )
     )
-    monkeypatch.setattr("deeptutor.capabilities.mastery.tools._new_service", lambda: service)
+    monkeypatch.setattr("learndeca.capabilities.mastery.tools._new_service", lambda: service)
     before = store.load("path").model_dump()
     full = await MasteryStatusTool().execute(_mastery_path_id="path")
     context = UnifiedContext(
@@ -69,7 +69,7 @@ async def test_runtime_brief_retains_live_objective_prerequisites_and_discovery(
 
 @pytest.mark.asyncio
 async def test_native_pending_question_and_profile_remain_exact(tmp_path, monkeypatch):
-    from deeptutor.learning.models import LearnerProfile, PendingQuestion
+    from learndeca.learning.models import LearnerProfile, PendingQuestion
 
     store = LearningStore(root=tmp_path)
     service = LearningService(store)
@@ -99,7 +99,7 @@ async def test_native_pending_question_and_profile_remain_exact(tmp_path, monkey
             ),
         )
     )
-    monkeypatch.setattr("deeptutor.capabilities.mastery.tools._new_service", lambda: service)
+    monkeypatch.setattr("learndeca.capabilities.mastery.tools._new_service", lambda: service)
     context = UnifiedContext(metadata={"mastery_mode": True, "mastery_path_id": "path"})
     block = await MasteryLoopCapability().pre_loop(context, None)
     brief = json.loads(block.content[block.content.index("{") :])

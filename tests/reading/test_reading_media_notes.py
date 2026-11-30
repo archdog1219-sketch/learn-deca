@@ -15,19 +15,19 @@ from __future__ import annotations
 
 import pytest
 
-from deeptutor.capabilities.reading import ReadingCapability
-from deeptutor.capabilities.reading.capability import (
+from learndeca.capabilities.reading import ReadingCapability
+from learndeca.capabilities.reading.capability import (
     MATERIAL_ID_KEY,
     VIEWPORT_KEY,
 )
-from deeptutor.capabilities.reading.media_notes import (
+from learndeca.capabilities.reading.media_notes import (
     CAPTION_CHAR_LIMIT,
     MAX_NOTE_LINES,
 )
-from deeptutor.capabilities.reading.tools import _media_note
-from deeptutor.core.context import UnifiedContext
-import deeptutor.reading as reading_pkg
-from deeptutor.reading import page_render as page_render_module
+from learndeca.capabilities.reading.tools import _media_note
+from learndeca.core.context import UnifiedContext
+import learndeca.reading as reading_pkg
+from learndeca.reading import page_render as page_render_module
 
 
 class _FakeStore:

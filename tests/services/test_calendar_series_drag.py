@@ -4,9 +4,9 @@ from pathlib import Path
 
 import pytest
 
-from deeptutor.services.calendar.models import EventInput, EventPatch, EventPatchRequest
-from deeptutor.services.calendar.recurrence import parse_instant
-from deeptutor.services.calendar.store import CalendarStore
+from learndeca.services.calendar.models import EventInput, EventPatch, EventPatchRequest
+from learndeca.services.calendar.recurrence import parse_instant
+from learndeca.services.calendar.store import CalendarStore
 
 
 @pytest.mark.parametrize(

@@ -15,10 +15,10 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
-from deeptutor.partners.bus.events import OutboundMessage
-from deeptutor.partners.bus.queue import MessageBus
-from deeptutor.partners.channels.base import deliver_outbound
-from deeptutor.partners.channels.feishu import FeishuChannel, _shutdown_ws_client
+from learndeca.partners.bus.events import OutboundMessage
+from learndeca.partners.bus.queue import MessageBus
+from learndeca.partners.channels.base import deliver_outbound
+from learndeca.partners.channels.feishu import FeishuChannel, _shutdown_ws_client
 
 
 def _response(*, ok: bool = True, data: object | None = None) -> SimpleNamespace:

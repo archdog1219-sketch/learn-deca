@@ -10,20 +10,20 @@ import types
 def _load_question_extractor_module():
     module_path = (
         Path(__file__).resolve().parents[2]
-        / "deeptutor"
+        / "learndeca"
         / "tools"
         / "question"
         / "question_extractor.py"
     )
 
     stubbed_modules = {
-        "deeptutor.services.config": {"get_agent_params": lambda *_args, **_kwargs: {}},
-        "deeptutor.services.llm": {"complete": lambda *_args, **_kwargs: None},
-        "deeptutor.services.llm.capabilities": {
+        "learndeca.services.config": {"get_agent_params": lambda *_args, **_kwargs: {}},
+        "learndeca.services.llm": {"complete": lambda *_args, **_kwargs: None},
+        "learndeca.services.llm.capabilities": {
             "supports_response_format": lambda *_args, **_kwargs: False
         },
-        "deeptutor.services.llm.config": {"get_llm_config": lambda: None},
-        "deeptutor.utils.json_parser": {"parse_json_response": lambda *_args, **_kwargs: {}},
+        "learndeca.services.llm.config": {"get_llm_config": lambda: None},
+        "learndeca.utils.json_parser": {"parse_json_response": lambda *_args, **_kwargs: {}},
     }
 
     original_modules: dict[str, types.ModuleType | None] = {}
@@ -79,7 +79,7 @@ def _load_module_with(complete_result, agent_params):
     """Load question_extractor with stubbed services for the given completion."""
     module_path = (
         Path(__file__).resolve().parents[2]
-        / "deeptutor"
+        / "learndeca"
         / "tools"
         / "question"
         / "question_extractor.py"
@@ -89,13 +89,13 @@ def _load_module_with(complete_result, agent_params):
         return complete_result
 
     stubbed_modules = {
-        "deeptutor.services.config": {"get_agent_params": lambda *_a, **_k: agent_params},
-        "deeptutor.services.llm": {"complete": _complete},
-        "deeptutor.services.llm.capabilities": {
+        "learndeca.services.config": {"get_agent_params": lambda *_a, **_k: agent_params},
+        "learndeca.services.llm": {"complete": _complete},
+        "learndeca.services.llm.capabilities": {
             "supports_response_format": lambda *_a, **_k: False
         },
-        "deeptutor.services.llm.config": {"get_llm_config": lambda: None},
-        "deeptutor.utils.json_parser": {"parse_json_response": lambda *_a, **_k: {}},
+        "learndeca.services.llm.config": {"get_llm_config": lambda: None},
+        "learndeca.utils.json_parser": {"parse_json_response": lambda *_a, **_k: {}},
     }
 
     original_modules: dict[str, types.ModuleType | None] = {}

@@ -4,10 +4,10 @@ from fastapi import Depends, FastAPI
 from fastapi.testclient import TestClient
 import pytest
 
-from deeptutor.api.routers import auth, calendar, task_board
-from deeptutor.services.auth import TokenPayload
-from deeptutor.services.workspace import get_content_workspace_service
-from deeptutor.services.workspace.activity import WorkspaceActivityMiddleware
+from learndeca.api.routers import auth, calendar, task_board
+from learndeca.services.auth import TokenPayload
+from learndeca.services.workspace import get_content_workspace_service
+from learndeca.services.workspace.activity import WorkspaceActivityMiddleware
 
 
 @pytest.fixture
@@ -158,9 +158,9 @@ def test_bad_ranges_rejected(client, params):
 def test_forecast_and_footprints_do_not_leak_between_workspaces(client, as_user):
     import sqlite3
 
-    from deeptutor.services.calendar.recurrence import parse_instant
-    from deeptutor.services.session import get_sqlite_session_store
-    from deeptutor.services.workspace.context import workspace_context
+    from learndeca.services.calendar.recurrence import parse_instant
+    from learndeca.services.session import get_sqlite_session_store
+    from learndeca.services.workspace.context import workspace_context
 
     stamp = parse_instant("2026-10-16T17:00:00Z").timestamp()
     with as_user("alice"):
@@ -199,8 +199,8 @@ def test_automation_projection_and_cancellation_enforce_owner_and_workspace(
 ):
     from datetime import datetime, timedelta, timezone
 
-    from deeptutor.services.calendar.recurrence import parse_instant
-    from deeptutor.services.cron import service as cron
+    from learndeca.services.calendar.recurrence import parse_instant
+    from learndeca.services.cron import service as cron
 
     due = datetime.now(timezone.utc) + timedelta(hours=2)
     with as_user("alice"):
@@ -228,8 +228,8 @@ def test_automation_projection_and_cancellation_enforce_owner_and_workspace(
 
 
 def test_calendar_learning_policy_gate(client, monkeypatch):
-    from deeptutor.multi_user.grants import learner_grant, save_grant
-    from deeptutor.multi_user.identity import save_user
+    from learndeca.multi_user.grants import learner_grant, save_grant
+    from learndeca.multi_user.identity import save_user
 
     save_user("admin", "placeholder", role="admin")
     learner = save_user("alice", "placeholder", preset="learner")

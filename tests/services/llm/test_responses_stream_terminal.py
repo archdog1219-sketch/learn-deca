@@ -10,7 +10,7 @@ import httpx
 import openai
 import pytest
 
-from deeptutor.services.llm.provider_core.openai_responses.parsing import (
+from learndeca.services.llm.provider_core.openai_responses.parsing import (
     consume_sdk_stream,
     consume_sse,
 )
@@ -127,8 +127,8 @@ async def test_partial_deltas_are_visible_but_never_returned_as_a_completed_call
 
 @pytest.mark.asyncio
 async def test_truncated_sdk_response_cannot_dispatch_tools_or_emit_a_successful_finish():
-    from deeptutor.runtime.agentic.client import LLMProviderError, _ProviderOpenAIAdapter
-    from deeptutor.services.llm.provider_core.openai_compat_provider import OpenAICompatProvider
+    from learndeca.runtime.agentic.client import LLMProviderError, _ProviderOpenAIAdapter
+    from learndeca.services.llm.provider_core.openai_compat_provider import OpenAICompatProvider
 
     requests = []
     events = [{"type": "response.output_text.delta", "delta": "partial"}, TOOL_DONE]
@@ -146,7 +146,7 @@ async def test_truncated_sdk_response_cannot_dispatch_tools_or_emit_a_successful
             max_retries=0,
         )
         with patch(
-            "deeptutor.services.llm.provider_core.openai_compat_provider.AsyncOpenAI",
+            "learndeca.services.llm.provider_core.openai_compat_provider.AsyncOpenAI",
             return_value=client,
         ):
             provider = OpenAICompatProvider(

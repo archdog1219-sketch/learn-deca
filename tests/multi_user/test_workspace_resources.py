@@ -5,23 +5,23 @@ from pathlib import Path
 from fastapi import HTTPException
 import pytest
 
-from deeptutor.core.errors import AccessError
-from deeptutor.multi_user.knowledge_access import (
+from learndeca.core.errors import AccessError
+from learndeca.multi_user.knowledge_access import (
     current_kb_manager,
     list_visible_knowledge_bases,
     resolve_kb,
 )
-from deeptutor.services.skill.runtime import runtime_skills, skill_manifest
-from deeptutor.services.skill.service import get_skill_service
-from deeptutor.services.workspace import ContentWorkspaceService, WorkspaceError
-from deeptutor.services.workspace.context import workspace_context
-from deeptutor.services.workspace.knowledge import (
+from learndeca.services.skill.runtime import runtime_skills, skill_manifest
+from learndeca.services.skill.service import get_skill_service
+from learndeca.services.workspace import ContentWorkspaceService, WorkspaceError
+from learndeca.services.workspace.context import workspace_context
+from learndeca.services.workspace.knowledge import (
     knowledge_catalog,
     library_request,
     qualified_kb_id,
 )
-from deeptutor.services.workspace.resources import current_resources, resource_catalog
-from deeptutor.tools.builtin import ReadSkillTool
+from learndeca.services.workspace.resources import current_resources, resource_catalog
+from learndeca.tools.builtin import ReadSkillTool
 
 
 def write_skill(root, name, text, *, always=False):
@@ -135,8 +135,8 @@ def test_inherited_workspace_keeps_account_subagents_without_sharing_kbs(as_user
 
 
 def test_explicit_learning_sources_allow_reads_without_changing_workspace_or_write_access(as_user):
-    from deeptutor.services.workspace.context import current_workspace_id
-    from deeptutor.services.workspace.knowledge import learning_source_access
+    from learndeca.services.workspace.context import current_workspace_id
+    from learndeca.services.workspace.knowledge import learning_source_access
 
     with as_user("alice"):
         current_kb_manager().register_connected_entry(
@@ -186,7 +186,7 @@ def test_selection_persistence_missing_and_default(as_user):
 
 @pytest.mark.asyncio
 async def test_resource_api_roundtrip(as_user):
-    from deeptutor.api.routers.workspace import (
+    from learndeca.api.routers.workspace import (
         CreateWorkspacePayload,
         UpdateWorkspacePayload,
         create_workspace,
@@ -209,7 +209,7 @@ async def test_resource_api_roundtrip(as_user):
 
 
 def test_migration_reports_workspaces_that_reference_the_source(as_user):
-    from deeptutor.services.workspace.resources import knowledge_migration_blockers, resource_usage
+    from learndeca.services.workspace.resources import knowledge_migration_blockers, resource_usage
 
     with as_user("alice"):
         current_kb_manager().register_connected_entry(
@@ -229,9 +229,9 @@ def test_migration_reports_workspaces_that_reference_the_source(as_user):
 
 @pytest.mark.asyncio
 async def test_delete_kb_file_in_workspace(as_user):
-    from deeptutor.api.routers.knowledge import delete_kb_file
-    from deeptutor.services.workspace import ContentWorkspaceService
-    from deeptutor.services.workspace.context import workspace_context
+    from learndeca.api.routers.knowledge import delete_kb_file
+    from learndeca.services.workspace import ContentWorkspaceService
+    from learndeca.services.workspace.context import workspace_context
 
     with as_user("alice"):
         service = ContentWorkspaceService()

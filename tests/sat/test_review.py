@@ -1,5 +1,5 @@
-from deeptutor.sat.attempts import Attempt
-from deeptutor.sat.review import open_misses
+from learndeca.sat.attempts import Attempt
+from learndeca.sat.review import open_misses
 
 
 def a(ref, ok, t, source="practice"):

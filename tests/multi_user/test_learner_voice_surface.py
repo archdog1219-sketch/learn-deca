@@ -18,9 +18,9 @@ import pytest
 @pytest.fixture()
 def learner_voice_client(monkeypatch, mu_isolated_root):
     """Voice router behind the real auth + learning-surface guards."""
-    from deeptutor.api.routers import auth, voice
-    from deeptutor.multi_user import learning_access
-    from deeptutor.services.auth import TokenPayload
+    from learndeca.api.routers import auth, voice
+    from learndeca.multi_user import learning_access
+    from learndeca.services.auth import TokenPayload
 
     monkeypatch.setattr(auth, "AUTH_ENABLED", True)
     monkeypatch.setattr(

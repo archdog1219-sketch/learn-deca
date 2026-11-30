@@ -12,9 +12,9 @@ from types import SimpleNamespace
 
 import pytest
 
-from deeptutor.agents._shared.workspace_prompt import workspace_system_note, workspace_turn_note
-from deeptutor.agents.chat.agentic_pipeline import AgenticChatPipeline
-from deeptutor.core.context import TurnRuntimeContext, UnifiedContext, WorkspaceRuntimeContext
+from learndeca.agents._shared.workspace_prompt import workspace_system_note, workspace_turn_note
+from learndeca.agents.chat.agentic_pipeline import AgenticChatPipeline
+from learndeca.core.context import TurnRuntimeContext, UnifiedContext, WorkspaceRuntimeContext
 
 
 @pytest.mark.parametrize("language", ["en", "zh"])
@@ -55,7 +55,7 @@ def test_loop_note_is_byte_stable_across_turns(language: str) -> None:
     # ...and the standing contract stays intact.
     assert "workspace_present" in first
     assert "workspace_export" in first
-    assert "DEEPTUTOR_WORKSPACE_ROOT" in first
+    assert "LEARNDECA_WORKSPACE_ROOT" in first
 
 
 @pytest.mark.parametrize("language", ["en", "zh"])
@@ -79,7 +79,7 @@ def test_phase_note_still_names_the_turn_path(language: str) -> None:
     assert physical_root not in note
     assert "workspace_present" in note
     assert "workspace_export" in note
-    assert "DEEPTUTOR_WORKSPACE_ROOT" in note
+    assert "LEARNDECA_WORKSPACE_ROOT" in note
 
 
 @pytest.mark.parametrize("language", ["en", "zh"])

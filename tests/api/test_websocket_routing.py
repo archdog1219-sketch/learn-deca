@@ -1,7 +1,7 @@
 """WebSocket routes must not inherit HTTP-only application dependencies."""
 
-from deeptutor.api.main import app
-from deeptutor.api.routers.auth import require_learning_surface
+from learndeca.api.main import app
+from learndeca.api.routers.auth import require_learning_surface
 from tests.api.route_introspection import iter_effective_websocket_routes
 
 

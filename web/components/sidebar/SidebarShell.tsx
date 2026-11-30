@@ -145,7 +145,7 @@ export function SidebarShell({
     typeof footerSlot === "function" ? footerSlot(false) : footerSlot;
   // Conversations read like the learning and partner records: by day, in
   // the order the learner picked, searchable in place.
-  const chatView = useRecordView("deeptutor.navigation.chats.sort");
+  const chatView = useRecordView("learndeca.navigation.chats.sort");
 
   const startNewChat = () => {
     drawer?.close();

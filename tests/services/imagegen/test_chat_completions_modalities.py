@@ -5,10 +5,10 @@ from unittest.mock import AsyncMock, MagicMock, patch
 import httpx
 import pytest
 
-from deeptutor.services.imagegen.adapters.chat_completions import (
+from learndeca.services.imagegen.adapters.chat_completions import (
     ChatCompletionsImagegenAdapter,
 )
-from deeptutor.services.imagegen.config import ImagegenConfig
+from learndeca.services.imagegen.config import ImagegenConfig
 
 
 def _config() -> ImagegenConfig:

@@ -15,19 +15,19 @@ from typing import Any
 
 import pytest
 
-from deeptutor.core.tool_protocol import BaseTool, ToolDefinition, ToolResult
-from deeptutor.runtime.providers import ToolScope
-from deeptutor.runtime.providers.view import build_tool_view
-from deeptutor.services.cli_apps.models import AppRuntime, InstallKind
-from deeptutor.services.cli_apps.paths import abi_stamp
-from deeptutor.services.cli_apps.state import InstalledApp, record_install
+from learndeca.core.tool_protocol import BaseTool, ToolDefinition, ToolResult
+from learndeca.runtime.providers import ToolScope
+from learndeca.runtime.providers.view import build_tool_view
+from learndeca.services.cli_apps.models import AppRuntime, InstallKind
+from learndeca.services.cli_apps.paths import abi_stamp
+from learndeca.services.cli_apps.state import InstalledApp, record_install
 
 REAL_APP = "blender"
 
 
 @pytest.fixture(autouse=True)
 def roots(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
-    from deeptutor.multi_user import paths
+    from learndeca.multi_user import paths
 
     admin_root = (tmp_path / "data").resolve()
     monkeypatch.setattr(paths, "ADMIN_WORKSPACE_ROOT", admin_root)
@@ -49,7 +49,7 @@ def no_mcp(monkeypatch: pytest.MonkeyPatch) -> None:
         async def ensure_scope(self, owner_id: str) -> list[Any]:
             return []
 
-    monkeypatch.setattr("deeptutor.services.mcp.get_mcp_manager", lambda: _Manager())
+    monkeypatch.setattr("learndeca.services.mcp.get_mcp_manager", lambda: _Manager())
 
 
 class _Registry:
@@ -127,17 +127,17 @@ def _view(scope: ToolScope, registry: _Registry | None = None):
 
 @pytest.fixture
 def as_admin(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr("deeptutor.multi_user.tool_access.allowed_cli_apps", lambda: None)
-    monkeypatch.setattr("deeptutor.multi_user.tool_access.allowed_mcp_tools", lambda: None)
-    monkeypatch.setattr("deeptutor.multi_user.tool_access.exec_override", lambda: None)
+    monkeypatch.setattr("learndeca.multi_user.tool_access.allowed_cli_apps", lambda: None)
+    monkeypatch.setattr("learndeca.multi_user.tool_access.allowed_mcp_tools", lambda: None)
+    monkeypatch.setattr("learndeca.multi_user.tool_access.exec_override", lambda: None)
 
 
 @pytest.fixture
 def as_learner(monkeypatch: pytest.MonkeyPatch) -> dict[str, Any]:
     state: dict[str, Any] = {"cli": set(), "mcp": set(), "exec": None}
-    monkeypatch.setattr("deeptutor.multi_user.tool_access.allowed_cli_apps", lambda: state["cli"])
-    monkeypatch.setattr("deeptutor.multi_user.tool_access.allowed_mcp_tools", lambda: state["mcp"])
-    monkeypatch.setattr("deeptutor.multi_user.tool_access.exec_override", lambda: state["exec"])
+    monkeypatch.setattr("learndeca.multi_user.tool_access.allowed_cli_apps", lambda: state["cli"])
+    monkeypatch.setattr("learndeca.multi_user.tool_access.allowed_mcp_tools", lambda: state["mcp"])
+    monkeypatch.setattr("learndeca.multi_user.tool_access.exec_override", lambda: state["exec"])
     return state
 
 
@@ -160,11 +160,11 @@ def test_the_app_is_loadable_and_dispatchable(as_admin: None, monkeypatch) -> No
     view = _view(ToolScope(owner_id="admin", session_id="s1"))
 
     async def _fake_run(app, args, **kwargs):
-        from deeptutor.services.sandbox.spec import ExecResult
+        from learndeca.services.sandbox.spec import ExecResult
 
         return ExecResult(stdout="ran")
 
-    monkeypatch.setattr("deeptutor.services.cli_apps.provider.run_app", _fake_run)
+    monkeypatch.setattr("learndeca.services.cli_apps.provider.run_app", _fake_run)
     result = asyncio.run(view.registry.execute(f"cli_{REAL_APP}", args=["--help"]))
 
     assert "ran" in result.content

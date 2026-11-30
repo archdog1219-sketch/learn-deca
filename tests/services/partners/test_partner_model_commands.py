@@ -6,10 +6,10 @@ from contextlib import nullcontext
 from types import SimpleNamespace
 from unittest.mock import MagicMock
 
-from deeptutor.partners.bus.events import InboundMessage
-from deeptutor.services.partners import commands as commands_mod
-from deeptutor.services.partners.commands import PartnerCommandHandler
-from deeptutor.services.partners.manager import PartnerConfig
+from learndeca.partners.bus.events import InboundMessage
+from learndeca.services.partners import commands as commands_mod
+from learndeca.services.partners.commands import PartnerCommandHandler
+from learndeca.services.partners.manager import PartnerConfig
 
 
 def _catalog() -> dict:

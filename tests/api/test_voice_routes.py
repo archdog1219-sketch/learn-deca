@@ -10,9 +10,9 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 import pytest
 
-from deeptutor.api.routers import voice as voice_router
-from deeptutor.services.voice import VoiceProviderError
-from deeptutor.services.voice.base import VoiceProviderTimeout
+from learndeca.api.routers import voice as voice_router
+from learndeca.services.voice import VoiceProviderError
+from learndeca.services.voice.base import VoiceProviderTimeout
 
 
 @pytest.fixture()

@@ -20,10 +20,10 @@ from typing import Any
 
 import pytest
 
-from deeptutor.app.service import TurnApplicationService
-from deeptutor.runtime.coordination import MemoryCoordinator
-from deeptutor.services.session.protocol import ActiveTurnConflict
-from deeptutor.services.session.sqlite_store import SQLiteSessionStore
+from learndeca.app.service import TurnApplicationService
+from learndeca.runtime.coordination import MemoryCoordinator
+from learndeca.services.session.protocol import ActiveTurnConflict
+from learndeca.services.session.sqlite_store import SQLiteSessionStore
 
 
 class _Runtime:

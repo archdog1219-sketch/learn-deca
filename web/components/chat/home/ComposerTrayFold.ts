@@ -23,8 +23,8 @@ import { browserStorage } from "@/shared/storage";
  * preference for every composer: putting the tray away is a habit, not a
  * choice made again on each page.
  */
-const FOLD_KEY = "deeptutor.composer-tray";
-const FOLD_EVENT = "deeptutor:composer-tray";
+const FOLD_KEY = "learndeca.composer-tray";
+const FOLD_EVENT = "learndeca:composer-tray";
 
 function readFolded(): boolean {
   return typeof window !== "undefined" && browserStorage.readRaw("local", FOLD_KEY) === "folded";

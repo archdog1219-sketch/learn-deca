@@ -7,10 +7,10 @@ from types import SimpleNamespace
 
 import pytest
 
-from deeptutor.core.stream import StreamEvent, StreamEventType
-from deeptutor.services.session.sqlite_store import SQLiteSessionStore
-from deeptutor.services.session.turn_runtime import TurnRuntimeManager
-from deeptutor.services.skill.service import SkillService
+from learndeca.core.stream import StreamEvent, StreamEventType
+from learndeca.services.session.sqlite_store import SQLiteSessionStore
+from learndeca.services.session.turn_runtime import TurnRuntimeManager
+from learndeca.services.skill.service import SkillService
 
 
 async def _noop_async(*_args, **_kwargs):
@@ -51,23 +51,23 @@ def _configure_runtime(monkeypatch: pytest.MonkeyPatch, captured: dict, tmp_path
             )
 
     monkeypatch.setattr(
-        "deeptutor.services.config.runtime_settings.load_system_settings",
+        "learndeca.services.config.runtime_settings.load_system_settings",
         lambda: {"capability_routing_enabled": captured["global_enabled"]},
     )
-    monkeypatch.setattr("deeptutor.services.llm.config.get_llm_config", lambda: SimpleNamespace())
+    monkeypatch.setattr("learndeca.services.llm.config.get_llm_config", lambda: SimpleNamespace())
     monkeypatch.setattr(
-        "deeptutor.services.session.context_builder.ContextBuilder", FakeContextBuilder
+        "learndeca.services.session.context_builder.ContextBuilder", FakeContextBuilder
     )
-    monkeypatch.setattr("deeptutor.runtime.orchestrator.ChatOrchestrator", FakeOrchestrator)
+    monkeypatch.setattr("learndeca.runtime.orchestrator.ChatOrchestrator", FakeOrchestrator)
     monkeypatch.setattr(
-        "deeptutor.services.memory.get_memory_store",
+        "learndeca.services.memory.get_memory_store",
         lambda: SimpleNamespace(read_l3_concat=lambda: "", emit=_noop_async),
     )
     monkeypatch.setattr(
-        "deeptutor.services.skill.get_skill_service",
+        "learndeca.services.skill.get_skill_service",
         lambda: SkillService(root=tmp_path / "skills", builtin_root=None),
     )
-    monkeypatch.setattr("deeptutor.services.persona.get_persona_service", _fake_persona_service)
+    monkeypatch.setattr("learndeca.services.persona.get_persona_service", _fake_persona_service)
 
 
 async def _run_quiz_turn(tmp_path, captured: dict, config: dict | None = None):

@@ -15,7 +15,7 @@ from urllib.parse import parse_qs, urlsplit
 
 import pytest
 
-from deeptutor.services.mcp import oauth
+from learndeca.services.mcp import oauth
 
 
 @pytest.mark.parametrize(
@@ -137,7 +137,7 @@ def test_issuer_provenance_survives_restart(
 
 @pytest.fixture(autouse=True)
 def roots(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
-    from deeptutor.multi_user import paths
+    from learndeca.multi_user import paths
 
     admin_root = (tmp_path / "data").resolve()
     monkeypatch.setattr(paths, "ADMIN_WORKSPACE_ROOT", admin_root)
@@ -427,7 +427,7 @@ def test_the_refusal_names_the_server_that_needs_authorizing() -> None:
 
 def test_a_needs_auth_failure_is_not_classified_as_broken() -> None:
     """The store shows a Connect button for one and an error for the other."""
-    from deeptutor.services.mcp.manager import _needs_authorization
+    from learndeca.services.mcp.manager import _needs_authorization
 
     wrapped = ExceptionGroup("tg", [oauth.AuthorizationRequired("notion")])
 
@@ -440,7 +440,7 @@ def test_a_needs_auth_failure_is_not_classified_as_broken() -> None:
 
 def test_the_redirect_uri_follows_the_browsing_origin(monkeypatch: pytest.MonkeyPatch) -> None:
     """So the common deployment needs no configuration at all."""
-    monkeypatch.delenv("DEEPTUTOR_PUBLIC_URL", raising=False)
+    monkeypatch.delenv("LEARNDECA_PUBLIC_URL", raising=False)
 
     assert oauth.oauth_redirect_uri("https://tutor.example.edu") == (
         f"https://tutor.example.edu{oauth.CALLBACK_PATH}"
@@ -449,7 +449,7 @@ def test_the_redirect_uri_follows_the_browsing_origin(monkeypatch: pytest.Monkey
 
 def test_an_operator_who_states_the_public_url_wins(monkeypatch: pytest.MonkeyPatch) -> None:
     """A reverse proxy terminates on a hostname the app never sees."""
-    monkeypatch.setenv("DEEPTUTOR_PUBLIC_URL", "https://public.example/")
+    monkeypatch.setenv("LEARNDECA_PUBLIC_URL", "https://public.example/")
 
     assert oauth.oauth_redirect_uri("http://internal:8001") == (
         f"https://public.example{oauth.CALLBACK_PATH}"
@@ -457,22 +457,22 @@ def test_an_operator_who_states_the_public_url_wins(monkeypatch: pytest.MonkeyPa
 
 
 def test_the_client_registration_declares_exactly_one_redirect(monkeypatch) -> None:
-    monkeypatch.delenv("DEEPTUTOR_PUBLIC_URL", raising=False)
+    monkeypatch.delenv("LEARNDECA_PUBLIC_URL", raising=False)
     metadata = oauth.client_metadata(oauth.oauth_redirect_uri("https://x.example"))
 
     assert [str(uri) for uri in metadata.redirect_uris] == [
         f"https://x.example{oauth.CALLBACK_PATH}"
     ]
     assert "refresh_token" in metadata.grant_types, "without it every session needs re-consent"
-    assert metadata.client_name == "DeepTutor"
+    assert metadata.client_name == "Learn DECA"
 
 
 def test_completed_consent_reconnects_only_its_owner_and_refresh_stays_stable(roots, monkeypatch):
     from types import SimpleNamespace
     from unittest.mock import AsyncMock
 
-    from deeptutor.services.mcp.config import MCPConfig, MCPServerConfig
-    from deeptutor.services.mcp.manager import MCPConnectionManager
+    from learndeca.services.mcp.config import MCPConfig, MCPServerConfig
+    from learndeca.services.mcp.manager import MCPConnectionManager
 
     async def exercise():
         manager = MCPConnectionManager()

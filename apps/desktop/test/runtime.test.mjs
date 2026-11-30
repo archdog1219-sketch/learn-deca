@@ -89,13 +89,13 @@ test('occupied ports are left alone and an available port is chosen', async t =>
 });
 
 test('a signed bundle installs from and into paths containing spaces and Chinese characters', async t => {
-  const root = await mkdtemp(path.join(os.tmpdir(), 'DeepTutor 安装 test '));
+  const root = await mkdtemp(path.join(os.tmpdir(), 'Learn DECA 安装 test '));
   t.after(() => rm(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }));
   const source = path.join(root, 'source');
   const seed = path.join(root, 'seed');
   await mkdir(seed, { recursive: true });
   const layout = runtimeLayout();
-  for (const relative of [layout.python, layout.node, 'core/deeptutor_cli/main.py', 'web/server.js']) {
+  for (const relative of [layout.python, layout.node, 'core/learndeca_cli/main.py', 'web/server.js']) {
     const file = path.join(source, relative);
     await mkdir(path.dirname(file), { recursive: true });
     await writeFile(file, 'test runtime file');

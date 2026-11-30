@@ -13,15 +13,15 @@ import re
 
 import pytest
 
-from deeptutor.api.routers.quiz_judge import (
+from learndeca.api.routers.quiz_judge import (
     _JUDGE_SYSTEM_PROMPTS,
     SUPPORTED_JUDGE_LANGUAGES,
 )
-from deeptutor.runtime.banner import LABELS, labels_for
-from deeptutor.services.config.launch_settings import _normalize_language as _launch_language
-from deeptutor.services.config.settings_spec import _LANGUAGE_CHOICES
-from deeptutor.services.prompt.language import language_directive, language_label
-from deeptutor.services.settings.interface_settings import _normalize_language
+from learndeca.runtime.banner import LABELS, labels_for
+from learndeca.services.config.launch_settings import _normalize_language as _launch_language
+from learndeca.services.config.settings_spec import _LANGUAGE_CHOICES
+from learndeca.services.prompt.language import language_directive, language_label
+from learndeca.services.settings.interface_settings import _normalize_language
 
 WEB = pathlib.Path(__file__).resolve().parents[2] / "web"
 

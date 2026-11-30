@@ -7,13 +7,13 @@ from typing import Any
 
 import pytest
 
-from deeptutor.capabilities.explore_context import ExploreContextCapability
-from deeptutor.capabilities.explore_context import explorer as explorer_mod
-from deeptutor.capabilities.protocol import PromptBlock
-from deeptutor.core.context import Attachment, UnifiedContext
-from deeptutor.core.stream import StreamEventType
-from deeptutor.runtime.stream_bus import StreamBus
-from deeptutor.services.llm.exceptions import LLMProviderTransportError
+from learndeca.capabilities.explore_context import ExploreContextCapability
+from learndeca.capabilities.explore_context import explorer as explorer_mod
+from learndeca.capabilities.protocol import PromptBlock
+from learndeca.core.context import Attachment, UnifiedContext
+from learndeca.core.stream import StreamEventType
+from learndeca.runtime.stream_bus import StreamBus
+from learndeca.services.llm.exceptions import LLMProviderTransportError
 
 
 def _ctx(**metadata: Any) -> UnifiedContext:

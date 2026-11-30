@@ -19,19 +19,19 @@ import json
 
 import pytest
 
-from deeptutor.core.context import UnifiedContext
-from deeptutor.core.tool_protocol import BaseTool, ToolDefinition, ToolParameter, ToolResult
-from deeptutor.runtime.agentic.tool_dispatch import (
+from learndeca.core.context import UnifiedContext
+from learndeca.core.tool_protocol import BaseTool, ToolDefinition, ToolParameter, ToolResult
+from learndeca.runtime.agentic.tool_dispatch import (
     RESERVED_ARGUMENT_NAMES,
     _drop_server_owned_args,
     dispatch_tool_calls,
 )
-from deeptutor.runtime.registry.tool_registry import ToolRegistry
-from deeptutor.runtime.stream_bus import StreamBus
+from learndeca.runtime.registry.tool_registry import ToolRegistry
+from learndeca.runtime.stream_bus import StreamBus
 
 
 def _prepare(tool_calls, context, augmenter, *, rebinding=frozenset()):
-    from deeptutor.runtime.agentic.tool_dispatch import _prepare_tool_args
+    from learndeca.runtime.agentic.tool_dispatch import _prepare_tool_args
 
     prepared, _raw = _prepare_tool_args(tool_calls, context, augmenter)
     return [args for _tcid, _name, args in prepared]
@@ -92,7 +92,7 @@ def test_a_server_injected_value_still_lands(monkeypatch, tmp_path):
     """Withholding happens before injection, so the runtime's own value wins."""
 
     _use_store_root(monkeypatch, tmp_path)
-    from deeptutor.capabilities.mastery.loop import MasteryLoopCapability
+    from learndeca.capabilities.mastery.loop import MasteryLoopCapability
 
     context = UnifiedContext(
         session_id="session-1",
@@ -117,7 +117,7 @@ def _use_store_root(monkeypatch, root):
         self._root = root / "learning"
         self._root.mkdir(parents=True, exist_ok=True)
 
-    monkeypatch.setattr("deeptutor.learning.storage.LearningStore.__init__", _init)
+    monkeypatch.setattr("learndeca.learning.storage.LearningStore.__init__", _init)
 
 
 @pytest.mark.asyncio

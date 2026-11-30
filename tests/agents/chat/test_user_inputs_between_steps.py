@@ -6,9 +6,9 @@ import json
 
 import pytest
 
-from deeptutor.agents.chat.agentic_pipeline import AgenticChatPipeline
-from deeptutor.core.context import TurnRuntimeContext, UnifiedContext
-from deeptutor.services.session.turns.inbox import TurnInbox
+from learndeca.agents.chat.agentic_pipeline import AgenticChatPipeline
+from learndeca.core.context import TurnRuntimeContext, UnifiedContext
+from learndeca.services.session.turns.inbox import TurnInbox
 from tests.agents.chat.test_agent_loop import (  # noqa: F401 — fixture
     _isolated_runtime,
     _llm_chunk,
@@ -107,7 +107,7 @@ def test_a_reloaded_turn_keeps_what_the_learner_sent_mid_way(tmp_path) -> None:
     reload shows an answer to something nobody can see was said."""
     import asyncio
 
-    from deeptutor.services.session.sqlite_store import SQLiteSessionStore
+    from learndeca.services.session.sqlite_store import SQLiteSessionStore
 
     store = SQLiteSessionStore(tmp_path / "chat.db")
     session = asyncio.run(store.ensure_session(None))

@@ -11,14 +11,14 @@ from types import SimpleNamespace
 
 import pytest
 
-from deeptutor.services.memory.evaluation import (
+from learndeca.services.memory.evaluation import (
     CaseInput,
     EvalCase,
     HistoryItem,
     evaluate,
     load_cases,
 )
-from deeptutor.services.memory.evaluation_rag import (
+from learndeca.services.memory.evaluation_rag import (
     RawHistoryRAG,
     RetrievalConfig,
     local_sentence_transformer_adapters,

@@ -2,7 +2,7 @@ import pytest
 
 FAKE_KEY = "sk-" + "ant-api03-" + "abcdefghijklmnopqrstuvwxyz"  # built at runtime: a harmless made-up key
 
-from deeptutor.sat.privacy import PRIVACY_RULE, REMOVED, StreamScrubber, scrub
+from learndeca.sat.privacy import PRIVACY_RULE, REMOVED, StreamScrubber, scrub
 
 
 @pytest.mark.parametrize("text", [

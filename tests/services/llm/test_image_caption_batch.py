@@ -5,14 +5,14 @@ import json
 
 import pytest
 
-from deeptutor.services.llm.exceptions import (
+from learndeca.services.llm.exceptions import (
     LLMAPIError,
     LLMAuthenticationError,
     LLMRateLimitError,
     LLMTimeoutError,
     ProviderContextWindowError,
 )
-from deeptutor.services.llm.image_caption_batch import ImageCaptionBatcher, _decode
+from learndeca.services.llm.image_caption_batch import ImageCaptionBatcher, _decode
 
 
 def images(count):
@@ -136,12 +136,12 @@ async def test_cancellation_propagates():
 
 @pytest.mark.asyncio
 async def test_settings_roundtrip_clamps_and_preserves_omitted_fields(tmp_path, monkeypatch):
-    from deeptutor.services import config
+    from learndeca.services import config
 
     monkeypatch.setattr(config, "load_config_with_main", lambda *args, **kwargs: {})
-    from deeptutor.api.routers import knowledge
-    from deeptutor.services.config.runtime_settings import RuntimeSettingsService
-    from deeptutor.services.rag.pipelines.llamaindex import config as rag_config
+    from learndeca.api.routers import knowledge
+    from learndeca.services.config.runtime_settings import RuntimeSettingsService
+    from learndeca.services.rag.pipelines.llamaindex import config as rag_config
 
     service = RuntimeSettingsService(tmp_path / "settings", process_env={})
     monkeypatch.setattr(config, "get_runtime_settings_service", lambda: service)
@@ -167,7 +167,7 @@ async def test_settings_roundtrip_clamps_and_preserves_omitted_fields(tmp_path, 
 def batch_cache(tmp_path, monkeypatch):
     from types import SimpleNamespace
 
-    from deeptutor.services.llm import image_caption_cache
+    from learndeca.services.llm import image_caption_cache
 
     monkeypatch.setattr(
         image_caption_cache,
@@ -178,7 +178,7 @@ def batch_cache(tmp_path, monkeypatch):
 
 
 def cached_client(mode="valid"):
-    from deeptutor.services.llm.config import LLMConfig
+    from learndeca.services.llm.config import LLMConfig
 
     client = Client(mode)
     client.config = LLMConfig(

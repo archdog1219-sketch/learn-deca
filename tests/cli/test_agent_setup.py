@@ -11,15 +11,15 @@ import sys
 import pytest
 from typer.testing import CliRunner
 
-from deeptutor_cli.main import app
-from deeptutor_cli.setup_config import select_runtime_home
+from learndeca_cli.main import app
+from learndeca_cli.setup_config import select_runtime_home
 
 runner = CliRunner()
 
 
 @pytest.fixture
 def runtime_home(tmp_path, monkeypatch):
-    from deeptutor.multi_user import paths
+    from learndeca.multi_user import paths
 
     for name in (
         "PROJECT_ROOT",
@@ -32,7 +32,7 @@ def runtime_home(tmp_path, monkeypatch):
     ):
         monkeypatch.setattr(paths, name, {} if name == "_path_services" else getattr(paths, name))
     home = tmp_path / "runtime"
-    monkeypatch.setenv("DEEPTUTOR_HOME", str(home))
+    monkeypatch.setenv("LEARNDECA_HOME", str(home))
     monkeypatch.setenv("DT_SETUP_TEST_KEY", "setup-test-secret")
     # API imports during suite collection can export the developer's ports.
     # This fixture exercises saved settings, without operator env overrides.
@@ -40,7 +40,7 @@ def runtime_home(tmp_path, monkeypatch):
     monkeypatch.delenv("FRONTEND_PORT", raising=False)
     select_runtime_home(home)
     yield home
-    from deeptutor_cli.init_cmd import _reset_runtime_singletons
+    from learndeca_cli.init_cmd import _reset_runtime_singletons
 
     _reset_runtime_singletons()
 
@@ -54,7 +54,7 @@ def apply_file(tmp_path, payload, *options):
 def test_setup_applies_runtime_resolvable_models_and_preserves_other_profiles(
     runtime_home, tmp_path
 ):
-    from deeptutor.services.config import (
+    from learndeca.services.config import (
         get_model_catalog_service,
         get_runtime_settings_service,
         resolve_embedding_runtime_config,
@@ -167,7 +167,7 @@ def test_invalid_setup_fails_before_writes(runtime_home, tmp_path, payload, monk
 
 
 def test_partial_port_conflict_does_not_apply_llm(runtime_home, tmp_path):
-    from deeptutor.services.config import get_runtime_settings_service
+    from learndeca.services.config import get_runtime_settings_service
 
     runtime = get_runtime_settings_service()
     system = runtime.load_system(include_process_overrides=False)
@@ -240,7 +240,7 @@ def test_setup_json_is_parseable_across_separate_cli_processes(runtime_home, tmp
     ]
     for step in steps:
         result = subprocess.run(
-            [sys.executable, "-m", "deeptutor_cli.main", *step],
+            [sys.executable, "-m", "learndeca_cli.main", *step],
             cwd=Path(__file__).resolve().parents[2],
             env=os.environ.copy(),
             capture_output=True,

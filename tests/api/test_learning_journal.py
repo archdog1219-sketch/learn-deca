@@ -1,10 +1,10 @@
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from deeptutor.api.routers import learning_journal
-from deeptutor.services.learning_journal.store import LearningJournalStore
-from deeptutor.services.path_service import PathService
-from deeptutor.services.workspace.context import WorkspacePathService, WorkspaceScope
+from learndeca.api.routers import learning_journal
+from learndeca.services.learning_journal.store import LearningJournalStore
+from learndeca.services.path_service import PathService
+from learndeca.services.workspace.context import WorkspacePathService, WorkspaceScope
 
 
 def test_read_only_overview_is_scoped_and_preserves_corruption(tmp_path, monkeypatch):
@@ -14,7 +14,7 @@ def test_read_only_overview_is_scoped_and_preserves_corruption(tmp_path, monkeyp
     active = [a]
     store = LearningJournalStore()
     monkeypatch.setattr(
-        "deeptutor.services.learning_journal.store.get_path_service", lambda: active[0]
+        "learndeca.services.learning_journal.store.get_path_service", lambda: active[0]
     )
     monkeypatch.setattr(learning_journal, "get_learning_journal_store", lambda: store)
     app = FastAPI()

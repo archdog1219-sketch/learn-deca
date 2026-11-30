@@ -21,7 +21,7 @@ it('waits for draft persistence and uses client navigation for cross-workspace l
   let saved!: () => void
   const saving = new Promise<void>(resolve => { saved = resolve })
   const save = (event: Event) => (event as CustomEvent<Promise<void>[]>).detail.push(saving)
-  window.addEventListener('deeptutor:before-workspace-switch', save)
+  window.addEventListener('learndeca:before-workspace-switch', save)
   render(<><WorkspaceNavigation /><a href="/chat?dt_workspace=second">Second workspace</a></>)
   fireEvent.click(screen.getByText('Second workspace'))
   expect(fixture.push).not.toHaveBeenCalled()
@@ -29,7 +29,7 @@ it('waits for draft persistence and uses client navigation for cross-workspace l
   expect(fixture.push).toHaveBeenCalledWith('/chat?dt_workspace=second')
   // A real document navigation would change location; only the router is called.
   expect(window.location.search).toBe('?dt_workspace=first')
-  window.removeEventListener('deeptutor:before-workspace-switch', save)
+  window.removeEventListener('learndeca:before-workspace-switch', save)
 })
 
 it('keeps links that name no workspace in the current one', () => {

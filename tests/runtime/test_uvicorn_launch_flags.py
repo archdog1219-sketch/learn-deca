@@ -8,8 +8,8 @@ socket and raced to close it; a FIN landing on a socket the pool was handing to
 a new request killed it with ``ECONNRESET``, which the proxy turned into a 500
 ("Failed to proxy ... socket hang up" -> "Failed to load sessions" in the UI).
 ``--timeout-keep-alive`` fixes it, and ``--ws-max-size`` has the same shape:
-correct only if *every* launch point passes it, and DeepTutor has five (two
-Dockerfile stages, the ``deeptutor start`` launcher, the CLI, run_server). A
+correct only if *every* launch point passes it, and Learn DECA has five (two
+Dockerfile stages, the ``learndeca start`` launcher, the CLI, run_server). A
 launch point that forgets one reintroduces the bug for whoever starts the
 backend that way, which no per-module test would catch.
 """
@@ -26,9 +26,9 @@ _REPO = Path(__file__).resolve().parents[2]
 _PYTHON_FLAGS = ("proxy_headers", "ws_max_size", "timeout_keep_alive")
 _CLI_FLAGS = ("--no-proxy-headers", "--ws-max-size", "--timeout-keep-alive")
 _LAUNCH_POINTS = [
-    ("deeptutor/runtime/launcher.py", '"uvicorn",', _CLI_FLAGS),
-    ("deeptutor/api/run_server.py", "uvicorn.run(", _PYTHON_FLAGS),
-    ("deeptutor_cli/main.py", "uvicorn.run(", _PYTHON_FLAGS),
+    ("learndeca/runtime/launcher.py", '"uvicorn",', _CLI_FLAGS),
+    ("learndeca/api/run_server.py", "uvicorn.run(", _PYTHON_FLAGS),
+    ("learndeca_cli/main.py", "uvicorn.run(", _PYTHON_FLAGS),
 ]
 
 
@@ -48,6 +48,6 @@ def test_keep_alive_outlasts_the_proxy_socket_reaper() -> None:
     Matching it is what caused the collision, so a value anywhere near 5s puts
     the two timers back in contention.
     """
-    from deeptutor.services.config import HTTP_KEEP_ALIVE_TIMEOUT
+    from learndeca.services.config import HTTP_KEEP_ALIVE_TIMEOUT
 
     assert HTTP_KEEP_ALIVE_TIMEOUT >= 60, "too close to the proxy's 5s socket reaper"

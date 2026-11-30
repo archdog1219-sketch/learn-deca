@@ -9,13 +9,13 @@ import anyio
 import httpx
 import pytest
 
-from deeptutor.services.subagent.config import BackendConfig, settings_from_dict
-from deeptutor.services.subagent.hermes_remote import HermesRemoteBackend
-from deeptutor.services.subagent.hermes_remote_client import (
+from learndeca.services.subagent.config import BackendConfig, settings_from_dict
+from learndeca.services.subagent.hermes_remote import HermesRemoteBackend
+from learndeca.services.subagent.hermes_remote_client import (
     HermesRemoteClient,
     HermesRemoteProtocolError,
 )
-from deeptutor.services.subagent.types import EVENT_ERROR, EVENT_LOG
+from learndeca.services.subagent.types import EVENT_ERROR, EVENT_LOG
 from tests.services.test_hermes_remote_backend import _backend, _HermesTransport
 
 

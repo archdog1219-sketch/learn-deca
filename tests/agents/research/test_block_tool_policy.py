@@ -4,11 +4,11 @@ from __future__ import annotations
 
 import pytest
 
-from deeptutor.agents.research.data_structures import DynamicTopicQueue, TopicBlock
-from deeptutor.agents.research.pipeline import ResearchPipeline, _BlockLoopHost
-from deeptutor.core.context import UnifiedContext
-from deeptutor.runtime.agentic.tool_dispatch import DispatchOutcome
-from deeptutor.runtime.stream_bus import StreamBus
+from learndeca.agents.research.data_structures import DynamicTopicQueue, TopicBlock
+from learndeca.agents.research.pipeline import ResearchPipeline, _BlockLoopHost
+from learndeca.core.context import UnifiedContext
+from learndeca.runtime.agentic.tool_dispatch import DispatchOutcome
+from learndeca.runtime.stream_bus import StreamBus
 
 
 class _FakeLLM:
@@ -44,12 +44,12 @@ async def test_block_host_passes_tool_policy_to_dispatcher(
         captured.update(kwargs)
         return DispatchOutcome()
 
-    monkeypatch.setattr("deeptutor.agents.research.pipeline.get_llm_config", lambda: _FakeLLM())
+    monkeypatch.setattr("learndeca.agents.research.pipeline.get_llm_config", lambda: _FakeLLM())
     monkeypatch.setattr(
-        "deeptutor.agents.research.pipeline.get_tool_registry", lambda: _FakeRegistry()
+        "learndeca.agents.research.pipeline.get_tool_registry", lambda: _FakeRegistry()
     )
     monkeypatch.setattr(
-        "deeptutor.agents.research.pipeline.dispatch_tool_calls",
+        "learndeca.agents.research.pipeline.dispatch_tool_calls",
         fake_dispatch_tool_calls,
     )
 
@@ -92,9 +92,9 @@ def test_tool_policy_defaults_bound_a_stall_without_multiplying_a_slow_tool(
     to succeed. Neither number is pinned anywhere else: the policy tests above
     pass whatever they configure.
     """
-    monkeypatch.setattr("deeptutor.agents.research.pipeline.get_llm_config", lambda: _FakeLLM())
+    monkeypatch.setattr("learndeca.agents.research.pipeline.get_llm_config", lambda: _FakeLLM())
     monkeypatch.setattr(
-        "deeptutor.agents.research.pipeline.get_tool_registry", lambda: _FakeRegistry()
+        "learndeca.agents.research.pipeline.get_tool_registry", lambda: _FakeRegistry()
     )
 
     pipeline = ResearchPipeline(language="en", runtime_config={})
@@ -113,7 +113,7 @@ def test_settings_layer_defaults_match_the_pipeline_defaults() -> None:
     pipeline default becomes unreachable, which is how #1316 hid a 4096 token
     budget no user could raise.
     """
-    from deeptutor.services.config.capabilities_settings import (
+    from learndeca.services.config.capabilities_settings import (
         _MAIN_YAML_RUNTIME_DEFAULTS,
     )
 

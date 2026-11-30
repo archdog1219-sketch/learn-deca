@@ -7,9 +7,9 @@ import sys
 
 import pytest
 
-from deeptutor.services.subagent.acp import ACP_COMMAND_ENV, AcpBackend
-from deeptutor.services.subagent.openclaw import OpenClawBackend
-from deeptutor.services.subagent.process import stream_process_lines
+from learndeca.services.subagent.acp import ACP_COMMAND_ENV, AcpBackend
+from learndeca.services.subagent.openclaw import OpenClawBackend
+from learndeca.services.subagent.process import stream_process_lines
 
 
 @pytest.mark.asyncio

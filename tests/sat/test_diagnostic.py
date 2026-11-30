@@ -1,9 +1,9 @@
 import pytest
 
-from deeptutor.sat.bank import BankQuestion, BankStore
-from deeptutor.sat.diagnostic import build_diagnostic
-from deeptutor.sat.pack import EXAM_PACK
-from deeptutor.sat.skillmap import SkillState
+from learndeca.sat.bank import BankQuestion, BankStore
+from learndeca.sat.diagnostic import build_diagnostic
+from learndeca.sat.pack import EXAM_PACK
+from learndeca.sat.skillmap import SkillState
 
 
 def make(skill_id, n):

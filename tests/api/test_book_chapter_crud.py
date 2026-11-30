@@ -11,9 +11,9 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 import pytest
 
-from deeptutor.api.routers import book as book_router
-from deeptutor.book.engine import BookEngine
-from deeptutor.book.models import (
+from learndeca.api.routers import book as book_router
+from learndeca.book.engine import BookEngine
+from learndeca.book.models import (
     Block,
     BlockStatus,
     BlockType,
@@ -25,8 +25,8 @@ from deeptutor.book.models import (
     PageStatus,
     Spine,
 )
-import deeptutor.book.storage as storage_module
-from deeptutor.services.path_service import PathService
+import learndeca.book.storage as storage_module
+from learndeca.services.path_service import PathService
 
 
 def _client(tmp_path, monkeypatch) -> tuple[TestClient, storage_module.BookStorage]:

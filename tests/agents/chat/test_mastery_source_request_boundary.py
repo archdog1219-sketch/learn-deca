@@ -4,12 +4,12 @@ import json
 
 import pytest
 
-from deeptutor.agents.chat.agentic_pipeline import AgenticChatPipeline
-from deeptutor.agents.loop import agent_loop as loop_module
-from deeptutor.core.capability_protocol import CapabilityPrerequisiteError
-from deeptutor.core.context import UnifiedContext
-from deeptutor.learning.lesson_evidence import LessonUnavailable
-from deeptutor.services.session.model_history import normalize_model_turn
+from learndeca.agents.chat.agentic_pipeline import AgenticChatPipeline
+from learndeca.agents.loop import agent_loop as loop_module
+from learndeca.core.capability_protocol import CapabilityPrerequisiteError
+from learndeca.core.context import UnifiedContext
+from learndeca.learning.lesson_evidence import LessonUnavailable
+from learndeca.services.session.model_history import normalize_model_turn
 from tests.agents.chat.test_agent_loop import _isolated_runtime as _isolated_runtime
 from tests.agents.chat.test_agent_loop import _llm_chunk, _Registry, _run, _ScriptedChatClient
 

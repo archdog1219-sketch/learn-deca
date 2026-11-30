@@ -17,15 +17,15 @@ from types import SimpleNamespace
 
 import pytest
 
-from deeptutor.services.cli_apps.installer import _steps
-from deeptutor.services.cli_apps.models import (
+from learndeca.services.cli_apps.installer import _steps
+from learndeca.services.cli_apps.models import (
     AppRuntime,
     AppTrust,
     CliAppEntry,
     InstallKind,
     InstallPlan,
 )
-from deeptutor.services.cli_apps.paths import bin_dir, executable_path
+from learndeca.services.cli_apps.paths import bin_dir, executable_path
 
 _TARGET = "some-package"
 
@@ -49,7 +49,7 @@ def host(request: pytest.FixtureRequest, monkeypatch: pytest.MonkeyPatch) -> str
     module — and every other module importing it — keeps seeing the true
     platform.
     """
-    from deeptutor.services.cli_apps import paths
+    from learndeca.services.cli_apps import paths
 
     name = request.param
     monkeypatch.setattr(paths, "os", SimpleNamespace(name=name, chmod=os.chmod))

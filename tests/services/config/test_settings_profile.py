@@ -5,9 +5,9 @@ import json
 
 import pytest
 
-from deeptutor.api.routers import settings as settings_router
-from deeptutor.services.config.runtime_settings import RuntimeSettingsService
-from deeptutor.services.config.settings_profile import (
+from learndeca.api.routers import settings as settings_router
+from learndeca.services.config.runtime_settings import RuntimeSettingsService
+from learndeca.services.config.settings_profile import (
     PROFILE_SCHEMA_VERSION,
     SettingsProfileError,
     export_settings_profile,

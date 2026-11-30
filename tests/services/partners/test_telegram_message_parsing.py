@@ -1,6 +1,6 @@
 """Telegram channel message parsing, chunking and typing lifecycle (coverage gap #17: 418 missing / 30.2%).
 
-Contract suite for ``deeptutor/partners/channels/telegram.py``. Most tests pin
+Contract suite for ``learndeca/partners/channels/telegram.py``. Most tests pin
 currently-correct behavior so future changes cannot regress it; two tests
 encode the desired behavior for real defects that this branch fixes in
 ``telegram.py`` (red-first: they failed before the fix):
@@ -33,9 +33,9 @@ import pytest
 
 pytest.importorskip("telegram")
 
-from deeptutor.partners.bus.events import OutboundMessage
-from deeptutor.partners.bus.queue import MessageBus
-from deeptutor.partners.channels.telegram import (
+from learndeca.partners.bus.events import OutboundMessage
+from learndeca.partners.bus.queue import MessageBus
+from learndeca.partners.channels.telegram import (
     TELEGRAM_MAX_MESSAGE_LEN,
     TELEGRAM_REPLY_CONTEXT_MAX_LEN,
     TelegramChannel,
@@ -574,11 +574,11 @@ async def test_send_media_failure_placeholder_hides_a_windows_server_path(monkey
     # the file name, not the server's directory layout.
     import pathlib
 
-    import deeptutor.partners.channels.telegram as telegram_module
+    import learndeca.partners.channels.telegram as telegram_module
 
     monkeypatch.setattr(telegram_module, "Path", pathlib.PureWindowsPath)
     channel = _channel()
-    media = r"C:\Users\alice\DeepTutor\data\user\workspace\outputs\chart.png"
+    media = r"C:\Users\alice\Learn DECA\data\user\workspace\outputs\chart.png"
 
     await channel.send(
         OutboundMessage(channel="telegram", chat_id="777", content="", media=[media])

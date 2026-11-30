@@ -13,7 +13,7 @@ import json
 from pathlib import Path
 import shutil
 
-from deeptutor.knowledge.manager import KnowledgeBaseManager
+from learndeca.knowledge.manager import KnowledgeBaseManager
 
 
 def _seed_kb(manager: KnowledgeBaseManager, name: str) -> Path:
@@ -58,7 +58,7 @@ def test_list_keeps_entries_when_directory_present(tmp_path: Path) -> None:
 
 def test_list_survives_unreadable_discovered_kb(tmp_path: Path, monkeypatch) -> None:
     """One KB whose index cannot be read must not take the catalogue down."""
-    from deeptutor.services.rag import index_versioning
+    from learndeca.services.rag import index_versioning
 
     broken = tmp_path / "broken"
     (broken / "version-1").mkdir(parents=True)
@@ -120,7 +120,7 @@ def test_auto_register_legacy_storage_marks_needs_reindex(tmp_path: Path) -> Non
 
 def test_repeated_catalog_reads_reuse_probes_and_return_independent_results(tmp_path, monkeypatch):
     """A slow index is probed once per snapshot, not per list request (#1711)."""
-    from deeptutor.knowledge import manager as module
+    from learndeca.knowledge import manager as module
 
     manager = KnowledgeBaseManager(base_dir=str(tmp_path))
     _seed_kb(manager, "book")
@@ -154,7 +154,7 @@ def test_repeated_catalog_reads_reuse_probes_and_return_independent_results(tmp_
 
 
 def test_catalog_rechecks_manual_index_changes_after_snapshot_expires(tmp_path, monkeypatch):
-    from deeptutor.knowledge import manager as module
+    from learndeca.knowledge import manager as module
 
     now = [100.0]
     monkeypatch.setattr(module.time, "monotonic", lambda: now[0])

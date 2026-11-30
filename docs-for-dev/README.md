@@ -1,9 +1,9 @@
-# DeepTutor developer and agent handbook
+# Learn DECA developer and agent handbook
 
-Start here to install, diagnose, or change DeepTutor. This handbook describes
+Start here to install, diagnose, or change Learn DECA. This handbook describes
 the **1.7.0 source tree**; use the documentation from the same tag when working
 on another release. The version authority is
-[`deeptutor/__version__.py`](../deeptutor/__version__.py). Commands below run
+[`learndeca/__version__.py`](../learndeca/__version__.py). Commands below run
 from the repository root unless a page says otherwise.
 
 ## Choose a reading path

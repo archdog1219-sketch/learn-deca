@@ -7,10 +7,10 @@ from fastapi import FastAPI
 import pytest
 from starlette.testclient import TestClient
 
-from deeptutor.api.routers import book as book_router
-from deeptutor.book.models import Progress
-import deeptutor.services.session as session_package
-from deeptutor.services.session.sqlite_store import SQLiteSessionStore
+from learndeca.api.routers import book as book_router
+from learndeca.book.models import Progress
+import learndeca.services.session as session_package
+from learndeca.services.session.sqlite_store import SQLiteSessionStore
 
 
 class _FakeLearningStore:

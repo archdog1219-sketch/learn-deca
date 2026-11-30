@@ -8,9 +8,9 @@ import json
 import httpx
 import pytest
 
-from deeptutor.services.embedding.adapters.base import EmbeddingProviderError, EmbeddingRequest
-from deeptutor.services.embedding.client import EmbeddingClient
-from deeptutor.services.embedding.config import EmbeddingConfig
+from learndeca.services.embedding.adapters.base import EmbeddingProviderError, EmbeddingRequest
+from learndeca.services.embedding.client import EmbeddingClient
+from learndeca.services.embedding.config import EmbeddingConfig
 
 
 @pytest.mark.asyncio
@@ -246,10 +246,10 @@ async def test_custom_profile_on_nvidia_host_keeps_legacy_wire_contract(monkeypa
 
 
 def test_nim_catalog_resolution_and_default_endpoint() -> None:
-    from deeptutor.services.config.embedding_endpoint import (
+    from learndeca.services.config.embedding_endpoint import (
         normalize_embedding_endpoint_for_display,
     )
-    from deeptutor.services.embedding.config import get_embedding_config
+    from learndeca.services.embedding.config import get_embedding_config
 
     catalog = {
         "services": {

@@ -9,8 +9,8 @@ from types import SimpleNamespace
 from pydantic import ValidationError
 import pytest
 
-from deeptutor.agents.math_animator.capability import MathAnimatorCapability
-from deeptutor.agents.math_animator.models import (
+from learndeca.agents.math_animator.capability import MathAnimatorCapability
+from learndeca.agents.math_animator.models import (
     ConceptAnalysis,
     GeneratedCode,
     RenderResult,
@@ -18,19 +18,19 @@ from deeptutor.agents.math_animator.models import (
     SummaryPayload,
     VisualReviewResult,
 )
-from deeptutor.agents.math_animator.request_config import MathAnimatorRequestConfig
-from deeptutor.agents.visualize.capability import VisualizeCapability
-from deeptutor.book.blocks.animation import AnimationGenerator
-from deeptutor.book.blocks.base import BlockContext, GenerationFailure
-from deeptutor.book.models import Block, BlockType, Chapter, Page
-from deeptutor.core.context import UnifiedContext
-from deeptutor.core.stream import StreamEventType
-from deeptutor.runtime.bootstrap.builtin_capabilities import builtin_capability_manifest
-from deeptutor.runtime.request_contracts import (
+from learndeca.agents.math_animator.request_config import MathAnimatorRequestConfig
+from learndeca.agents.visualize.capability import VisualizeCapability
+from learndeca.book.blocks.animation import AnimationGenerator
+from learndeca.book.blocks.base import BlockContext, GenerationFailure
+from learndeca.book.models import Block, BlockType, Chapter, Page
+from learndeca.core.context import UnifiedContext
+from learndeca.core.stream import StreamEventType
+from learndeca.runtime.bootstrap.builtin_capabilities import builtin_capability_manifest
+from learndeca.runtime.request_contracts import (
     CAPABILITY_REQUEST_SCHEMAS,
     VisualizeRequestConfig,
 )
-from deeptutor.runtime.stream_bus import StreamBus
+from learndeca.runtime.stream_bus import StreamBus
 
 
 @pytest.mark.parametrize(
@@ -96,15 +96,15 @@ def animation_pipeline(monkeypatch):
                 "analysis": ConceptAnalysis(learning_goal="Explain a sine wave"),
             }
 
-    monkeypatch.setattr("deeptutor.agents.math_animator.pipeline.MathAnimatorPipeline", Pipeline)
-    monkeypatch.setattr("deeptutor.modules.catalog.require_module", lambda _name: None)
+    monkeypatch.setattr("learndeca.agents.math_animator.pipeline.MathAnimatorPipeline", Pipeline)
+    monkeypatch.setattr("learndeca.modules.catalog.require_module", lambda _name: None)
     original_find_spec = importlib.util.find_spec
     monkeypatch.setattr(
         "importlib.util.find_spec",
         lambda name, *args: object() if name == "manim" else original_find_spec(name, *args),
     )
     monkeypatch.setattr(
-        "deeptutor.services.llm.config.get_llm_config",
+        "learndeca.services.llm.config.get_llm_config",
         lambda: SimpleNamespace(api_key="test", base_url=None, api_version=None),
     )
     return calls, review
@@ -184,7 +184,7 @@ async def test_book_validates_review_before_starting_pipeline(animation_pipeline
 @pytest.mark.asyncio
 @pytest.mark.parametrize("render_mode", ["auto", "html"])
 async def test_other_visualizers_do_not_start_animation_review(monkeypatch, render_mode) -> None:
-    from deeptutor.visualizers.protocol import VISUALIZATION_RESULT_KEY
+    from learndeca.visualizers.protocol import VISUALIZATION_RESULT_KEY
 
     class ChatPipeline:
         usage = None
@@ -202,9 +202,9 @@ async def test_other_visualizers_do_not_start_animation_review(monkeypatch, rend
     def unexpected_animation(**kwargs):
         pytest.fail("Non-Manim visualizers must not construct the animation pipeline")
 
-    monkeypatch.setattr("deeptutor.agents.chat.agentic_pipeline.AgenticChatPipeline", ChatPipeline)
+    monkeypatch.setattr("learndeca.agents.chat.agentic_pipeline.AgenticChatPipeline", ChatPipeline)
     monkeypatch.setattr(
-        "deeptutor.agents.math_animator.pipeline.MathAnimatorPipeline", unexpected_animation
+        "learndeca.agents.math_animator.pipeline.MathAnimatorPipeline", unexpected_animation
     )
     monkeypatch.setattr(VisualizeCapability, "_tool_calling_disabled_for", staticmethod(lambda: ""))
     bus = StreamBus()

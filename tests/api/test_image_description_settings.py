@@ -4,9 +4,9 @@ from fastapi import HTTPException
 from pydantic import ValidationError
 import pytest
 
-from deeptutor.api.routers import settings as router
-from deeptutor.services.config.runtime_settings import RuntimeSettingsService
-from deeptutor.services.llm import image_description
+from learndeca.api.routers import settings as router
+from learndeca.services.config.runtime_settings import RuntimeSettingsService
+from learndeca.services.llm import image_description
 
 SELECTION = {"profile_id": "pictures", "model_id": "vision"}
 

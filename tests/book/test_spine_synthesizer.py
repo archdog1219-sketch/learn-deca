@@ -20,8 +20,8 @@ from typing import Any
 import pytest
 import yaml
 
-from deeptutor.agents.base_agent import BaseAgent
-from deeptutor.book.agents.spine_synthesizer import (
+from learndeca.agents.base_agent import BaseAgent
+from learndeca.book.agents.spine_synthesizer import (
     SpineSynthesizer,
     _build_chapter_map,
     _clip,
@@ -29,7 +29,7 @@ from deeptutor.book.agents.spine_synthesizer import (
     _remove_cycles,
     _slug,
 )
-from deeptutor.book.models import (
+from learndeca.book.models import (
     BookProposal,
     Chapter,
     ConceptEdge,
@@ -39,8 +39,8 @@ from deeptutor.book.models import (
     ExplorationReport,
     SourceChunk,
 )
-from deeptutor.services.config import loader as loader_module
-from deeptutor.services.setup.init import DEFAULT_AGENTS_SETTINGS
+from learndeca.services.config import loader as loader_module
+from learndeca.services.setup.init import DEFAULT_AGENTS_SETTINGS
 
 
 @pytest.fixture(autouse=True)

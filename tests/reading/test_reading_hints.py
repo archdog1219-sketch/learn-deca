@@ -6,7 +6,7 @@ import asyncio
 
 import pytest
 
-from deeptutor.services import reading_hints
+from learndeca.services import reading_hints
 
 
 @pytest.fixture(autouse=True)

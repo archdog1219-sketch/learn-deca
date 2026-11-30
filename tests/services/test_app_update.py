@@ -6,8 +6,8 @@ from pathlib import Path
 import httpx
 import pytest
 
-from deeptutor.services import app_update
-from deeptutor.services.app_update import UpdateJobStore, VersionCheckError, VersionCheckService
+from learndeca.services import app_update
+from learndeca.services.app_update import UpdateJobStore, VersionCheckError, VersionCheckService
 
 
 def _client_factory(payload: dict, *, status_code: int = 200):
@@ -20,7 +20,7 @@ def _client_factory(payload: dict, *, status_code: int = 200):
 def _release(**overrides: object) -> dict:
     payload = {
         "tag_name": "v1.7.0",
-        "name": "DeepTutor 1.7",
+        "name": "Learn DECA 1.7",
         "published_at": "2026-08-30T00:00:00Z",
         "html_url": "https://github.com/HKUDS/DeepTutor/releases/tag/v1.7.0",
         "body": "A stable release.",
@@ -131,7 +131,7 @@ async def test_release_excerpt_is_clean_plain_text() -> None:
         client_factory=_client_factory(
             _release(
                 body=(
-                    "# DeepTutor release notes\n\n"
+                    "# Learn DECA release notes\n\n"
                     "**Release Date:** 2026.08.30\n\n"
                     "Use the [new updater](https://example.com) with **one confirmation**."
                 )
@@ -173,7 +173,7 @@ def test_detect_installation_manual_command_includes_installed_modules(
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,
 ) -> None:
-    from deeptutor.modules import catalog
+    from learndeca.modules import catalog
 
     monkeypatch.setattr(app_update, "_running_in_container", lambda: False)
     monkeypatch.setattr(app_update, "_running_from_source_checkout", lambda: False)
@@ -184,27 +184,27 @@ def test_detect_installation_manual_command_includes_installed_modules(
     monkeypatch.setattr(
         catalog,
         "installed_distributions",
-        lambda: ["deeptutor-server", "deeptutor-reading"],
+        lambda: ["learndeca-server", "learndeca-reading"],
     )
 
     installation = app_update.detect_installation()
 
     assert installation.automatic_update is True
-    assert installation.command == ("pip install -U deeptutor deeptutor-server deeptutor-reading")
+    assert installation.command == ("pip install -U learndeca learndeca-server learndeca-reading")
 
 
 def test_systemd_service_cgroup_disables_in_app_update(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
     assert (
-        app_update._systemd_service_unit("0::/system.slice/deeptutor.service\n")
-        == "deeptutor.service"
+        app_update._systemd_service_unit("0::/system.slice/learndeca.service\n")
+        == "learndeca.service"
     )
     assert (
         app_update._systemd_service_unit(
-            "1:name=systemd:/user.slice/user@1000.service/app.slice/deeptutor.service\n"
+            "1:name=systemd:/user.slice/user@1000.service/app.slice/learndeca.service\n"
         )
-        == "deeptutor.service"
+        == "learndeca.service"
     )
     assert app_update._systemd_service_unit("0::/user.slice/session-2.scope\n") is None
     assert (
@@ -215,8 +215,8 @@ def test_systemd_service_cgroup_disables_in_app_update(
     )
     assert app_update._systemd_service_unit("0::/user.slice/user@1000.service/app.slice\n") is None
     assert (
-        app_update._systemd_service_unit("0::/system.slice/deeptutor.service/worker\n")
-        == "deeptutor.service"
+        app_update._systemd_service_unit("0::/system.slice/learndeca.service/worker\n")
+        == "learndeca.service"
     )
 
     monkeypatch.setattr(app_update, "_running_in_container", lambda: False)
@@ -254,13 +254,13 @@ def test_detect_installation_prefers_source_checkout_when_metadata_is_shadowed(
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,
 ) -> None:
-    checkout_root = tmp_path / "DeepTutor"
-    module_path = checkout_root / "deeptutor" / "services" / "app_update.py"
+    checkout_root = tmp_path / "Learn DECA"
+    module_path = checkout_root / "learndeca" / "services" / "app_update.py"
     module_path.parent.mkdir(parents=True)
     module_path.touch()
     (checkout_root / ".git").mkdir()
     (checkout_root / "pyproject.toml").write_text(
-        '[project]\nname = "deeptutor"\n',
+        '[project]\nname = "learndeca"\n',
         encoding="utf-8",
     )
 

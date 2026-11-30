@@ -12,8 +12,8 @@ test('each build target is named in full and in short', () => {
 });
 
 test('the user agent marker carries platform and architecture for the web UI', () => {
-  assert.equal(agentMarker('1.7.1', 'darwin', 'x64'), 'OpenDeepTutor/1.7.1 (macOS; x64)');
-  assert.equal(agentMarker('1.7.1', 'win32', 'x64'), 'OpenDeepTutor/1.7.1 (Windows; x64)');
+  assert.equal(agentMarker('1.7.1', 'darwin', 'x64'), 'LearnDECA/1.7.1 (macOS; x64)');
+  assert.equal(agentMarker('1.7.1', 'win32', 'x64'), 'LearnDECA/1.7.1 (Windows; x64)');
 });
 
 test('every platform folder is a known target with a runtime layout', async () => {

@@ -5,7 +5,7 @@ from __future__ import annotations
 from pydantic import ValidationError
 import pytest
 
-from deeptutor.core.turn_request import LLMSelection, TurnRequest
+from learndeca.core.turn_request import LLMSelection, TurnRequest
 
 
 def test_two_id_selection_stays_valid() -> None:

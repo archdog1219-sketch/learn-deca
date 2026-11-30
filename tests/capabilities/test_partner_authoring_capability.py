@@ -4,16 +4,16 @@ from pathlib import Path
 
 import pytest
 
-from deeptutor.capabilities.partner_authoring import PartnerAuthoringCapability
-from deeptutor.capabilities.partner_authoring.binding import (
+from learndeca.capabilities.partner_authoring import PartnerAuthoringCapability
+from learndeca.capabilities.partner_authoring.binding import (
     is_partner_authoring_turn,
     partner_authoring_trigger,
 )
-from deeptutor.capabilities.partner_authoring.tools import ProposePartnerTool
-from deeptutor.capabilities.registry import active_loop_capabilities
-from deeptutor.core.context import UnifiedContext
-from deeptutor.multi_user.models import CurrentUser, UserScope
-from deeptutor.multi_user.paths import user_context
+from learndeca.capabilities.partner_authoring.tools import ProposePartnerTool
+from learndeca.capabilities.registry import active_loop_capabilities
+from learndeca.core.context import UnifiedContext
+from learndeca.multi_user.models import CurrentUser, UserScope
+from learndeca.multi_user.paths import user_context
 
 
 def _context(message: str) -> UnifiedContext:

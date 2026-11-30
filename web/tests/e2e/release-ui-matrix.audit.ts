@@ -34,8 +34,8 @@ for (const theme of themes) {
         });
         await context.addInitScript(
           ({ selectedTheme, selectedLanguage }) => {
-            localStorage.setItem("deeptutor-theme", selectedTheme);
-            localStorage.setItem("deeptutor-language", selectedLanguage);
+            localStorage.setItem("learndeca-theme", selectedTheme);
+            localStorage.setItem("learndeca-language", selectedLanguage);
           },
           { selectedTheme: theme, selectedLanguage: language },
         );

@@ -8,10 +8,10 @@ import httpx
 from openai import AsyncOpenAI
 import pytest
 
-from deeptutor.services.llm.provider_core import github_copilot_provider as module
-from deeptutor.services.session.context_builder import ContextBuilder
-from deeptutor.services.session.provider_response_state import normalize_provider_response_state
-from deeptutor.services.session.sqlite_store import SQLiteSessionStore
+from learndeca.services.llm.provider_core import github_copilot_provider as module
+from learndeca.services.session.context_builder import ContextBuilder
+from learndeca.services.session.provider_response_state import normalize_provider_response_state
+from learndeca.services.session.sqlite_store import SQLiteSessionStore
 
 
 @pytest.mark.parametrize("model", ["gpt-6-astra", "github-copilot/gpt-6-astra", "GPT-6-ASTRA"])

@@ -9,8 +9,8 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 import pytest
 
-from deeptutor.services.auth import TokenPayload
-from deeptutor.services.storage.file_library import reset_file_library_store
+from learndeca.services.auth import TokenPayload
+from learndeca.services.storage.file_library import reset_file_library_store
 
 LibraryAppFactory = Callable[..., tuple[TestClient, Path]]
 
@@ -26,9 +26,9 @@ def library_app(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> LibraryAppFa
     ``tokens`` (mirroring ``tests/api/test_output_files.py``) to exercise
     per-user isolation.
     """
-    from deeptutor.api.routers import auth as auth_router
-    from deeptutor.api.routers import file_library
-    from deeptutor.multi_user import paths as multi_user_paths
+    from learndeca.api.routers import auth as auth_router
+    from learndeca.api.routers import file_library
+    from learndeca.multi_user import paths as multi_user_paths
 
     admin_root = tmp_path / "data"
     users_root = admin_root / "users"

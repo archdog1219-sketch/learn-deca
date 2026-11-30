@@ -7,7 +7,7 @@ import sys
 
 import pytest
 
-from deeptutor_cli import main as cli_main
+from learndeca_cli import main as cli_main
 
 
 def _code_page_stream() -> io.TextIOWrapper:
@@ -16,15 +16,15 @@ def _code_page_stream() -> io.TextIOWrapper:
 
 
 def test_redirected_output_replaces_text_outside_the_code_page(monkeypatch) -> None:
-    """``deeptutor skill --help > file`` raised UnicodeEncodeError on cp1252 and
+    """``learndeca skill --help > file`` raised UnicodeEncodeError on cp1252 and
     exited 1, because the help for ``skill login`` is in Chinese. Model replies
-    with CJK text or emoji failed the same way under ``deeptutor run``. The
+    with CJK text or emoji failed the same way under ``learndeca run``. The
     output keeps its code page and gets ``?`` for what it cannot represent, as
-    ``deeptutor start`` does since #702."""
+    ``learndeca start`` does since #702."""
     stdout = _code_page_stream()
     monkeypatch.setattr(sys, "stdout", stdout)
     monkeypatch.setattr(sys, "stderr", _code_page_stream())
-    monkeypatch.setattr(sys, "argv", ["deeptutor", "skill", "--help"])
+    monkeypatch.setattr(sys, "argv", ["learndeca", "skill", "--help"])
     # ``app()`` installs Typer's exception hook; restore it after the test.
     monkeypatch.setattr(sys, "excepthook", sys.excepthook)
 

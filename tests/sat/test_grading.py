@@ -1,7 +1,7 @@
 import pytest
 
-from deeptutor.sat.bank import BankQuestion, Choice
-from deeptutor.sat.grading import grade
+from learndeca.sat.bank import BankQuestion, Choice
+from learndeca.sat.grading import grade
 
 
 def grid(key: str) -> BankQuestion:
@@ -36,13 +36,13 @@ def test_mcq_is_case_insensitive_and_exact():
 
 
 def _grid(key):
-    from deeptutor.sat.bank import BankQuestion
+    from learndeca.sat.bank import BankQuestion
 
     return BankQuestion(id="g", skill_id="fm", kind="grid_in", stem_latex="x", key=key, source="t")
 
 
 def test_grid_in_key_may_list_several_accepted_forms():
-    from deeptutor.sat.grading import grade
+    from learndeca.sat.grading import grade
 
     q = _grid("-13/6; -2.166; -2.167")
     assert grade(q, "-13/6") and grade(q, "-2.167") and grade(q, "−13/6") and not grade(q, "-2")
@@ -50,6 +50,6 @@ def test_grid_in_key_may_list_several_accepted_forms():
 
 
 def test_thousands_separators_are_one_number_not_a_list():
-    from deeptutor.sat.grading import grade
+    from learndeca.sat.grading import grade
 
     assert grade(_grid("93,312"), "93312") and grade(_grid("93312"), "93,312") and not grade(_grid("93,312"), "93")

@@ -34,7 +34,7 @@ export default function NoteReview() {
       const url = URL.createObjectURL(blob)
       const link = document.createElement('a')
       link.href = url
-      link.download = 'deeptutor-flashcards.txt'
+      link.download = 'learndeca-flashcards.txt'
       link.click()
       setTimeout(() => URL.revokeObjectURL(url), 1000)
     } catch (err) {

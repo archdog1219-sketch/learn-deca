@@ -9,10 +9,10 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from deeptutor.partners.bus.events import OutboundMessage
-from deeptutor.partners.bus.queue import MessageBus
-from deeptutor.partners.channels.base import deliver_outbound
-from deeptutor.partners.channels.feishu import FeishuChannel
+from learndeca.partners.bus.events import OutboundMessage
+from learndeca.partners.bus.queue import MessageBus
+from learndeca.partners.channels.base import deliver_outbound
+from learndeca.partners.channels.feishu import FeishuChannel
 
 
 def _channel() -> FeishuChannel:

@@ -9,11 +9,11 @@ from types import SimpleNamespace
 
 import pytest
 
-from deeptutor.services.llm.config import LLMConfig
-from deeptutor.services.llm.provider_core import CodeBuddyProvider
-from deeptutor.services.llm.provider_core.codebuddy_provider import fetch_codebuddy_models
-from deeptutor.services.llm.provider_factory import get_runtime_provider
-from deeptutor.services.provider_registry import find_by_name
+from learndeca.services.llm.config import LLMConfig
+from learndeca.services.llm.provider_core import CodeBuddyProvider
+from learndeca.services.llm.provider_core.codebuddy_provider import fetch_codebuddy_models
+from learndeca.services.llm.provider_factory import get_runtime_provider
+from learndeca.services.provider_registry import find_by_name
 
 
 class FakeOptions:
@@ -147,7 +147,7 @@ async def test_codebuddy_provider_maps_sdk_mcp_tool_calls(monkeypatch) -> None:
             [
                 FakeToolUseBlock(
                     "tool-1",
-                    "mcp__deeptutor__web_search",
+                    "mcp__learndeca__web_search",
                     {"query": "latest news"},
                 )
             ]
@@ -188,8 +188,8 @@ async def test_codebuddy_provider_maps_sdk_mcp_tool_calls(monkeypatch) -> None:
     assert response.tool_calls[0].name == "web_search"
     assert response.tool_calls[0].arguments == {"query": "latest news"}
     option_kwargs = captured["options"].kwargs
-    assert option_kwargs["tools"] == ["mcp__deeptutor__web_search"]
-    assert "deeptutor" in option_kwargs["mcp_servers"]
+    assert option_kwargs["tools"] == ["mcp__learndeca__web_search"]
+    assert "learndeca" in option_kwargs["mcp_servers"]
 
 
 @pytest.mark.asyncio
@@ -236,7 +236,7 @@ async def test_codebuddy_session_survives_cross_task_turns(monkeypatch) -> None:
     async def turn(content: str) -> str:
         response = await provider.chat(
             [{"role": "user", "content": content}],
-            deeptutor_session_id="cross-task",
+            learndeca_session_id="cross-task",
         )
         return response.content
 
@@ -292,14 +292,14 @@ async def test_codebuddy_provider_reuses_session_and_sends_message_delta(monkeyp
     )
     provider = CodeBuddyProvider()
     initial = [{"role": "user", "content": "first question"}]
-    first = await provider.chat(initial, deeptutor_session_id="chat-1")
+    first = await provider.chat(initial, learndeca_session_id="chat-1")
     second = await provider.chat(
         [
             *initial,
             {"role": "assistant", "content": "first"},
             {"role": "user", "content": "second question"},
         ],
-        deeptutor_session_id="chat-1",
+        learndeca_session_id="chat-1",
     )
 
     assert first.content == "first"
@@ -331,7 +331,7 @@ async def test_codebuddy_session_drains_interrupt_before_tool_result_round(monke
                     [
                         FakeToolUseBlock(
                             "tool-1",
-                            "mcp__deeptutor__web_search",
+                            "mcp__learndeca__web_search",
                             {"query": "latest news"},
                         )
                     ]
@@ -373,7 +373,7 @@ async def test_codebuddy_session_drains_interrupt_before_tool_result_round(monke
     tool_response = await provider.chat(
         initial,
         tools=tools,
-        deeptutor_session_id="chat-tools",
+        learndeca_session_id="chat-tools",
     )
     final_response = await provider.chat(
         [
@@ -390,7 +390,7 @@ async def test_codebuddy_session_drains_interrupt_before_tool_result_round(monke
             },
         ],
         tools=tools,
-        deeptutor_session_id="chat-tools",
+        learndeca_session_id="chat-tools",
     )
 
     assert tool_response.finish_reason == "tool_calls"
@@ -427,7 +427,7 @@ async def test_codebuddy_interrupt_failure_after_tool_calls_logs_warning(
                 [
                     FakeToolUseBlock(
                         "tool-1",
-                        "mcp__deeptutor__web_search",
+                        "mcp__learndeca__web_search",
                         {"query": "latest news"},
                     )
                 ]
@@ -465,12 +465,12 @@ async def test_codebuddy_interrupt_failure_after_tool_calls_logs_warning(
 
     with caplog.at_level(
         logging.WARNING,
-        logger="deeptutor.services.llm.provider_core.sdk_bridge",
+        logger="learndeca.services.llm.provider_core.sdk_bridge",
     ):
         response = await provider.chat(
             [{"role": "user", "content": "Search"}],
             tools=tools,
-            deeptutor_session_id="chat-interrupt-fail",
+            learndeca_session_id="chat-interrupt-fail",
         )
 
     assert response.finish_reason == "tool_calls"
@@ -479,7 +479,7 @@ async def test_codebuddy_interrupt_failure_after_tool_calls_logs_warning(
         r
         for r in caplog.records
         if r.levelno >= logging.WARNING
-        and r.name == "deeptutor.services.llm.provider_core.sdk_bridge"
+        and r.name == "learndeca.services.llm.provider_core.sdk_bridge"
     ]
     assert any(
         "interrupt" in r.getMessage().lower() and "RuntimeError" in r.getMessage() for r in warnings
@@ -531,7 +531,7 @@ async def test_fetch_codebuddy_models_runs_the_windows_shim_directly(monkeypatch
     # path with a space reached cmd.exe as \"...\" and was not found.
     import subprocess
 
-    import deeptutor.services.llm.provider_core.codebuddy_provider as module
+    import learndeca.services.llm.provider_core.codebuddy_provider as module
 
     captured: dict[str, object] = {}
 
@@ -582,9 +582,9 @@ def test_codebuddy_registry_aliases_and_factory(monkeypatch) -> None:
     assert spec.name == "codebuddy"
     assert spec.backend == "codebuddy"
 
-    monkeypatch.setenv("DEEPTUTOR_CODEBUDDY_BACKEND", "sdk")
+    monkeypatch.setenv("LEARNDECA_CODEBUDDY_BACKEND", "sdk")
     monkeypatch.setattr(
-        "deeptutor.services.llm.provider_core.codebuddy_http_provider.sdk_installed",
+        "learndeca.services.llm.provider_core.codebuddy_http_provider.sdk_installed",
         lambda: True,
     )
     provider = get_runtime_provider(
@@ -599,7 +599,7 @@ def test_codebuddy_registry_aliases_and_factory(monkeypatch) -> None:
     assert isinstance(provider, CodeBuddyProvider)
 
 
-def test_codebuddy_ignores_deeptutor_no_key_placeholder() -> None:
+def test_codebuddy_ignores_learndeca_no_key_placeholder() -> None:
     provider = CodeBuddyProvider(api_key="sk-no-key-required")
 
     assert provider.api_key is None
@@ -611,7 +611,7 @@ async def _append_async(items: list[str], text: str) -> None:
 
 @pytest.mark.asyncio
 async def test_interrupted_drain_logs_error_type_without_exception_body(caplog):
-    from deeptutor.services.llm.provider_core.sdk_bridge import _drain_interrupted_response
+    from learndeca.services.llm.provider_core.sdk_bridge import _drain_interrupted_response
 
     async def broken_stream():
         yield {"type": "intermediate"}
@@ -628,7 +628,7 @@ async def test_interrupted_drain_logs_error_type_without_exception_body(caplog):
 
 def test_an_empty_sdk_exception_still_names_a_reason() -> None:
     """Same blank-error hole as #2539, on the CodeBuddy bridge."""
-    from deeptutor.services.llm.provider_core.codebuddy_provider import _friendly_error
+    from learndeca.services.llm.provider_core.codebuddy_provider import _friendly_error
 
     for exc in (Exception(""), RuntimeError(), ValueError("   ")):
         message = _friendly_error(exc)

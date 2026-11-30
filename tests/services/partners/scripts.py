@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from deeptutor.core.stream import StreamEvent, StreamEventType
+from learndeca.core.stream import StreamEvent, StreamEventType
 
 
 def event(

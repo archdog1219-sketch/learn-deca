@@ -3,7 +3,7 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from deeptutor.agents.question.coordinator import AgentCoordinator
+from learndeca.agents.question.coordinator import AgentCoordinator
 
 
 @pytest.mark.asyncio

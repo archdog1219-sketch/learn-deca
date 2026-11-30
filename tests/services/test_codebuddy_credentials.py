@@ -10,8 +10,8 @@ import time
 
 import pytest
 
-from deeptutor.services import codebuddy_credentials
-from deeptutor.services.codebuddy_credentials import (
+from learndeca.services import codebuddy_credentials
+from learndeca.services.codebuddy_credentials import (
     INTERNAL_ENDPOINT,
     OVERSEAS_ENDPOINT,
     CodeBuddyAuthUnavailable,
@@ -38,7 +38,7 @@ def _write_auth_file(tmp_path: Path, monkeypatch, **auth_overrides) -> Path:
         json.dumps({"account": {"uid": "uid-1", "nickname": "tester"}, "auth": auth}),
         encoding="utf-8",
     )
-    monkeypatch.setenv("DEEPTUTOR_CODEBUDDY_AUTH_FILE", str(path))
+    monkeypatch.setenv("LEARNDECA_CODEBUDDY_AUTH_FILE", str(path))
     return path
 
 
@@ -65,7 +65,7 @@ def test_load_credentials_returns_none_when_signed_out() -> None:
 def test_load_credentials_rejects_file_without_token(tmp_path, monkeypatch) -> None:
     path = tmp_path / "Tencent-Cloud.coding-copilot.info"
     path.write_text(json.dumps({"auth": {"refreshToken": "only-refresh"}}), encoding="utf-8")
-    monkeypatch.setenv("DEEPTUTOR_CODEBUDDY_AUTH_FILE", str(path))
+    monkeypatch.setenv("LEARNDECA_CODEBUDDY_AUTH_FILE", str(path))
 
     assert load_credentials() is None
 
@@ -127,7 +127,7 @@ def test_a_cached_endpoint_cannot_redirect_the_bearer_token(tmp_path, monkeypatc
     import gzip
     import json
 
-    from deeptutor.services import codebuddy_credentials as creds
+    from learndeca.services import codebuddy_credentials as creds
 
     storage = tmp_path / ".codebuddy" / "local_storage"
     storage.mkdir(parents=True)
@@ -148,7 +148,7 @@ def test_a_trusted_cached_endpoint_is_still_honoured(tmp_path, monkeypatch) -> N
     import gzip
     import json
 
-    from deeptutor.services import codebuddy_credentials as creds
+    from learndeca.services import codebuddy_credentials as creds
 
     storage = tmp_path / ".codebuddy" / "local_storage"
     storage.mkdir(parents=True)
@@ -169,13 +169,13 @@ def test_find_auth_file_locates_the_workbuddy_desktop_session(tmp_path, monkeypa
     WorkBuddy installs ``find_auth_file`` returned ``None`` and the SDK-free
     login path was dead even though the session existed on disk.
     """
-    from deeptutor.services import codebuddy_credentials as creds
+    from learndeca.services import codebuddy_credentials as creds
 
     auth_dir = tmp_path / "CodeBuddyExtension" / "Data" / "Public" / "auth"
     auth_dir.mkdir(parents=True)
     session = auth_dir / "workbuddy-desktop.info"
     session.write_text(json.dumps({"access_token": "wb-token"}), encoding="utf-8")
-    monkeypatch.delenv("DEEPTUTOR_CODEBUDDY_AUTH_FILE", raising=False)
+    monkeypatch.delenv("LEARNDECA_CODEBUDDY_AUTH_FILE", raising=False)
     monkeypatch.setattr(creds, "_auth_search_dirs", lambda: [auth_dir])
 
     assert creds.find_auth_file() == session
@@ -183,14 +183,14 @@ def test_find_auth_file_locates_the_workbuddy_desktop_session(tmp_path, monkeypa
 
 def test_load_credentials_reads_the_workbuddy_flat_envelope(tmp_path, monkeypatch) -> None:
     """The WorkBuddy envelope carries the access token at the top level."""
-    from deeptutor.services import codebuddy_credentials as creds
+    from learndeca.services import codebuddy_credentials as creds
 
     path = tmp_path / "workbuddy-desktop.info"
     path.write_text(
         json.dumps({"account": {"uid": "uid-9"}, "access_token": "wb-access-token"}),
         encoding="utf-8",
     )
-    monkeypatch.setenv("DEEPTUTOR_CODEBUDDY_AUTH_FILE", str(path))
+    monkeypatch.setenv("LEARNDECA_CODEBUDDY_AUTH_FILE", str(path))
 
     credentials = creds.load_credentials()
 
@@ -201,11 +201,11 @@ def test_load_credentials_reads_the_workbuddy_flat_envelope(tmp_path, monkeypatc
 
 def test_an_encrypted_workbuddy_token_is_never_sent_as_a_bearer(tmp_path, monkeypatch) -> None:
     """An at-rest encrypted token is not a bearer token, so it is rejected."""
-    from deeptutor.services import codebuddy_credentials as creds
+    from learndeca.services import codebuddy_credentials as creds
 
     path = tmp_path / "workbuddy-desktop.info"
     path.write_text(json.dumps({"access_token": "$wbEncrypted:opaque"}), encoding="utf-8")
-    monkeypatch.setenv("DEEPTUTOR_CODEBUDDY_AUTH_FILE", str(path))
+    monkeypatch.setenv("LEARNDECA_CODEBUDDY_AUTH_FILE", str(path))
 
     assert creds.load_credentials() is None
 
@@ -216,7 +216,7 @@ def test_find_auth_file_prefers_workbuddy_desktop_over_legacy(tmp_path, monkeypa
     Both files may exist; the legacy one might be stale while the desktop file
     is current. The desktop file must win.
     """
-    from deeptutor.services import codebuddy_credentials as creds
+    from learndeca.services import codebuddy_credentials as creds
 
     auth_dir = tmp_path / "CodeBuddyExtension" / "Data" / "Public" / "auth"
     auth_dir.mkdir(parents=True)
@@ -227,7 +227,7 @@ def test_find_auth_file_prefers_workbuddy_desktop_over_legacy(tmp_path, monkeypa
     desktop = auth_dir / "workbuddy-desktop.info"
     desktop.write_text(json.dumps({"access_token": "desktop-token"}), encoding="utf-8")
 
-    monkeypatch.delenv("DEEPTUTOR_CODEBUDDY_AUTH_FILE", raising=False)
+    monkeypatch.delenv("LEARNDECA_CODEBUDDY_AUTH_FILE", raising=False)
     monkeypatch.setattr(creds, "_auth_search_dirs", lambda: [auth_dir])
 
     found = creds.find_auth_file()

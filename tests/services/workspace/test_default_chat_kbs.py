@@ -2,14 +2,14 @@ from types import SimpleNamespace
 
 import pytest
 
-from deeptutor.multi_user import knowledge_access
-from deeptutor.services.workspace import knowledge, resources
+from learndeca.multi_user import knowledge_access
+from learndeca.services.workspace import knowledge, resources
 
 
 @pytest.mark.parametrize("attached", [False, True])
 def test_default_selection_is_ready_scoped_and_deterministic(monkeypatch, attached):
-    from deeptutor.modules import catalog
-    from deeptutor.services.workspace import context
+    from learndeca.modules import catalog
+    from learndeca.services.workspace import context
 
     monkeypatch.setattr(catalog, "module_enabled", lambda _: True)
     monkeypatch.setattr(context, "current_workspace_id", lambda: "school")

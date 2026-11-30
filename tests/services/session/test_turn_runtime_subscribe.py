@@ -6,16 +6,16 @@ from types import SimpleNamespace
 
 import pytest
 
-from deeptutor.core.stream import StreamEvent, StreamEventType
-from deeptutor.learning.storage import LearningStore
-from deeptutor.services.session._turn_runtime_shared import _resolve_turn_failure_metadata
-from deeptutor.services.session.sqlite_store import SQLiteSessionStore
-from deeptutor.services.session.turn_runtime import (
+from learndeca.core.stream import StreamEvent, StreamEventType
+from learndeca.learning.storage import LearningStore
+from learndeca.services.session._turn_runtime_shared import _resolve_turn_failure_metadata
+from learndeca.services.session.sqlite_store import SQLiteSessionStore
+from learndeca.services.session.turn_runtime import (
     TurnRuntimeManager,
     _resolve_turn_outcome,
     _TurnExecution,
 )
-from deeptutor.services.session.turns import lifecycle as lifecycle_module
+from learndeca.services.session.turns import lifecycle as lifecycle_module
 
 
 def _isolate_learning_store(monkeypatch: pytest.MonkeyPatch, tmp_path) -> None:
@@ -825,12 +825,12 @@ async def test_reconnect_after_turn_completion_still_carries_message_ids(
     async def _noop_title(**_kwargs):
         return None
 
-    monkeypatch.setattr("deeptutor.services.llm.config.get_llm_config", lambda: SimpleNamespace())
+    monkeypatch.setattr("learndeca.services.llm.config.get_llm_config", lambda: SimpleNamespace())
     monkeypatch.setattr(
-        "deeptutor.services.session.context_builder.ContextBuilder",
+        "learndeca.services.session.context_builder.ContextBuilder",
         FakeContextBuilder,
     )
-    monkeypatch.setattr("deeptutor.runtime.orchestrator.ChatOrchestrator", FakeOrchestrator)
+    monkeypatch.setattr("learndeca.runtime.orchestrator.ChatOrchestrator", FakeOrchestrator)
     monkeypatch.setattr(runtime, "_maybe_generate_session_title", _noop_title)
 
     session, turn = await runtime.start_turn(
@@ -875,14 +875,14 @@ async def test_reconnect_after_turn_completion_still_carries_message_ids(
 
 def _open_mastery_question(path_id: str, *, question_id: str = "q-1"):
     """A built path with one open choice question, answer key ``C``."""
-    from deeptutor.learning.models import (
+    from learndeca.learning.models import (
         KnowledgePoint,
         KnowledgeType,
         LearningModule,
         LearningProgress,
         PendingQuestion,
     )
-    from deeptutor.learning.service import LearningService
+    from learndeca.learning.service import LearningService
 
     progress = LearningProgress(
         book_id=path_id,
@@ -936,8 +936,8 @@ async def test_card_answer_is_committed_before_the_turn_runs(
     of having to pair a bare "C" with a question from scrollback.
     """
     _isolate_learning_store(monkeypatch, tmp_path)
-    from deeptutor.learning.models import InteractionStatus
-    from deeptutor.learning.service import LearningService
+    from learndeca.learning.models import InteractionStatus
+    from learndeca.learning.service import LearningService
 
     interaction = _open_mastery_question("shared")
 
@@ -1031,7 +1031,7 @@ async def test_declining_a_card_drops_the_question_before_the_tutor_speaks(
     could never get past a question they did not want to answer.
     """
     _isolate_learning_store(monkeypatch, tmp_path)
-    from deeptutor.learning.service import LearningService
+    from learndeca.learning.service import LearningService
 
     interaction = _open_mastery_question("shared")
 
@@ -1370,9 +1370,9 @@ async def test_context_preparation_usage_is_included_in_durable_turn_total(
     """#1920/#1926: summary work is paid before the capability starts."""
     from unittest.mock import AsyncMock, MagicMock
 
-    from deeptutor.core.capability_protocol import CapabilityManifest, TurnCapability
-    from deeptutor.runtime.orchestrator import ChatOrchestrator
-    from deeptutor.services.llm.metrics import CallMeasurement, current_usage
+    from learndeca.core.capability_protocol import CapabilityManifest, TurnCapability
+    from learndeca.runtime.orchestrator import ChatOrchestrator
+    from learndeca.services.llm.metrics import CallMeasurement, current_usage
 
     store = SQLiteSessionStore(tmp_path / "usage.db")
     runtime = TurnRuntimeManager(store)
@@ -1411,8 +1411,8 @@ async def test_context_preparation_usage_is_included_in_durable_turn_total(
     orchestrator._tool_registry = MagicMock()
     bus = MagicMock()
     bus.publish = AsyncMock()
-    monkeypatch.setattr("deeptutor.runtime.orchestrator.get_event_bus", lambda: bus)
-    monkeypatch.setattr("deeptutor.runtime.orchestrator.ChatOrchestrator", lambda: orchestrator)
+    monkeypatch.setattr("learndeca.runtime.orchestrator.get_event_bus", lambda: bus)
+    monkeypatch.setattr("learndeca.runtime.orchestrator.ChatOrchestrator", lambda: orchestrator)
     monkeypatch.setattr(runtime, "_create_context_builder", lambda **kwargs: Builder())
     monkeypatch.setattr(runtime, "_maybe_generate_session_title", AsyncMock())
     session, turn = await runtime.start_turn(

@@ -8,9 +8,9 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from deeptutor.agents.research.utils.citation_manager import CitationManager
-from deeptutor.services.rag.pipelines.pageindex.storage import CLOUD_PROVIDER, OSS_PROVIDER
-from deeptutor.services.rag.pipelines.pageindex.tools import PageIndexSDKTool
+from learndeca.agents.research.utils.citation_manager import CitationManager
+from learndeca.services.rag.pipelines.pageindex.storage import CLOUD_PROVIDER, OSS_PROVIDER
+from learndeca.services.rag.pipelines.pageindex.tools import PageIndexSDKTool
 
 
 def _trace() -> SimpleNamespace:

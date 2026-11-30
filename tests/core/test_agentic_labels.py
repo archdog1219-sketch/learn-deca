@@ -1,4 +1,4 @@
-from deeptutor.runtime.agentic.labels import (
+from learndeca.runtime.agentic.labels import (
     classify_label,
     find_inline_labels,
     recover_finished_label,

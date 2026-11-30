@@ -5,21 +5,21 @@ from pathlib import Path
 import pytest
 from typer.testing import CliRunner
 
-from deeptutor.services.path_service import PathService
-from deeptutor_cli.main import app
+from learndeca.services.path_service import PathService
+from learndeca_cli.main import app
 
 runner = CliRunner()
 
 
 @pytest.fixture
 def workspace_paths(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> PathService:
-    from deeptutor.services.workspace import service as service_module
+    from learndeca.services.workspace import service as service_module
 
     paths = PathService(workspace_root=tmp_path / "runtime")
     paths.ensure_all_directories()
     monkeypatch.setattr(service_module, "get_path_service", lambda: paths)
-    monkeypatch.delenv("DEEPTUTOR_WORKSPACE_ROOT", raising=False)
-    monkeypatch.delenv("DEEPTUTOR_WORKSPACE_ALLOWED_ROOTS", raising=False)
+    monkeypatch.delenv("LEARNDECA_WORKSPACE_ROOT", raising=False)
+    monkeypatch.delenv("LEARNDECA_WORKSPACE_ALLOWED_ROOTS", raising=False)
     return paths
 
 

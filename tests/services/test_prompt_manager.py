@@ -4,10 +4,10 @@ from __future__ import annotations
 
 import pytest
 
-from deeptutor.services.prompt import get_prompt_manager
+from learndeca.services.prompt import get_prompt_manager
 
 
-def test_prompt_manager_loads_prompts_from_deeptutor_tree() -> None:
+def test_prompt_manager_loads_prompts_from_learndeca_tree() -> None:
     manager = get_prompt_manager()
     manager.clear_cache()
 

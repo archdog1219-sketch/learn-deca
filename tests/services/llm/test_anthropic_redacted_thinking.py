@@ -11,8 +11,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from deeptutor.services.llm.provider_core.anthropic_provider import AnthropicProvider
-from deeptutor.services.session.provider_response_state import (
+from learndeca.services.llm.provider_core.anthropic_provider import AnthropicProvider
+from learndeca.services.session.provider_response_state import (
     MAX_THINKING_BLOCK_BYTES,
     MAX_THINKING_BLOCKS,
     normalize_provider_response_state,
@@ -115,8 +115,8 @@ def test_encrypted_blocks_share_the_existing_count_and_utf8_byte_limits() -> Non
 async def test_encrypted_private_state_survives_sqlite_but_is_removed_from_public_history(
     tmp_path: Path,
 ) -> None:
-    from deeptutor.services.session.model_history import replay_history
-    from deeptutor.services.session.sqlite_store import SQLiteSessionStore
+    from learndeca.services.session.model_history import replay_history
+    from learndeca.services.session.sqlite_store import SQLiteSessionStore
 
     state = normalize_provider_response_state({"thinking_blocks": _blocks()})
     store = SQLiteSessionStore(tmp_path / "session.db")
@@ -143,7 +143,7 @@ async def test_real_sdk_tool_followup_keeps_encrypted_data(
     monkeypatch.setenv("NO_PROXY", "127.0.0.1,localhost,::1")
     monkeypatch.setenv("no_proxy", "127.0.0.1,localhost,::1")
 
-    from deeptutor.runtime.agentic.messages import assistant_message_with_tool_calls
+    from learndeca.runtime.agentic.messages import assistant_message_with_tool_calls
 
     requests = []
     blocks = _blocks() + [{"type": "tool_use", "id": "tool-1", "name": "lookup", "input": {}}]

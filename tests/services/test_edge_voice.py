@@ -5,10 +5,10 @@ import types
 
 import pytest
 
-from deeptutor.services.config.provider_runtime import TTS_PROVIDERS, resolve_tts_runtime_config
-from deeptutor.services.voice import synthesize_speech
-from deeptutor.services.voice.adapters.edge import edge_rate
-from deeptutor.services.voice.base import VoiceProviderError
+from learndeca.services.config.provider_runtime import TTS_PROVIDERS, resolve_tts_runtime_config
+from learndeca.services.voice import synthesize_speech
+from learndeca.services.voice.adapters.edge import edge_rate
+from learndeca.services.voice.base import VoiceProviderError
 
 
 def catalog(**model):

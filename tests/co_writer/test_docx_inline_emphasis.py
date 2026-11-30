@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from types import SimpleNamespace
 
-from deeptutor.co_writer.docx_converter import _add_inline_runs
+from learndeca.co_writer.docx_converter import _add_inline_runs
 
 
 class _FakeRun:

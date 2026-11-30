@@ -6,7 +6,7 @@ from typing import Any
 
 import pytest
 
-from deeptutor.services.rag.index_probe import (
+from learndeca.services.rag.index_probe import (
     _llamaindex_doc_count,
     has_ready_provider_index,
     inspect_kb_versions,
@@ -14,8 +14,8 @@ from deeptutor.services.rag.index_probe import (
     inspect_provider_version,
     provider_failure_summary,
 )
-from deeptutor.services.rag.pipelines.graphrag import storage as graphrag_storage
-from deeptutor.services.rag.pipelines.pageindex import storage as pageindex_storage
+from learndeca.services.rag.pipelines.graphrag import storage as graphrag_storage
+from learndeca.services.rag.pipelines.pageindex import storage as pageindex_storage
 
 
 def _write_meta(version_dir: Path, *, provider: str, signature: str | None = None) -> None:
@@ -171,12 +171,12 @@ def test_lightrag_uses_doc_status_as_truth(tmp_path: Path) -> None:
 
 
 def test_lightrag_native_layout_counts_docs_in_workspace_subdir(tmp_path: Path) -> None:
-    # Native LightRAG keeps its KV stores under a ``deeptutor_<hash>`` workspace
+    # Native LightRAG keeps its KV stores under a ``learndeca_<hash>`` workspace
     # subdir, not at the version root. The probe must resolve that store before
     # counting, otherwise a ready index reports ``doc_count=None``.
     version_dir = tmp_path / "version-1"
     version_dir.mkdir()
-    workspace = "deeptutor_" + "ab" * 8  # matches deeptutor_[0-9a-f]{16}
+    workspace = "learndeca_" + "ab" * 8  # matches learndeca_[0-9a-f]{16}
     (version_dir / "meta.json").write_text(
         json.dumps(
             {
@@ -227,7 +227,7 @@ def test_llamaindex_doc_count_cached_until_file_changes(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """Repeated probes must not re-parse docstore.json (issue #859)."""
-    from deeptutor.services.rag.index_probe import _read_json
+    from learndeca.services.rag.index_probe import _read_json
 
     docstore = tmp_path / "docstore.json"
     docstore.write_text(
@@ -242,7 +242,7 @@ def test_llamaindex_doc_count_cached_until_file_changes(
         reads.append(str(path))
         return real_read(path)
 
-    monkeypatch.setattr("deeptutor.services.rag.index_probe._read_json", counting_read)
+    monkeypatch.setattr("learndeca.services.rag.index_probe._read_json", counting_read)
 
     assert _llamaindex_doc_count(docstore) == 2
     # Second probe on an unchanged file must be served from the cache.
@@ -262,7 +262,7 @@ def test_llamaindex_doc_count_missing_file_is_not_cached(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """A missing docstore must not poison the cache for a later-created file."""
-    from deeptutor.services.rag.index_probe import _read_json
+    from learndeca.services.rag.index_probe import _read_json
 
     docstore = tmp_path / "docstore.json"
 
@@ -273,7 +273,7 @@ def test_llamaindex_doc_count_missing_file_is_not_cached(
         reads.append(str(path))
         return real_read(path)
 
-    monkeypatch.setattr("deeptutor.services.rag.index_probe._read_json", counting_read)
+    monkeypatch.setattr("learndeca.services.rag.index_probe._read_json", counting_read)
 
     assert _llamaindex_doc_count(docstore) is None
     # A missing docstore short-circuits on stat() — no parse is attempted, and

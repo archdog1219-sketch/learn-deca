@@ -10,12 +10,12 @@ from unittest.mock import MagicMock
 
 import pytest
 
-# SAT Tutor hides unused DeepTutor modules by default; the inherited suite tests them.
+# SAT Tutor hides unused Learn DECA modules by default; the inherited suite tests them.
 os.environ.setdefault("SAT_ENABLE_ALL_MODULES", "1")
 
-from deeptutor.core.capability_protocol import CapabilityManifest, TurnCapability
-from deeptutor.core.context import Attachment, UnifiedContext
-from deeptutor.runtime.stream_bus import StreamBus
+from learndeca.core.capability_protocol import CapabilityManifest, TurnCapability
+from learndeca.core.context import Attachment, UnifiedContext
+from learndeca.runtime.stream_bus import StreamBus
 
 # ---------------------------------------------------------------------------
 # Multi-user legacy migration guard
@@ -32,8 +32,8 @@ def _tree_snapshot(root: Path) -> frozenset[str]:
 #: guard below always watches the developer's real tree, whatever a test does.
 _REAL_OWNER_SECRET_TREES: tuple[Path, ...] = ()
 try:  # pragma: no cover - import-time wiring
-    from deeptutor.multi_user.paths import ADMIN_WORKSPACE_ROOT as _REAL_ADMIN_ROOT
-    from deeptutor.multi_user.paths import SYSTEM_ROOT as _REAL_SYSTEM_ROOT
+    from learndeca.multi_user.paths import ADMIN_WORKSPACE_ROOT as _REAL_ADMIN_ROOT
+    from learndeca.multi_user.paths import SYSTEM_ROOT as _REAL_SYSTEM_ROOT
 
     _REAL_OWNER_SECRET_TREES = (
         _REAL_SYSTEM_ROOT / "user-secrets",
@@ -84,10 +84,10 @@ def _guard_legacy_multi_user_migration(monkeypatch):
     legacy root at a path that cannot exist and reset the once-flag;
     migration tests opt back in by patching the constants themselves.
     """
-    from deeptutor.multi_user import paths
+    from learndeca.multi_user import paths
 
     monkeypatch.setattr(
-        paths, "LEGACY_MULTI_USER_ROOT", Path("/nonexistent/deeptutor-legacy-multi-user")
+        paths, "LEGACY_MULTI_USER_ROOT", Path("/nonexistent/learndeca-legacy-multi-user")
     )
     monkeypatch.setattr(paths, "_legacy_migration_done", False)
     yield
@@ -102,10 +102,10 @@ def _isolate_codebuddy_login(monkeypatch):
     different results than CI. Tests that exercise the signed-in path point the
     override at a fixture file.
     """
-    from deeptutor.services import codebuddy_credentials
+    from learndeca.services import codebuddy_credentials
 
     monkeypatch.setenv(
-        "DEEPTUTOR_CODEBUDDY_AUTH_FILE", str(Path("/nonexistent/codebuddy-auth.info"))
+        "LEARNDECA_CODEBUDDY_AUTH_FILE", str(Path("/nonexistent/codebuddy-auth.info"))
     )
     monkeypatch.setattr(
         codebuddy_credentials,
@@ -115,7 +115,7 @@ def _isolate_codebuddy_login(monkeypatch):
     monkeypatch.delenv("CODEBUDDY_API_KEY", raising=False)
     monkeypatch.delenv("CODEBUDDY_BASE_URL", raising=False)
     monkeypatch.delenv("CODEBUDDY_INTERNET_ENVIRONMENT", raising=False)
-    monkeypatch.delenv("DEEPTUTOR_CODEBUDDY_BACKEND", raising=False)
+    monkeypatch.delenv("LEARNDECA_CODEBUDDY_BACKEND", raising=False)
     yield
 
 
@@ -179,7 +179,7 @@ def tmp_db_path(tmp_path: Path) -> Path:
 @pytest.fixture
 def sqlite_store(tmp_db_path: Path):
     """SQLiteSessionStore backed by a temp file."""
-    from deeptutor.services.session.sqlite_store import SQLiteSessionStore
+    from learndeca.services.session.sqlite_store import SQLiteSessionStore
 
     return SQLiteSessionStore(db_path=tmp_db_path)
 
@@ -240,8 +240,8 @@ def _isolate_llm_config(request, monkeypatch):
     exercise resolution itself patch ``resolve_llm_runtime_config`` again,
     which wins over this one.
     """
-    from deeptutor.services.config.provider_runtime import ResolvedLLMConfig
-    from deeptutor.services.llm import config as llm_config_module
+    from learndeca.services.config.provider_runtime import ResolvedLLMConfig
+    from learndeca.services.llm import config as llm_config_module
 
     if "real_llm_resolver" in request.keywords:
         # Resolution is what this test is checking. Still clear the cache on
@@ -279,7 +279,7 @@ def _isolate_application_container():
     scope left every later ``start()`` raising "Turn coordination backend is
     unavailable" — including tests asserting on an entirely different error.
     """
-    from deeptutor.app import container as container_module
+    from learndeca.app import container as container_module
 
     container_module._default_container = None
     yield
@@ -292,7 +292,7 @@ def _restore_process_env():
 
     ``monkeypatch.setenv`` is restored for you; a production code path that
     assigns ``os.environ`` directly is not. ``runtime.launcher`` exports
-    ``DEEPTUTOR_HOME`` that way to hand the runtime home to its children, so
+    ``LEARNDECA_HOME`` that way to hand the runtime home to its children, so
     every launcher test left the variable pointing at its own ``tmp_path``.
     The directory is deleted at teardown but the variable is not, and each of
     the eight tests that shell out to ``sys.executable`` then ran against a
@@ -309,6 +309,6 @@ def _restore_process_env():
 @pytest.fixture(autouse=True)
 def _isolate_usage_ledger(monkeypatch, tmp_path):
     """Mocked model calls must never enter the developer's real usage totals."""
-    from deeptutor.services.llm import usage_ledger
+    from learndeca.services.llm import usage_ledger
 
     monkeypatch.setattr(usage_ledger, "ledger_path", lambda: tmp_path / "usage.sqlite3")

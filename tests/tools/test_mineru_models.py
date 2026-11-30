@@ -8,8 +8,8 @@ import time
 
 import pytest
 
-from deeptutor.services.parsing.engines.mineru import models as mineru_models
-from deeptutor.services.parsing.engines.mineru.models import (
+from learndeca.services.parsing.engines.mineru import models as mineru_models
+from learndeca.services.parsing.engines.mineru.models import (
     ModelDownloadManager,
     model_env_overrides,
     render_env_overrides,
@@ -191,7 +191,7 @@ _PROGRESS_CHILD = (
 def test_manager_reads_utf8_progress_bars_under_any_locale(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    # ``deeptutor start`` gives the backend PYTHONIOENCODING=utf-8 but not
+    # ``learndeca start`` gives the backend PYTHONIOENCODING=utf-8 but not
     # UTF-8 mode, so the downloader wrote UTF-8 while a cp936/cp932 server
     # decoded the pipe with its ANSI code page and the pump died on the first
     # tqdm bar. A single undecodable byte must not end the log either.
@@ -221,7 +221,7 @@ def test_render_env_overrides_is_windows_only(monkeypatch) -> None:
     default 3-4 workers), so serializing it unconditionally would cost every
     non-Windows user parse throughput for a Windows-only heap-corruption crash.
     """
-    import deeptutor.services.parsing.engines.mineru.models as models
+    import learndeca.services.parsing.engines.mineru.models as models
 
     monkeypatch.setattr(models.sys, "platform", "win32")
     assert render_env_overrides() == {"MINERU_PDF_RENDER_THREADS": "1"}

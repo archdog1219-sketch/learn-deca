@@ -22,10 +22,10 @@ from fastapi import FastAPI
 import httpx
 import pytest
 
-from deeptutor.api.routers import reading as reading_router_module
-from deeptutor.reading import ReadingStore
-from deeptutor.reading.catalog_store import ReadingCatalogStore
-from deeptutor.services.path_service import PathService
+from learndeca.api.routers import reading as reading_router_module
+from learndeca.reading import ReadingStore
+from learndeca.reading.catalog_store import ReadingCatalogStore
+from learndeca.services.path_service import PathService
 
 # Long enough that a blocking implementation cannot finish inside it, and short
 # enough that an offloaded one finishes well within the test's own budget.
@@ -34,7 +34,7 @@ _STORE_DELAY_SECONDS = 0.6
 
 @pytest.fixture
 def reading_home(monkeypatch, tmp_path: Path):
-    monkeypatch.setenv("DEEPTUTOR_HOME", str(tmp_path))
+    monkeypatch.setenv("LEARNDECA_HOME", str(tmp_path))
     PathService.reset_instance()
     yield tmp_path
     PathService.reset_instance()

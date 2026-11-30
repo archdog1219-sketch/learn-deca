@@ -8,13 +8,13 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 import pytest
 
-from deeptutor.api.routers import sat as sat_router
-from deeptutor.sat import llm as sat_llm
-from deeptutor.sat import profile as sat_profile
-from deeptutor.sat.bank import BankQuestion, Choice
-from deeptutor.sat.claude_status import ClaudeStatus
-from deeptutor.sat.llm import ClaudeUnavailable, Completion, OpusNotConfirmed
-from deeptutor.sat.services import build_services
+from learndeca.api.routers import sat as sat_router
+from learndeca.sat import llm as sat_llm
+from learndeca.sat import profile as sat_profile
+from learndeca.sat.bank import BankQuestion, Choice
+from learndeca.sat.claude_status import ClaudeStatus
+from learndeca.sat.llm import ClaudeUnavailable, Completion, OpusNotConfirmed
+from learndeca.sat.services import build_services
 
 HISTORY = json.dumps({
     "schema": "sat-history/v1", "source": "compass",
@@ -118,7 +118,7 @@ def test_bank_import_preview_and_commit(env, monkeypatch):
     client, services, _ = env
 
     async def fake_parse(path, llm=None, **kw):
-        from deeptutor.sat.bankimport import BankImportPreview
+        from learndeca.sat.bankimport import BankImportPreview
 
         return BankImportPreview(questions=[question("up1")], problems=["page 2: bad"], pages_via_vision=0)
 
@@ -139,7 +139,7 @@ def test_routing_settings_and_usage(env):
 
 
 def test_the_real_app_mounts_the_sat_router():
-    from deeptutor.api.main import app
+    from learndeca.api.main import app
     from tests.api.route_introspection import iter_effective_route_paths
 
     paths = set(iter_effective_route_paths(app))
@@ -186,7 +186,7 @@ def test_practice_skips_answered_questions_and_recycles_when_all_are_done(env):
 def test_whole_pdf_import_runs_as_a_polled_job(env, monkeypatch):
     import time
 
-    from deeptutor.sat.bankimport import BankImportPreview
+    from learndeca.sat.bankimport import BankImportPreview
 
     client, services, _ = env
 
@@ -194,7 +194,7 @@ def test_whole_pdf_import_runs_as_a_polled_job(env, monkeypatch):
         kw["progress"](1, 1, BankImportPreview(questions=[question("j1")]))
         return BankImportPreview(questions=[question("j1")], problems=[], pages_via_vision=0)
 
-    monkeypatch.setattr("deeptutor.sat.bankjobs.parse_bank_pdf", fake_parse)
+    monkeypatch.setattr("learndeca.sat.bankjobs.parse_bank_pdf", fake_parse)
     files = {"file": ("big.pdf", b"%PDF-1.4", "application/pdf")}
     with client:
         needs = client.post("/api/sat/bank/import/start", files=files)
@@ -669,8 +669,8 @@ def test_removing_the_helper_forgets_the_key(env):
 def test_the_presets_are_listed_and_the_helper_can_be_tested(env, monkeypatch):
     client, services, _ = env
     assert {"ollama", "gemini", "nvidia"} <= {p["id"] for p in client.get("/api/sat/settings/helper/presets").json()["presets"]}
-    from deeptutor.sat import helper as helper_mod
-    from deeptutor.sat.llm import Completion
+    from learndeca.sat import helper as helper_mod
+    from learndeca.sat.llm import Completion
 
     async def fine(helper, system, messages, **kw):
         return Completion(text="OK", model="gemma3", input_tokens=5, output_tokens=1)
@@ -688,7 +688,7 @@ def test_the_presets_are_listed_and_the_helper_can_be_tested(env, monkeypatch):
 
 
 def test_plan_status_says_when_the_plan_ran_out(env):
-    from deeptutor.sat import fallback
+    from learndeca.sat import fallback
 
     client, services, _ = env
     fallback.clear()

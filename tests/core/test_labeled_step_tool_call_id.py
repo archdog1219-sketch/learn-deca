@@ -14,8 +14,8 @@ from typing import Any
 
 import pytest
 
-from deeptutor.runtime.agentic.labeled_step import run_labeled_step
-from deeptutor.runtime.stream_bus import StreamBus
+from learndeca.runtime.agentic.labeled_step import run_labeled_step
+from learndeca.runtime.stream_bus import StreamBus
 
 
 def _tool_chunk() -> SimpleNamespace:

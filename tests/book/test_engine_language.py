@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import pytest
 
-from deeptutor.book.engine import BookEngine
-from deeptutor.book.models import BookInputs, BookProposal
+from learndeca.book.engine import BookEngine
+from learndeca.book.models import BookInputs, BookProposal
 
 
 class _RecordingStorage:

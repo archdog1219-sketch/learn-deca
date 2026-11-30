@@ -12,9 +12,9 @@ import uuid
 
 import pytest
 
-from deeptutor.services.workspace import catalog
-from deeptutor.services.workspace.catalog import WorkspaceCatalogMixin
-from deeptutor.services.workspace.models import WorkspaceError
+from learndeca.services.workspace import catalog
+from learndeca.services.workspace.catalog import WorkspaceCatalogMixin
+from learndeca.services.workspace.models import WorkspaceError
 
 _HOST = socket.gethostname()
 _BLOCKED = "being migrated"

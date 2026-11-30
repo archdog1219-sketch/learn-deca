@@ -8,7 +8,7 @@ from types import ModuleType
 from typing import Any
 from unittest.mock import Mock
 
-from deeptutor.partners.channels import wecom
+from learndeca.partners.channels import wecom
 
 
 class CapturingWSClient:

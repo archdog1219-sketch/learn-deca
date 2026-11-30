@@ -22,7 +22,7 @@ import json
 import httpx
 import pytest
 
-from deeptutor.services.rag.pipelines.ima.client import (
+from learndeca.services.rag.pipelines.ima.client import (
     API_BASE_URL,
     MAX_IMPORT_URLS,
     MAX_PAGE_LIMIT,
@@ -32,10 +32,10 @@ from deeptutor.services.rag.pipelines.ima.client import (
     ImaRateLimitError,
     page_limit,
 )
-from deeptutor.services.rag.pipelines.ima.config import ImaConfig
-from deeptutor.services.rag.pipelines.ima.envelope import unwrap
-from deeptutor.services.rag.pipelines.ima.models import parse_knowledge_page, parse_note
-from deeptutor.services.rag.pipelines.ima.notes import SORT_BY_CREATED, SORT_BY_UPDATED
+from learndeca.services.rag.pipelines.ima.config import ImaConfig
+from learndeca.services.rag.pipelines.ima.envelope import unwrap
+from learndeca.services.rag.pipelines.ima.models import parse_knowledge_page, parse_note
+from learndeca.services.rag.pipelines.ima.notes import SORT_BY_CREATED, SORT_BY_UPDATED
 
 CONFIG = ImaConfig(client_id="cid", api_key="key", knowledge_base_id="kb-1")
 

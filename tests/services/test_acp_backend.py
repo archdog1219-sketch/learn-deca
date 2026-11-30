@@ -29,9 +29,9 @@ import threading
 
 import pytest
 
-from deeptutor.services.subagent.acp import ACP_COMMAND_ENV, AcpBackend
-from deeptutor.services.subagent.config import BackendConfig
-from deeptutor.services.subagent.types import (
+from learndeca.services.subagent.acp import ACP_COMMAND_ENV, AcpBackend
+from learndeca.services.subagent.config import BackendConfig
+from learndeca.services.subagent.types import (
     EVENT_ERROR,
     EVENT_LOG,
     EVENT_REASONING,
@@ -551,7 +551,7 @@ async def test_settings_extra_args_are_a_valid_command_source(monkeypatch) -> No
         def backend(self, kind: str) -> BackendConfig:  # noqa: ARG002
             return BackendConfig(extra_args=_host_argv("ok"))
 
-    import deeptutor.services.subagent.acp as acp_mod
+    import learndeca.services.subagent.acp as acp_mod
 
     monkeypatch.setattr(acp_mod, "load_subagent_settings", lambda: _Settings())
     detected = await AcpBackend().detect()
@@ -560,7 +560,7 @@ async def test_settings_extra_args_are_a_valid_command_source(monkeypatch) -> No
 
 async def test_extra_args_append_to_env_command(monkeypatch) -> None:
     monkeypatch.setenv(ACP_COMMAND_ENV, json.dumps(["claude", "--acp"]))
-    import deeptutor.services.subagent.acp as acp_mod
+    import learndeca.services.subagent.acp as acp_mod
 
     command = acp_mod.acp_host_command(BackendConfig(extra_args=["--model", "x"]))
     assert command == ["claude", "--acp", "--model", "x"]
@@ -568,7 +568,7 @@ async def test_extra_args_append_to_env_command(monkeypatch) -> None:
 
 async def test_space_separated_env_command_is_parsed(monkeypatch) -> None:
     monkeypatch.setenv(ACP_COMMAND_ENV, '"claude" --acp')
-    import deeptutor.services.subagent.acp as acp_mod
+    import learndeca.services.subagent.acp as acp_mod
 
     command = acp_mod.acp_host_command(BackendConfig())
     assert command == ["claude", "--acp"]
@@ -578,7 +578,7 @@ async def test_space_separated_env_command_is_parsed(monkeypatch) -> None:
 
 
 async def test_registry_knows_acp_backend() -> None:
-    from deeptutor.services.subagent.registry import get_backend, list_backend_kinds
+    from learndeca.services.subagent.registry import get_backend, list_backend_kinds
 
     assert "acp" in list_backend_kinds()
     assert isinstance(get_backend("acp"), AcpBackend)
@@ -586,7 +586,7 @@ async def test_registry_knows_acp_backend() -> None:
 
 async def test_detect_all_reports_acp(monkeypatch) -> None:
     monkeypatch.delenv(ACP_COMMAND_ENV, raising=False)
-    from deeptutor.services.subagent.registry import detect_all
+    from learndeca.services.subagent.registry import detect_all
 
     kinds = {d.kind for d in await detect_all()}
     assert "acp" in kinds
@@ -717,7 +717,7 @@ async def test_consult_agent_exit_before_answer_is_a_failure(monkeypatch) -> Non
 
 async def test_consult_handshake_timeout_is_a_clean_failure(monkeypatch) -> None:
     """An agent that never answers initialize fails fast instead of hanging."""
-    import deeptutor.services.subagent.acp as acp_mod
+    import learndeca.services.subagent.acp as acp_mod
 
     monkeypatch.setattr(acp_mod, "_HANDSHAKE_TIMEOUT_SECONDS", 1.0)
     result, seen = await _consult_memory("hang_init", monkeypatch)
@@ -820,7 +820,7 @@ async def test_agent_request_ids_do_not_alias_client_responses(monkeypatch):
 
 
 async def test_closed_stdout_does_not_wait_for_process_exit(monkeypatch):
-    from deeptutor.services.subagent import acp
+    from learndeca.services.subagent import acp
 
     monkeypatch.setattr(acp, "_SHUTDOWN_GRACE_SECONDS", 0.02)
     result, _ = await asyncio.wait_for(_consult_memory("closed_stdout", monkeypatch), 1)
@@ -830,7 +830,7 @@ async def test_closed_stdout_does_not_wait_for_process_exit(monkeypatch):
 
 @_requires_subprocess
 async def test_real_agent_with_closed_stdout_is_reaped(monkeypatch):
-    from deeptutor.services.subagent import acp
+    from learndeca.services.subagent import acp
 
     monkeypatch.setattr(acp, "_SHUTDOWN_GRACE_SECONDS", 0.02)
     result, _ = await asyncio.wait_for(_consult_default_spawn("closed_stdout", monkeypatch), 2)

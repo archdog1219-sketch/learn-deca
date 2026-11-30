@@ -4,11 +4,11 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from deeptutor.agents.math_animator.agents.visual_review_agent import VisualReviewAgent
-from deeptutor.agents.math_animator.models import GeneratedCode, RenderResult, VisualReviewResult
-from deeptutor.agents.math_animator.pipeline import MathAnimatorPipeline
-from deeptutor.agents.math_animator.request_config import MathAnimatorRequestConfig
-from deeptutor.core.context import Attachment
+from learndeca.agents.math_animator.agents.visual_review_agent import VisualReviewAgent
+from learndeca.agents.math_animator.models import GeneratedCode, RenderResult, VisualReviewResult
+from learndeca.agents.math_animator.pipeline import MathAnimatorPipeline
+from learndeca.agents.math_animator.request_config import MathAnimatorRequestConfig
+from learndeca.core.context import Attachment
 
 
 @pytest.mark.asyncio
@@ -36,9 +36,9 @@ async def test_pipeline_only_reviews_when_enabled(monkeypatch, enabled) -> None:
         ]
     )
     repair = AsyncMock(return_value=GeneratedCode(code="# repaired"))
-    monkeypatch.setattr("deeptutor.agents.math_animator.pipeline.ManimRenderService", Renderer)
+    monkeypatch.setattr("learndeca.agents.math_animator.pipeline.ManimRenderService", Renderer)
     monkeypatch.setattr(
-        "deeptutor.agents.math_animator.pipeline.VisualReviewService.build_attachments", frames
+        "learndeca.agents.math_animator.pipeline.VisualReviewService.build_attachments", frames
     )
     monkeypatch.setattr(VisualReviewAgent, "process", review)
     monkeypatch.setattr(pipeline.code_agent, "repair", repair)
@@ -74,7 +74,7 @@ async def test_review_skips_without_frames_or_vision_model(monkeypatch, has_fram
     provider = AsyncMock(side_effect=AssertionError("Skipped review must not call a model"))
     monkeypatch.setattr(agent, "stream_llm", provider)
     monkeypatch.setattr(
-        "deeptutor.agents.math_animator.agents.visual_review_agent.supports_vision",
+        "learndeca.agents.math_animator.agents.visual_review_agent.supports_vision",
         lambda *args: False,
     )
     result = await agent.process(

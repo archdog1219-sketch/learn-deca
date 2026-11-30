@@ -4,8 +4,8 @@ from pathlib import Path
 import pytest
 import yaml
 
-from deeptutor.services.memory.settings import load_memory_settings
-from deeptutor.utils.config_manager import ConfigManager
+from learndeca.services.memory.settings import load_memory_settings
+from learndeca.utils.config_manager import ConfigManager
 
 
 def write_yaml(path: Path, data: dict) -> None:

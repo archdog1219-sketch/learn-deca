@@ -9,8 +9,8 @@ from typing import Any, Literal
 
 import pytest
 
-from deeptutor.services.codex_auth.contracts import CodexToken
-import deeptutor.services.llm.provider_core.openai_codex_provider as codex_provider
+from learndeca.services.codex_auth.contracts import CodexToken
+import learndeca.services.llm.provider_core.openai_codex_provider as codex_provider
 
 pytestmark = pytest.mark.asyncio
 

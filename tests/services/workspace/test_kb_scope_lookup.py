@@ -11,10 +11,10 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from deeptutor.multi_user.paths import get_account_path_service
-from deeptutor.services.path_service import get_path_service
-from deeptutor.services.workspace.context import workspace_context
-from deeptutor.services.workspace.knowledge import workspace_id_for_kb_base_dir
+from learndeca.multi_user.paths import get_account_path_service
+from learndeca.services.path_service import get_path_service
+from learndeca.services.workspace.context import workspace_context
+from learndeca.services.workspace.knowledge import workspace_id_for_kb_base_dir
 from tests.services.workspace.test_data_scope import account as account
 
 

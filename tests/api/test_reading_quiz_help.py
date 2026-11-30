@@ -10,21 +10,21 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 import pytest
 
-from deeptutor.api.routers import reading_extensions
-from deeptutor.reading import ReadingStore
-from deeptutor.reading.extensions import (
+from learndeca.api.routers import reading_extensions
+from learndeca.reading import ReadingStore
+from learndeca.reading.extensions import (
     ReadingAction,
     ReadingExtensionManifest,
     ReadingExtensionRegistry,
     ReadingExtensionResult,
 )
-from deeptutor.services.path_service import PathService
-from deeptutor.services.session.sqlite_store import SQLiteSessionStore
+from learndeca.services.path_service import PathService
+from learndeca.services.session.sqlite_store import SQLiteSessionStore
 
 
 @pytest.fixture
 def help_case(monkeypatch, tmp_path):
-    monkeypatch.setenv("DEEPTUTOR_HOME", str(tmp_path))
+    monkeypatch.setenv("LEARNDECA_HOME", str(tmp_path))
     PathService.reset_instance()
     source = tmp_path / "passage.txt"
     source.write_text("A verified phrase supports the answer.", encoding="utf-8")
@@ -45,7 +45,7 @@ def help_case(monkeypatch, tmp_path):
     asyncio.run(stores["learner"].put_reading_quiz_pending(material.material_id, 1, questions))
     current_account = ContextVar("quiz_help_test_account", default="learner")
     monkeypatch.setattr(
-        "deeptutor.services.session.get_sqlite_session_store",
+        "learndeca.services.session.get_sqlite_session_store",
         lambda: stores[current_account.get()],
     )
     monkeypatch.setattr(reading_extensions, "assert_learning_material", lambda _: None)

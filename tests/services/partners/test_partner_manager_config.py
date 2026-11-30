@@ -6,8 +6,8 @@ import dataclasses
 
 import yaml
 
-from deeptutor.services.partners.manager import PartnerConfig, PartnerManager
-from deeptutor.services.partners.workspace import DEFAULT_SOUL, read_soul
+from learndeca.services.partners.manager import PartnerConfig, PartnerManager
+from learndeca.services.partners.workspace import DEFAULT_SOUL, read_soul
 
 
 def _mgr() -> PartnerManager:
@@ -160,7 +160,7 @@ class TestWorkspaceSeeding:
         assert (ws / "knowledge_bases").is_dir()
 
     def test_existing_soul_not_overwritten(self, partners_root):
-        from deeptutor.services.partners.workspace import write_soul
+        from learndeca.services.partners.workspace import write_soul
 
         mgr = _mgr()
         mgr._ensure_partner_dirs("p1")
@@ -211,7 +211,7 @@ class TestLegacyTutorBotMigration:
         assert history and history[0]["content"] == "hi"
 
     def test_migration_slugifies_a_non_ascii_bot_id(self, partners_root):
-        from deeptutor.services.partners.manager import slugify_partner_id
+        from learndeca.services.partners.manager import slugify_partner_id
 
         admin_root = partners_root.parent
         self._seed_legacy_bot(admin_root, bot_id="中文机器人")
@@ -244,7 +244,7 @@ class TestLegacyTutorBotMigration:
         mgr = _mgr()
         mgr._discover_partner_ids()
         # Tweak the migrated partner, then re-discover with a fresh manager.
-        from deeptutor.services.partners.workspace import write_soul
+        from learndeca.services.partners.workspace import write_soul
 
         write_soul("old-bot", "# Edited after migration")
         mgr2 = _mgr()

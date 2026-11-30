@@ -1,11 +1,11 @@
 import httpx
 import pytest
 
-from deeptutor.sat import fallback
-from deeptutor.sat.llm import HelperModel
-from deeptutor.services.llm.provider_core.base import LLMProvider, LLMResponse
-from deeptutor.services.llm.provider_core.limit_fallback_provider import LimitFallbackProvider
-import deeptutor.sat.helper as helper_mod
+from learndeca.sat import fallback
+from learndeca.sat.llm import HelperModel
+from learndeca.services.llm.provider_core.base import LLMProvider, LLMResponse
+from learndeca.services.llm.provider_core.limit_fallback_provider import LimitFallbackProvider
+import learndeca.sat.helper as helper_mod
 
 MSGS = [{"role": "system", "content": "Be brief."}, {"role": "user", "content": "hi"}]
 
@@ -33,7 +33,7 @@ def reset(monkeypatch):
     fallback.clear()
 
     async def fake_helper(helper, system, messages, **kw):
-        from deeptutor.sat.llm import Completion
+        from learndeca.sat.llm import Completion
 
         return Completion(text="helper says hi", model="gemma", input_tokens=3, output_tokens=2)
 

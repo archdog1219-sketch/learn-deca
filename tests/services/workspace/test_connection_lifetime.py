@@ -6,7 +6,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from deeptutor.services.workspace import data_migration, dependencies
+from learndeca.services.workspace import data_migration, dependencies
 
 
 @pytest.mark.parametrize(

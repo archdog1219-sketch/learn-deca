@@ -7,9 +7,9 @@ from pathlib import Path
 import httpx
 import pytest
 
-from deeptutor.knowledge.manager import KnowledgeBaseManager
-from deeptutor.services.github_source import sync as sync_module
-from deeptutor.services.github_source.client import GitHubClient
+from learndeca.knowledge.manager import KnowledgeBaseManager
+from learndeca.services.github_source import sync as sync_module
+from learndeca.services.github_source.client import GitHubClient
 
 
 @pytest.fixture
@@ -19,7 +19,7 @@ def sync_setup(tmp_path: Path, monkeypatch):
     manager.register_knowledge_base("kb")
     manager.add_github_source("kb", "owner/repo", branch="main", path="docs/", glob="*")
     monkeypatch.setattr(
-        "deeptutor.services.rag.provider_binding.resolve_bound_provider",
+        "learndeca.services.rag.provider_binding.resolve_bound_provider",
         lambda base_dir, kb_name: "llamaindex",
     )
     indexed: list[str] = []

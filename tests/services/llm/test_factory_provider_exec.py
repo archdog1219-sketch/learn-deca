@@ -7,10 +7,10 @@ from typing import Any
 
 import pytest
 
-from deeptutor.services.llm.config import LLMConfig
-from deeptutor.services.llm.exceptions import LLMAPIError
-from deeptutor.services.llm.factory import complete, complete_with_config, stream
-from deeptutor.services.llm.provider_core.base import LLMResponse
+from learndeca.services.llm.config import LLMConfig
+from learndeca.services.llm.exceptions import LLMAPIError
+from learndeca.services.llm.factory import complete, complete_with_config, stream
+from learndeca.services.llm.provider_core.base import LLMResponse
 
 
 class _FakeProvider:
@@ -69,14 +69,14 @@ async def test_complete_merges_config_and_caller_extra_headers(monkeypatch) -> N
     provider = _FakeProvider()
     captured_config: dict[str, Any] = {}
 
-    monkeypatch.setattr("deeptutor.services.llm.factory.get_llm_config", lambda: cfg)
+    monkeypatch.setattr("learndeca.services.llm.factory.get_llm_config", lambda: cfg)
 
     def _fake_acquire_runtime_provider(config: LLMConfig):
         captured_config["config"] = config
         return nullcontext(provider)
 
     monkeypatch.setattr(
-        "deeptutor.services.llm.factory.acquire_runtime_provider", _fake_acquire_runtime_provider
+        "learndeca.services.llm.factory.acquire_runtime_provider", _fake_acquire_runtime_provider
     )
 
     result = await complete("hello", extra_headers={"X-Caller": "from-caller"})
@@ -91,9 +91,9 @@ async def test_complete_honors_explicit_image_fallback_override(monkeypatch) -> 
     cfg = _make_cfg(model="unknown-model", binding="custom", provider_name="custom")
     provider = _FakeProvider()
 
-    monkeypatch.setattr("deeptutor.services.llm.factory.get_llm_config", lambda: cfg)
+    monkeypatch.setattr("learndeca.services.llm.factory.get_llm_config", lambda: cfg)
     monkeypatch.setattr(
-        "deeptutor.services.llm.factory.acquire_runtime_provider",
+        "learndeca.services.llm.factory.acquire_runtime_provider",
         lambda _config: nullcontext(provider),
     )
 
@@ -107,14 +107,14 @@ async def test_stream_merges_config_and_caller_extra_headers(monkeypatch) -> Non
     provider = _FakeProvider(stream_chunk="A")
     captured_config: dict[str, Any] = {}
 
-    monkeypatch.setattr("deeptutor.services.llm.factory.get_llm_config", lambda: cfg)
+    monkeypatch.setattr("learndeca.services.llm.factory.get_llm_config", lambda: cfg)
 
     def _fake_acquire_runtime_provider(config: LLMConfig):
         captured_config["config"] = config
         return nullcontext(provider)
 
     monkeypatch.setattr(
-        "deeptutor.services.llm.factory.acquire_runtime_provider", _fake_acquire_runtime_provider
+        "learndeca.services.llm.factory.acquire_runtime_provider", _fake_acquire_runtime_provider
     )
 
     chunks = []
@@ -131,20 +131,20 @@ async def test_explicit_call_inherits_matching_profile_headers_and_reasoning(
     monkeypatch,
 ) -> None:
     cfg = _make_cfg(
-        extra_headers={"User-Agent": "DeepTutor-Test"},
+        extra_headers={"User-Agent": "LearnDeca-Test"},
         reasoning_effort="minimal",
     )
     provider = _FakeProvider()
     captured_config: dict[str, LLMConfig] = {}
 
-    monkeypatch.setattr("deeptutor.services.llm.factory.get_llm_config", lambda: cfg)
+    monkeypatch.setattr("learndeca.services.llm.factory.get_llm_config", lambda: cfg)
 
     def _fake_acquire_runtime_provider(config: LLMConfig):
         captured_config["config"] = config
         return nullcontext(provider)
 
     monkeypatch.setattr(
-        "deeptutor.services.llm.factory.acquire_runtime_provider", _fake_acquire_runtime_provider
+        "learndeca.services.llm.factory.acquire_runtime_provider", _fake_acquire_runtime_provider
     )
 
     result = await complete(
@@ -156,7 +156,7 @@ async def test_explicit_call_inherits_matching_profile_headers_and_reasoning(
     )
 
     assert result == "ok"
-    assert captured_config["config"].extra_headers == {"User-Agent": "DeepTutor-Test"}
+    assert captured_config["config"].extra_headers == {"User-Agent": "LearnDeca-Test"}
     assert captured_config["config"].reasoning_effort == "minimal"
     assert provider.complete_kwargs["reasoning_effort"] == "minimal"
 
@@ -174,11 +174,11 @@ async def test_complete_with_config_never_resolves_or_merges_global_config(monke
         captured_config["config"] = config
         return provider
 
-    monkeypatch.setattr("deeptutor.services.llm.factory._resolve_call_config", _unexpected_resolver)
-    monkeypatch.setattr("deeptutor.services.llm.factory.get_llm_config", _unexpected_resolver)
-    monkeypatch.setattr("deeptutor.services.llm.factory._resolve_provider_spec", lambda **_: None)
+    monkeypatch.setattr("learndeca.services.llm.factory._resolve_call_config", _unexpected_resolver)
+    monkeypatch.setattr("learndeca.services.llm.factory.get_llm_config", _unexpected_resolver)
+    monkeypatch.setattr("learndeca.services.llm.factory._resolve_provider_spec", lambda **_: None)
     monkeypatch.setattr(
-        "deeptutor.services.llm.factory.build_isolated_provider",
+        "learndeca.services.llm.factory.build_isolated_provider",
         _fake_build_isolated_provider,
     )
 
@@ -209,9 +209,9 @@ async def test_stream_does_not_replay_reasoning_as_final_content(monkeypatch) ->
         ),
     )
 
-    monkeypatch.setattr("deeptutor.services.llm.factory.get_llm_config", lambda: cfg)
+    monkeypatch.setattr("learndeca.services.llm.factory.get_llm_config", lambda: cfg)
     monkeypatch.setattr(
-        "deeptutor.services.llm.factory.acquire_runtime_provider",
+        "learndeca.services.llm.factory.acquire_runtime_provider",
         lambda _config: nullcontext(provider),
     )
 
@@ -232,9 +232,9 @@ async def test_complete_does_not_return_duplicated_reasoning_as_content(monkeypa
         )
     )
 
-    monkeypatch.setattr("deeptutor.services.llm.factory.get_llm_config", lambda: cfg)
+    monkeypatch.setattr("learndeca.services.llm.factory.get_llm_config", lambda: cfg)
     monkeypatch.setattr(
-        "deeptutor.services.llm.factory.acquire_runtime_provider",
+        "learndeca.services.llm.factory.acquire_runtime_provider",
         lambda _config: nullcontext(provider),
     )
 
@@ -246,9 +246,9 @@ async def test_complete_injects_openai_image_parts(monkeypatch) -> None:
     cfg = _make_cfg(model="gpt-4o-mini", binding="openai", provider_name="openai")
     provider = _FakeProvider()
 
-    monkeypatch.setattr("deeptutor.services.llm.factory.get_llm_config", lambda: cfg)
+    monkeypatch.setattr("learndeca.services.llm.factory.get_llm_config", lambda: cfg)
     monkeypatch.setattr(
-        "deeptutor.services.llm.factory.acquire_runtime_provider",
+        "learndeca.services.llm.factory.acquire_runtime_provider",
         lambda _config: nullcontext(provider),
     )
 
@@ -275,9 +275,9 @@ async def test_complete_injects_anthropic_image_parts(monkeypatch) -> None:
     )
     provider = _FakeProvider()
 
-    monkeypatch.setattr("deeptutor.services.llm.factory.get_llm_config", lambda: cfg)
+    monkeypatch.setattr("learndeca.services.llm.factory.get_llm_config", lambda: cfg)
     monkeypatch.setattr(
-        "deeptutor.services.llm.factory.acquire_runtime_provider",
+        "learndeca.services.llm.factory.acquire_runtime_provider",
         lambda _config: nullcontext(provider),
     )
 
@@ -303,9 +303,9 @@ async def test_complete_injects_custom_anthropic_image_parts(monkeypatch) -> Non
     )
     provider = _FakeProvider()
 
-    monkeypatch.setattr("deeptutor.services.llm.factory.get_llm_config", lambda: cfg)
+    monkeypatch.setattr("learndeca.services.llm.factory.get_llm_config", lambda: cfg)
     monkeypatch.setattr(
-        "deeptutor.services.llm.factory.acquire_runtime_provider",
+        "learndeca.services.llm.factory.acquire_runtime_provider",
         lambda _config: nullcontext(provider),
     )
 
@@ -331,9 +331,9 @@ async def test_complete_strips_unsupported_response_format(monkeypatch) -> None:
     )
     provider = _FakeProvider()
 
-    monkeypatch.setattr("deeptutor.services.llm.factory.get_llm_config", lambda: cfg)
+    monkeypatch.setattr("learndeca.services.llm.factory.get_llm_config", lambda: cfg)
     monkeypatch.setattr(
-        "deeptutor.services.llm.factory.acquire_runtime_provider",
+        "learndeca.services.llm.factory.acquire_runtime_provider",
         lambda _config: nullcontext(provider),
     )
 
@@ -351,9 +351,9 @@ async def test_complete_passes_retry_delays(monkeypatch) -> None:
     cfg = _make_cfg()
     provider = _FakeProvider()
 
-    monkeypatch.setattr("deeptutor.services.llm.factory.get_llm_config", lambda: cfg)
+    monkeypatch.setattr("learndeca.services.llm.factory.get_llm_config", lambda: cfg)
     monkeypatch.setattr(
-        "deeptutor.services.llm.factory.acquire_runtime_provider",
+        "learndeca.services.llm.factory.acquire_runtime_provider",
         lambda _config: nullcontext(provider),
     )
 
@@ -371,9 +371,9 @@ async def test_stream_raises_when_provider_reports_error_before_any_output(monke
         stream_response=LLMResponse(content="Error calling LLM: boom", finish_reason="error"),
     )
 
-    monkeypatch.setattr("deeptutor.services.llm.factory.get_llm_config", lambda: cfg)
+    monkeypatch.setattr("learndeca.services.llm.factory.get_llm_config", lambda: cfg)
     monkeypatch.setattr(
-        "deeptutor.services.llm.factory.acquire_runtime_provider",
+        "learndeca.services.llm.factory.acquire_runtime_provider",
         lambda _config: nullcontext(provider),
     )
 
@@ -396,9 +396,9 @@ async def test_stream_keeps_delivered_output_when_provider_reports_error_late(
         stream_response=LLMResponse(content="Error calling LLM: boom", finish_reason="error"),
     )
 
-    monkeypatch.setattr("deeptutor.services.llm.factory.get_llm_config", lambda: cfg)
+    monkeypatch.setattr("learndeca.services.llm.factory.get_llm_config", lambda: cfg)
     monkeypatch.setattr(
-        "deeptutor.services.llm.factory.acquire_runtime_provider",
+        "learndeca.services.llm.factory.acquire_runtime_provider",
         lambda _config: nullcontext(provider),
     )
 

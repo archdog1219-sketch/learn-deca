@@ -6,9 +6,9 @@ from fastapi import Depends, FastAPI
 from fastapi.testclient import TestClient
 import pytest
 
-from deeptutor.api.routers import auth, task_board
-from deeptutor.services.auth import TokenPayload
-from deeptutor.services.task_board import (
+from learndeca.api.routers import auth, task_board
+from learndeca.services.auth import TokenPayload
+from learndeca.services.task_board import (
     CreateCard,
     LinkStatus,
     LinkTasks,
@@ -19,9 +19,9 @@ from deeptutor.services.task_board import (
     get_task_board_store,
     workspace_board,
 )
-from deeptutor.services.workspace import get_content_workspace_service
-from deeptutor.services.workspace.activity import WorkspaceActivityMiddleware
-from deeptutor.services.workspace.context import workspace_context
+from learndeca.services.workspace import get_content_workspace_service
+from learndeca.services.workspace.activity import WorkspaceActivityMiddleware
+from learndeca.services.workspace.context import workspace_context
 
 
 @pytest.fixture
@@ -64,8 +64,8 @@ def test_authentication_is_required_for_reads_and_writes(client):
 
 
 def test_learning_policy_allows_board_reads_and_writes_only_with_chat_surface(client, monkeypatch):
-    from deeptutor.multi_user.grants import learner_grant, save_grant
-    from deeptutor.multi_user.identity import save_user
+    from learndeca.multi_user.grants import learner_grant, save_grant
+    from learndeca.multi_user.identity import save_user
 
     save_user("admin", "placeholder", role="admin")
     learner = save_user("alice", "placeholder", preset="learner")
@@ -334,7 +334,7 @@ def test_link_validation_is_transactional_and_colors_are_durable(tmp_path):
 
 
 def test_legacy_workspace_tasks_are_imported_once_without_losing_archive_state(as_user):
-    from deeptutor.services.path_service import get_path_service
+    from learndeca.services.path_service import get_path_service
 
     with as_user("alice"):
         service = get_content_workspace_service()
@@ -362,7 +362,7 @@ def test_legacy_workspace_tasks_are_imported_once_without_losing_archive_state(a
 def test_session_link_routes_validate_session_and_account(client, as_user):
     import asyncio
 
-    from deeptutor.services.session import get_session_store
+    from learndeca.services.session import get_session_store
 
     with as_user("alice"):
         session = asyncio.run(get_session_store().create_session())
@@ -468,7 +468,7 @@ def test_card_writes_require_the_source_workspace(client, as_user, changes):
 def test_task_links_require_matching_request_session_and_card_workspaces(client, as_user):
     import asyncio
 
-    from deeptutor.services.session import get_session_store
+    from learndeca.services.session import get_session_store
 
     with as_user("alice"):
         workspace = get_content_workspace_service().create_workspace("Study")["workspace_id"]

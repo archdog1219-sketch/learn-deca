@@ -18,15 +18,15 @@ from types import SimpleNamespace
 
 import pytest
 
-from deeptutor.agents._shared.tool_composition import ToolMountFlags, compose_enabled_tools
-from deeptutor.agents.chat.agentic_pipeline import AgenticChatPipeline
-from deeptutor.capabilities import any_exclusive_capability_active
-from deeptutor.capabilities.marginnote4 import MarginNoteCapability
-from deeptutor.capabilities.obsidian import ObsidianCapability
-from deeptutor.capabilities.protocol import KnowledgeCapability
-from deeptutor.capabilities.subagent import SubagentCapability
-from deeptutor.core.context import UnifiedContext
-from deeptutor.runtime.registry.tool_registry import get_tool_registry
+from learndeca.agents._shared.tool_composition import ToolMountFlags, compose_enabled_tools
+from learndeca.agents.chat.agentic_pipeline import AgenticChatPipeline
+from learndeca.capabilities import any_exclusive_capability_active
+from learndeca.capabilities.marginnote4 import MarginNoteCapability
+from learndeca.capabilities.obsidian import ObsidianCapability
+from learndeca.capabilities.protocol import KnowledgeCapability
+from learndeca.capabilities.subagent import SubagentCapability
+from learndeca.core.context import UnifiedContext
+from learndeca.runtime.registry.tool_registry import get_tool_registry
 
 WEB_PAIR = ("web_search", "web_fetch")
 BASELINE = {
@@ -174,7 +174,7 @@ def test_coexisting_block_absent_when_nothing_mounted() -> None:
 
 def _bind_vault(monkeypatch: pytest.MonkeyPatch, vault_path: str, name: str = "myvault") -> None:
     monkeypatch.setattr(
-        "deeptutor.multi_user.knowledge_access.resolve_kb_metadata",
+        "learndeca.multi_user.knowledge_access.resolve_kb_metadata",
         lambda ref: (
             {"name": ref, "type": "obsidian", "vault_path": vault_path}
             if ref == name
@@ -185,11 +185,11 @@ def _bind_vault(monkeypatch: pytest.MonkeyPatch, vault_path: str, name: str = "m
 
 def _chat_pipeline(monkeypatch: pytest.MonkeyPatch) -> AgenticChatPipeline:
     monkeypatch.setattr(
-        "deeptutor.services.memory.get_memory_store",
+        "learndeca.services.memory.get_memory_store",
         lambda: SimpleNamespace(read_raw=lambda *_a, **_k: ""),
     )
     monkeypatch.setattr(
-        "deeptutor.services.notebook.get_notebook_manager",
+        "learndeca.services.notebook.get_notebook_manager",
         lambda: SimpleNamespace(list_notebooks=lambda: []),
     )
     pipeline = AgenticChatPipeline.__new__(AgenticChatPipeline)

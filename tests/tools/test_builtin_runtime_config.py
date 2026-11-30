@@ -11,12 +11,12 @@ from typing import Any
 
 import pytest
 
-from deeptutor.core.context import UnifiedContext
-from deeptutor.runtime.agentic.tool_dispatch import dispatch_tool_calls
-from deeptutor.runtime.registry.tool_registry import ToolRegistry
-from deeptutor.runtime.stream_bus import StreamBus
-from deeptutor.services.config.provider_runtime import ResolvedSearchConfig
-from deeptutor.services.search.types import WebSearchResponse
+from learndeca.core.context import UnifiedContext
+from learndeca.runtime.agentic.tool_dispatch import dispatch_tool_calls
+from learndeca.runtime.registry.tool_registry import ToolRegistry
+from learndeca.runtime.stream_bus import StreamBus
+from learndeca.services.config.provider_runtime import ResolvedSearchConfig
+from learndeca.services.search.types import WebSearchResponse
 
 
 async def _dispatch(tool_name: str, arguments: dict[str, Any]) -> str:
@@ -44,7 +44,7 @@ def llm_calls(monkeypatch: pytest.MonkeyPatch) -> list[dict[str, Any]]:
     """Record real tool-service requests without contacting an LLM provider."""
     calls: list[dict[str, Any]] = []
     monkeypatch.setattr(
-        "deeptutor.services.llm.config.get_llm_config",
+        "learndeca.services.llm.config.get_llm_config",
         lambda: SimpleNamespace(
             api_key="configured-key",
             base_url="https://configured.invalid/v1",
@@ -52,11 +52,11 @@ def llm_calls(monkeypatch: pytest.MonkeyPatch) -> list[dict[str, Any]]:
         ),
     )
     monkeypatch.setattr(
-        "deeptutor.services.config.get_agent_params",
+        "learndeca.services.config.get_agent_params",
         lambda _name: {"max_tokens": 512, "temperature": 0.25},
     )
     monkeypatch.setattr(
-        "deeptutor.services.llm.get_token_limit_kwargs",
+        "learndeca.services.llm.get_token_limit_kwargs",
         lambda _model, limit: {"max_tokens": limit},
     )
 
@@ -64,7 +64,7 @@ def llm_calls(monkeypatch: pytest.MonkeyPatch) -> list[dict[str, Any]]:
         calls.append(kwargs)
         yield '["learning algorithms"]'
 
-    monkeypatch.setattr("deeptutor.services.llm.stream", fake_stream)
+    monkeypatch.setattr("learndeca.services.llm.stream", fake_stream)
     return calls
 
 
@@ -89,7 +89,7 @@ async def test_model_calls_use_configured_llm(
 ) -> None:
     if tool_name == "knowledge_frontier":
         monkeypatch.setattr(
-            "deeptutor.multi_user.knowledge_access.resolve_kb_manifest",
+            "learndeca.multi_user.knowledge_access.resolve_kb_manifest",
             lambda _name, **_kwargs: SimpleNamespace(name="Course", total=0, documents=()),
         )
 
@@ -99,9 +99,9 @@ async def test_model_calls_use_configured_llm(
         async def fake_search_papers(_self: Any, **_kwargs: Any) -> list[dict[str, Any]]:
             return []
 
-        monkeypatch.setattr("deeptutor.tools.rag_tool.rag_search", fake_rag_search)
+        monkeypatch.setattr("learndeca.tools.rag_tool.rag_search", fake_rag_search)
         monkeypatch.setattr(
-            "deeptutor.tools.knowledge_frontier.ArxivSearchTool.search_papers", fake_search_papers
+            "learndeca.tools.knowledge_frontier.ArxivSearchTool.search_papers", fake_search_papers
         )
         arguments = {"kb_name": "Course", "focus": "learning algorithms"}
     else:
@@ -128,7 +128,7 @@ async def test_model_calls_use_configured_llm(
 async def test_programmatic_llm_overrides_remain_available(
     tool_name: str, llm_calls: list[dict[str, Any]]
 ) -> None:
-    tool_function = getattr(import_module(f"deeptutor.tools.{tool_name}"), tool_name)
+    tool_function = getattr(import_module(f"learndeca.tools.{tool_name}"), tool_name)
     await tool_function(
         **{"topic" if tool_name == "brainstorm" else "query": "learning algorithms"},
         base_url="https://caller.invalid/v1",
@@ -151,15 +151,15 @@ async def test_programmatic_llm_overrides_remain_available(
 async def test_model_search_cannot_write_to_an_undeclared_output_directory(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setattr("deeptutor.services.search._get_web_search_config", lambda: {})
-    monkeypatch.setattr("deeptutor.services.search._get_source_filter_settings", lambda: {})
+    monkeypatch.setattr("learndeca.services.search._get_web_search_config", lambda: {})
+    monkeypatch.setattr("learndeca.services.search._get_source_filter_settings", lambda: {})
     monkeypatch.setattr(
-        "deeptutor.services.search.resolve_search_runtime_config",
+        "learndeca.services.search.resolve_search_runtime_config",
         lambda: ResolvedSearchConfig(provider="duckduckgo", requested_provider="duckduckgo"),
     )
-    monkeypatch.setattr("deeptutor.services.search.search_fallback_candidates", lambda _name: [])
+    monkeypatch.setattr("learndeca.services.search.search_fallback_candidates", lambda _name: [])
     monkeypatch.setattr(
-        "deeptutor.services.search._run_provider",
+        "learndeca.services.search._run_provider",
         lambda name, query, _kwargs: (
             WebSearchResponse(query=query, answer="Search answer", provider=name),
             True,
@@ -175,7 +175,7 @@ async def test_model_search_cannot_write_to_an_undeclared_output_directory(
     assert not model_output.exists()
 
     # Trusted programmatic callers can still save search results explicitly.
-    from deeptutor.tools.web_search import web_search
+    from learndeca.tools.web_search import web_search
 
     caller_output = tmp_path / "caller-selected"
     result = web_search("learning algorithms", output_dir=str(caller_output))

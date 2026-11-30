@@ -11,13 +11,13 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
-from deeptutor.partners.bus.events import InboundMessage, OutboundMessage
-from deeptutor.partners.bus.queue import MessageBus
-from deeptutor.partners.channels.feishu import FeishuChannel
-from deeptutor.services.partners import commands as commands_mod
-from deeptutor.services.partners.commands import PartnerCommandHandler
-from deeptutor.services.partners.manager import PartnerConfig
-from deeptutor.services.partners.runtime import PartnerRunner
+from learndeca.partners.bus.events import InboundMessage, OutboundMessage
+from learndeca.partners.bus.queue import MessageBus
+from learndeca.partners.channels.feishu import FeishuChannel
+from learndeca.services.partners import commands as commands_mod
+from learndeca.services.partners.commands import PartnerCommandHandler
+from learndeca.services.partners.manager import PartnerConfig
+from learndeca.services.partners.runtime import PartnerRunner
 
 
 def _catalog(count: int = 8) -> dict:

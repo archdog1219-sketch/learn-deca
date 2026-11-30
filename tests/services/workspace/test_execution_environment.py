@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from deeptutor.services.workspace.execution import prepare_workspace_execution_env
+from learndeca.services.workspace.execution import prepare_workspace_execution_env
 
 
 def test_execution_environment_forces_headless_matplotlib(tmp_path: Path) -> None:

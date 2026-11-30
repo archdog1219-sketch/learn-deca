@@ -1,8 +1,8 @@
-# Contributing to DeepTutor
+# Contributing to Learn DECA
 
 **English** | [简体中文](CONTRIBUTING_CN.md)
 
-Thanks for helping build DeepTutor! Code, docs, translations, bug reports and
+Thanks for helping build Learn DECA! Code, docs, translations, bug reports and
 answering other people's questions all count as contributions.
 
 Community: [Discord](https://discord.gg/eRsjPgMU4t) ·
@@ -50,9 +50,9 @@ Releases, `main`, repository settings and secrets stay with the project lead.
 
 If that sounds like you, open an issue titled "Maintainer request" with:
 
-- Links to the PRs you've opened on DeepTutor
+- Links to the PRs you've opened on Learn DECA
 - Open source projects you maintain or have maintained
-- How much time you can give DeepTutor
+- How much time you can give Learn DECA
 
 Maintainers may also invite people they've seen doing good work.
 
@@ -128,7 +128,7 @@ The [developer handbook](docs-for-dev/README.md) is the source of truth:
 (Python 3.11–3.14, Node.js 22 LTS):
 
 ```bash
-git clone https://github.com/<you>/DeepTutor.git && cd DeepTutor
+git clone https://github.com/<you>/LearnDeca.git && cd Learn DECA
 git checkout dev
 
 python -m pip install -r requirements/full.txt

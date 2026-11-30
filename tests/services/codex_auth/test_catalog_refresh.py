@@ -7,18 +7,18 @@ from pathlib import Path
 import httpx
 import pytest
 
-from deeptutor.services.codex_auth.catalog import CodexModelCatalog, parse_models_response
-from deeptutor.services.codex_auth.contracts import CatalogSnapshot, CodexCredentials
-from deeptutor.services.codex_auth.oauth import CodexOAuthClient
-from deeptutor.services.codex_auth.service import (
+from learndeca.services.codex_auth.catalog import CodexModelCatalog, parse_models_response
+from learndeca.services.codex_auth.contracts import CatalogSnapshot, CodexCredentials
+from learndeca.services.codex_auth.oauth import CodexOAuthClient
+from learndeca.services.codex_auth.service import (
     CODEX_PROFILE_ID,
     CodexOAuthService,
     codex_model_id,
     sync_codex_catalog,
 )
-from deeptutor.services.codex_auth.storage import CodexCredentialStore
-from deeptutor.services.config.model_catalog import ModelCatalogService
-from deeptutor.services.config.provider_runtime import resolve_llm_runtime_config
+from learndeca.services.codex_auth.storage import CodexCredentialStore
+from learndeca.services.config.model_catalog import ModelCatalogService
+from learndeca.services.config.provider_runtime import resolve_llm_runtime_config
 
 FIXTURES = Path(__file__).parent / "fixtures"
 

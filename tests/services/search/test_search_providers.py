@@ -13,10 +13,10 @@ from typing import Any
 
 import pytest
 
-from deeptutor.services.search.providers.brave import BraveProvider
-from deeptutor.services.search.providers.jina import JinaProvider
-from deeptutor.services.search.providers.serper import SerperProvider
-from deeptutor.services.search.providers.tavily import TavilyProvider
+from learndeca.services.search.providers.brave import BraveProvider
+from learndeca.services.search.providers.jina import JinaProvider
+from learndeca.services.search.providers.serper import SerperProvider
+from learndeca.services.search.providers.tavily import TavilyProvider
 
 PROXY = "http://127.0.0.1:7890"
 
@@ -51,7 +51,7 @@ def calls(monkeypatch):
         return _call
 
     for module in ("serper", "tavily", "brave", "jina"):
-        target = f"deeptutor.services.search.providers.{module}.requests"
+        target = f"learndeca.services.search.providers.{module}.requests"
 
         class _FakeRequests:
             get = staticmethod(_record("GET"))
@@ -96,7 +96,7 @@ def test_jina_truncates_results_to_max_results(monkeypatch) -> None:
         def get(url: str, **kwargs: Any) -> _FakeResponse:
             return _FakeResponse({"data": rows})
 
-    monkeypatch.setattr("deeptutor.services.search.providers.jina.requests", _FakeRequests)
+    monkeypatch.setattr("learndeca.services.search.providers.jina.requests", _FakeRequests)
 
     capped = JinaProvider(api_key="k").search("q", max_results=2)
     assert len(capped.search_results) == 2
@@ -108,7 +108,7 @@ def test_jina_truncates_results_to_max_results(monkeypatch) -> None:
 
 
 def test_provider_metadata_comes_from_the_spec_table() -> None:
-    from deeptutor.services.config import SEARCH_PROVIDERS
+    from learndeca.services.config import SEARCH_PROVIDERS
 
     for cls in (SerperProvider, TavilyProvider, BraveProvider, JinaProvider):
         spec = SEARCH_PROVIDERS[cls.name]
@@ -159,7 +159,7 @@ _NEW_PROVIDERS = [
 def _provider_class(module: str, name: str):
     import importlib
 
-    return getattr(importlib.import_module(f"deeptutor.services.search.providers.{module}"), name)
+    return getattr(importlib.import_module(f"learndeca.services.search.providers.{module}"), name)
 
 
 @pytest.fixture
@@ -180,7 +180,7 @@ def new_calls(monkeypatch):
             get = staticmethod(_record("GET"))
             post = staticmethod(_record("POST"))
 
-        monkeypatch.setattr(f"deeptutor.services.search.providers.{module}.requests", _FakeRequests)
+        monkeypatch.setattr(f"learndeca.services.search.providers.{module}.requests", _FakeRequests)
     return captured
 
 
@@ -197,7 +197,7 @@ def test_new_providers_carry_max_results_and_proxy(module, cls_name, read_limit,
 
 @pytest.mark.parametrize(("module", "cls_name", "_read_limit"), _NEW_PROVIDERS)
 def test_new_provider_metadata_comes_from_the_spec_table(module, cls_name, _read_limit) -> None:
-    from deeptutor.services.config import SEARCH_PROVIDERS
+    from learndeca.services.config import SEARCH_PROVIDERS
 
     cls = _provider_class(module, cls_name)
     spec = SEARCH_PROVIDERS[cls.name]
@@ -256,9 +256,9 @@ def test_doubao_reads_answer_and_citations_off_annotations(monkeypatch) -> None:
         def post(url: str, **kwargs: Any) -> _FakeResponse:
             return _FakeResponse(body)
 
-    monkeypatch.setattr("deeptutor.services.search.providers.doubao.requests", _FakeRequests)
+    monkeypatch.setattr("learndeca.services.search.providers.doubao.requests", _FakeRequests)
 
-    from deeptutor.services.search.providers.doubao import DoubaoProvider
+    from learndeca.services.search.providers.doubao import DoubaoProvider
 
     result = DoubaoProvider(api_key="k").search("q")
     assert result.answer == "答案。"
@@ -270,7 +270,7 @@ def test_doubao_reads_answer_and_citations_off_annotations(monkeypatch) -> None:
 
 
 def test_doubao_rejects_an_unknown_source() -> None:
-    from deeptutor.services.search.providers.doubao import DoubaoProvider
+    from learndeca.services.search.providers.doubao import DoubaoProvider
 
     with pytest.raises(ValueError, match="Doubao source"):
         DoubaoProvider(api_key="k").search("q", sources=["weibo"])
@@ -301,9 +301,9 @@ def test_qianfan_maps_its_native_citation_fields(monkeypatch) -> None:
         def post(url: str, **kwargs: Any) -> _FakeResponse:
             return _FakeResponse(body)
 
-    monkeypatch.setattr("deeptutor.services.search.providers.qianfan.requests", _FakeRequests)
+    monkeypatch.setattr("learndeca.services.search.providers.qianfan.requests", _FakeRequests)
 
-    from deeptutor.services.search.providers.qianfan import QianfanProvider
+    from learndeca.services.search.providers.qianfan import QianfanProvider
 
     citation = QianfanProvider(api_key="k").search("q").citations[0]
     assert citation.web_anchor == "anchor"
@@ -336,9 +336,9 @@ def test_aliyun_iqs_caps_results_client_side(monkeypatch) -> None:
         def get(url: str, **kwargs: Any) -> _FakeResponse:
             return _FakeResponse(body)
 
-    monkeypatch.setattr("deeptutor.services.search.providers.aliyun_iqs.requests", _FakeRequests)
+    monkeypatch.setattr("learndeca.services.search.providers.aliyun_iqs.requests", _FakeRequests)
 
-    from deeptutor.services.search.providers.aliyun_iqs import AliyunIQSProvider
+    from learndeca.services.search.providers.aliyun_iqs import AliyunIQSProvider
 
     result = AliyunIQSProvider(api_key="k").search("q", max_results=3)
     assert len(result.search_results) == 3
@@ -403,9 +403,9 @@ class _SpecStreamCapture:
 
 def test_specstream_sends_bearer_key_and_plain_query(monkeypatch) -> None:
     capture = _SpecStreamCapture(_SPECSTREAM_FACT_BODY)
-    monkeypatch.setattr("deeptutor.services.search.providers.specstream.requests", capture)
+    monkeypatch.setattr("learndeca.services.search.providers.specstream.requests", capture)
 
-    from deeptutor.services.search.providers.specstream import SpecStreamProvider
+    from learndeca.services.search.providers.specstream import SpecStreamProvider
 
     SpecStreamProvider(api_key="k").search("Who is the CEO of Stripe?")
 
@@ -430,9 +430,9 @@ def test_specstream_caps_sources_client_side(monkeypatch) -> None:
         }
     }
     capture = _SpecStreamCapture(body)
-    monkeypatch.setattr("deeptutor.services.search.providers.specstream.requests", capture)
+    monkeypatch.setattr("learndeca.services.search.providers.specstream.requests", capture)
 
-    from deeptutor.services.search.providers.specstream import SpecStreamProvider
+    from learndeca.services.search.providers.specstream import SpecStreamProvider
 
     result = SpecStreamProvider(api_key="k").search("q", max_results=2)
     assert len(result.search_results) == 2
@@ -442,9 +442,9 @@ def test_specstream_caps_sources_client_side(monkeypatch) -> None:
 
 def test_specstream_maps_answer_sources_and_rows(monkeypatch) -> None:
     capture = _SpecStreamCapture(_SPECSTREAM_FACT_BODY)
-    monkeypatch.setattr("deeptutor.services.search.providers.specstream.requests", capture)
+    monkeypatch.setattr("learndeca.services.search.providers.specstream.requests", capture)
 
-    from deeptutor.services.search.providers.specstream import SpecStreamProvider
+    from learndeca.services.search.providers.specstream import SpecStreamProvider
 
     result = SpecStreamProvider(api_key="k").search("Who is the CEO of Stripe?")
     # The confirmed answer is the provider's own; consolidation must not rewrite it.
@@ -478,16 +478,16 @@ def test_specstream_surfaces_http_errors(monkeypatch) -> None:
         def get(url: str, **kwargs: Any) -> _ErrorResponse:
             return _ErrorResponse()
 
-    monkeypatch.setattr("deeptutor.services.search.providers.specstream.requests", _FakeRequests)
+    monkeypatch.setattr("learndeca.services.search.providers.specstream.requests", _FakeRequests)
 
-    from deeptutor.services.search.providers.specstream import SpecStreamProvider
+    from learndeca.services.search.providers.specstream import SpecStreamProvider
 
     with pytest.raises(Exception, match="402"):
         SpecStreamProvider(api_key="k").search("q")
 
 
 def test_specstream_is_registered() -> None:
-    from deeptutor.services.search.providers import list_providers
+    from learndeca.services.search.providers import list_providers
 
     assert "specstream" in list_providers()
 
@@ -498,9 +498,9 @@ def test_bocha_surfaces_an_error_carried_inside_a_200(monkeypatch) -> None:
         def post(url: str, **kwargs: Any) -> _FakeResponse:
             return _FakeResponse({"code": 403, "msg": "quota exhausted"})
 
-    monkeypatch.setattr("deeptutor.services.search.providers.bocha.requests", _FakeRequests)
+    monkeypatch.setattr("learndeca.services.search.providers.bocha.requests", _FakeRequests)
 
-    from deeptutor.services.search.providers.bocha import BochaProvider
+    from learndeca.services.search.providers.bocha import BochaProvider
 
     with pytest.raises(Exception, match="quota exhausted"):
         BochaProvider(api_key="k").search("q")
@@ -566,12 +566,12 @@ def serply_calls(monkeypatch):
     class _FakeRequests:
         get = staticmethod(_get)
 
-    monkeypatch.setattr("deeptutor.services.search.providers.serply.requests", _FakeRequests)
+    monkeypatch.setattr("learndeca.services.search.providers.serply.requests", _FakeRequests)
     return captured
 
 
 def test_serply_carries_max_results_proxy_and_base_url_root(serply_calls) -> None:
-    from deeptutor.services.search.providers.serply import SerplyProvider
+    from learndeca.services.search.providers.serply import SerplyProvider
 
     provider = SerplyProvider(api_key="k", proxy=PROXY)
     provider.search("attention & focus", max_results=3, base_url="https://gateway.example/v1/")
@@ -584,9 +584,9 @@ def test_serply_carries_max_results_proxy_and_base_url_root(serply_calls) -> Non
 
 
 def test_serply_metadata_comes_from_the_spec_table() -> None:
-    from deeptutor.services.config import SEARCH_PROVIDERS
-    from deeptutor.services.search.providers import list_providers
-    from deeptutor.services.search.providers.serply import SerplyProvider
+    from learndeca.services.config import SEARCH_PROVIDERS
+    from learndeca.services.search.providers import list_providers
+    from learndeca.services.search.providers.serply import SerplyProvider
 
     spec = SEARCH_PROVIDERS["serply"]
     assert "serply" in list_providers()
@@ -598,7 +598,7 @@ def test_serply_metadata_comes_from_the_spec_table() -> None:
 
 
 def test_serply_web_rows_map_onto_search_results(serply_calls) -> None:
-    from deeptutor.services.search.providers.serply import SerplyProvider
+    from learndeca.services.search.providers.serply import SerplyProvider
 
     response = SerplyProvider(api_key="k").search("attention is all you need")
 
@@ -612,7 +612,7 @@ def test_serply_web_rows_map_onto_search_results(serply_calls) -> None:
 
 
 def test_serply_news_trims_client_side_and_strips_html(serply_calls) -> None:
-    from deeptutor.services.search.providers.serply import SerplyProvider
+    from learndeca.services.search.providers.serply import SerplyProvider
 
     response = SerplyProvider(api_key="k").search("chatbots", mode="news", max_results=4)
 
@@ -624,8 +624,8 @@ def test_serply_news_trims_client_side_and_strips_html(serply_calls) -> None:
 
 
 def test_serply_scholar_rows_render_through_the_academic_template(serply_calls) -> None:
-    from deeptutor.services.search.consolidation import AnswerConsolidator
-    from deeptutor.services.search.providers.serply import SerplyProvider
+    from learndeca.services.search.consolidation import AnswerConsolidator
+    from learndeca.services.search.providers.serply import SerplyProvider
 
     response = SerplyProvider(api_key="k").search("attention", mode="scholar")
 
@@ -643,7 +643,7 @@ def test_serply_scholar_rows_render_through_the_academic_template(serply_calls) 
 
 
 def test_serply_rejects_an_unknown_mode() -> None:
-    from deeptutor.services.search.providers.serply import SerplyProvider
+    from learndeca.services.search.providers.serply import SerplyProvider
 
     with pytest.raises(ValueError, match="mode"):
         SerplyProvider(api_key="k").search("q", mode="images")
@@ -732,12 +732,12 @@ def searchapi_calls(monkeypatch):
     class _FakeRequests:
         get = staticmethod(_get)
 
-    monkeypatch.setattr("deeptutor.services.search.providers.searchapi.requests", _FakeRequests)
+    monkeypatch.setattr("learndeca.services.search.providers.searchapi.requests", _FakeRequests)
     return captured
 
 
 def test_searchapi_sends_bearer_header_params_proxy_and_base_url_root(searchapi_calls) -> None:
-    from deeptutor.services.search.providers.searchapi import SearchApiProvider
+    from learndeca.services.search.providers.searchapi import SearchApiProvider
 
     provider = SearchApiProvider(api_key="k", proxy=PROXY)
     provider.search("attention & focus", max_results=3, base_url="https://gateway.example/v1/")
@@ -748,12 +748,12 @@ def test_searchapi_sends_bearer_header_params_proxy_and_base_url_root(searchapi_
     assert "num" not in call["params"]
     assert "api_key" not in call["params"] and "k" not in call["url"]
     assert call["headers"]["Authorization"] == "Bearer k"
-    assert call["headers"]["User-Agent"] == "DeepTutor"
+    assert call["headers"]["User-Agent"] == "Learn DECA"
     assert call["proxies"] == {"http": PROXY, "https": PROXY}
 
 
 def test_searchapi_forwards_gl_and_hl_only_when_given(searchapi_calls) -> None:
-    from deeptutor.services.search.providers.searchapi import SearchApiProvider
+    from learndeca.services.search.providers.searchapi import SearchApiProvider
 
     SearchApiProvider(api_key="k").search("q", gl="br", hl="pt")
     assert searchapi_calls[-1]["params"]["gl"] == "br"
@@ -762,9 +762,9 @@ def test_searchapi_forwards_gl_and_hl_only_when_given(searchapi_calls) -> None:
 
 
 def test_searchapi_metadata_comes_from_the_spec_table() -> None:
-    from deeptutor.services.config import SEARCH_PROVIDERS
-    from deeptutor.services.search.providers import list_providers
-    from deeptutor.services.search.providers.searchapi import SearchApiProvider
+    from learndeca.services.config import SEARCH_PROVIDERS
+    from learndeca.services.search.providers import list_providers
+    from learndeca.services.search.providers.searchapi import SearchApiProvider
 
     spec = SEARCH_PROVIDERS["searchapi"]
     assert "searchapi" in list_providers()
@@ -776,7 +776,7 @@ def test_searchapi_metadata_comes_from_the_spec_table() -> None:
 
 
 def test_searchapi_web_rows_map_and_are_cut_to_max_results(searchapi_calls) -> None:
-    from deeptutor.services.search.providers.searchapi import SearchApiProvider
+    from learndeca.services.search.providers.searchapi import SearchApiProvider
 
     response = SearchApiProvider(api_key="k").search("attention is all you need", max_results=3)
 
@@ -794,7 +794,7 @@ def test_searchapi_web_rows_map_and_are_cut_to_max_results(searchapi_calls) -> N
 
 
 def test_searchapi_news_preserves_links_and_trims_client_side(searchapi_calls) -> None:
-    from deeptutor.services.search.providers.searchapi import SearchApiProvider
+    from learndeca.services.search.providers.searchapi import SearchApiProvider
 
     response = SearchApiProvider(api_key="k").search("chatbots", mode="news", max_results=4)
 
@@ -810,8 +810,8 @@ def test_searchapi_news_preserves_links_and_trims_client_side(searchapi_calls) -
 
 
 def test_searchapi_scholar_rows_render_through_the_academic_template(searchapi_calls) -> None:
-    from deeptutor.services.search.consolidation import AnswerConsolidator
-    from deeptutor.services.search.providers.searchapi import SearchApiProvider
+    from learndeca.services.search.consolidation import AnswerConsolidator
+    from learndeca.services.search.providers.searchapi import SearchApiProvider
 
     response = SearchApiProvider(api_key="k").search("attention", mode="scholar", max_results=50)
 
@@ -839,7 +839,7 @@ def test_searchapi_scholar_rows_render_through_the_academic_template(searchapi_c
 
 
 def test_searchapi_surfaces_the_api_error_message(monkeypatch) -> None:
-    from deeptutor.services.search.providers.searchapi import SearchApiProvider
+    from learndeca.services.search.providers.searchapi import SearchApiProvider
 
     class _Unauthorized(_FakeResponse):
         status_code = 401
@@ -848,13 +848,13 @@ def test_searchapi_surfaces_the_api_error_message(monkeypatch) -> None:
     class _FakeRequests:
         get = staticmethod(lambda url, **kwargs: _Unauthorized({"error": "Invalid API key."}))
 
-    monkeypatch.setattr("deeptutor.services.search.providers.searchapi.requests", _FakeRequests)
+    monkeypatch.setattr("learndeca.services.search.providers.searchapi.requests", _FakeRequests)
     with pytest.raises(Exception, match="401 - Invalid API key."):
         SearchApiProvider(api_key="bad").search("q")
 
 
 def test_searchapi_rejects_a_non_json_body(monkeypatch) -> None:
-    from deeptutor.services.search.providers.searchapi import SearchApiProvider
+    from learndeca.services.search.providers.searchapi import SearchApiProvider
 
     class _Garbled(_FakeResponse):
         text = "<html>upstream timeout</html>"
@@ -865,13 +865,13 @@ def test_searchapi_rejects_a_non_json_body(monkeypatch) -> None:
     class _FakeRequests:
         get = staticmethod(lambda url, **kwargs: _Garbled({}))
 
-    monkeypatch.setattr("deeptutor.services.search.providers.searchapi.requests", _FakeRequests)
+    monkeypatch.setattr("learndeca.services.search.providers.searchapi.requests", _FakeRequests)
     with pytest.raises(Exception, match="not valid JSON"):
         SearchApiProvider(api_key="k").search("q")
 
 
 def test_searchapi_rejects_an_unknown_mode() -> None:
-    from deeptutor.services.search.providers.searchapi import SearchApiProvider
+    from learndeca.services.search.providers.searchapi import SearchApiProvider
 
     with pytest.raises(ValueError, match="mode"):
         SearchApiProvider(api_key="k").search("q", mode="images")
@@ -913,12 +913,12 @@ def youcom_calls(monkeypatch):
     class _FakeRequests:
         get = staticmethod(_get)
 
-    monkeypatch.setattr("deeptutor.services.search.providers.youcom.requests", _FakeRequests)
+    monkeypatch.setattr("learndeca.services.search.providers.youcom.requests", _FakeRequests)
     return captured
 
 
 def test_youcom_rejects_missing_key_before_network(youcom_calls, monkeypatch) -> None:
-    from deeptutor.services.search.providers.youcom import YouComProvider
+    from learndeca.services.search.providers.youcom import YouComProvider
 
     monkeypatch.setattr(YouComProvider, "_get_api_key", lambda self: "")
     with pytest.raises(ValueError, match="requires an API key"):
@@ -927,7 +927,7 @@ def test_youcom_rejects_missing_key_before_network(youcom_calls, monkeypatch) ->
 
 
 def test_youcom_keyed_request_uses_search_api_endpoint_and_header(youcom_calls) -> None:
-    from deeptutor.services.search.providers.youcom import YouComProvider
+    from learndeca.services.search.providers.youcom import YouComProvider
 
     YouComProvider(api_key="k").search("attention", max_results=3)
 
@@ -938,7 +938,7 @@ def test_youcom_keyed_request_uses_search_api_endpoint_and_header(youcom_calls) 
 
 
 def test_youcom_maps_rows_snippets_and_metadata(youcom_calls) -> None:
-    from deeptutor.services.search.providers.youcom import YouComProvider
+    from learndeca.services.search.providers.youcom import YouComProvider
 
     response = YouComProvider(api_key="k").search("attention", max_results=1)
 
@@ -960,7 +960,7 @@ def test_youcom_maps_rows_snippets_and_metadata(youcom_calls) -> None:
 
 
 def test_youcom_maps_description_when_snippets_are_absent(youcom_calls) -> None:
-    from deeptutor.services.search.providers.youcom import YouComProvider
+    from learndeca.services.search.providers.youcom import YouComProvider
 
     response = YouComProvider(api_key="k").search("attention", max_results=2)
 
@@ -969,9 +969,9 @@ def test_youcom_maps_description_when_snippets_are_absent(youcom_calls) -> None:
 
 
 def test_youcom_metadata_comes_from_the_spec_table() -> None:
-    from deeptutor.services.config import SEARCH_PROVIDERS
-    from deeptutor.services.search.providers import list_providers
-    from deeptutor.services.search.providers.youcom import YouComProvider
+    from learndeca.services.config import SEARCH_PROVIDERS
+    from learndeca.services.search.providers import list_providers
+    from learndeca.services.search.providers.youcom import YouComProvider
 
     spec = SEARCH_PROVIDERS["you"]
     assert "you" in list_providers()
@@ -994,9 +994,9 @@ def test_youcom_surfaces_http_errors(monkeypatch) -> None:
         def get(url: str, **kwargs: Any) -> _ErrorResponse:
             return _ErrorResponse()
 
-    monkeypatch.setattr("deeptutor.services.search.providers.youcom.requests", _FakeRequests)
+    monkeypatch.setattr("learndeca.services.search.providers.youcom.requests", _FakeRequests)
 
-    from deeptutor.services.search.providers.youcom import YouComProvider
+    from learndeca.services.search.providers.youcom import YouComProvider
 
     with pytest.raises(Exception, match="429 - rate limit exceeded"):
         YouComProvider(api_key="k").search("q")
@@ -1044,12 +1044,12 @@ def deepseek_calls(monkeypatch):
     class _FakeRequests:
         post = staticmethod(_post)
 
-    monkeypatch.setattr("deeptutor.services.search.providers.deepseek.requests", _FakeRequests)
+    monkeypatch.setattr("learndeca.services.search.providers.deepseek.requests", _FakeRequests)
     return captured
 
 
 def test_deepseek_rejects_missing_key_before_network(deepseek_calls, monkeypatch) -> None:
-    from deeptutor.services.search.providers.deepseek import DeepSeekProvider
+    from learndeca.services.search.providers.deepseek import DeepSeekProvider
 
     monkeypatch.setattr(DeepSeekProvider, "_get_api_key", lambda self: "")
     with pytest.raises(ValueError, match="requires an API key"):
@@ -1058,7 +1058,7 @@ def test_deepseek_rejects_missing_key_before_network(deepseek_calls, monkeypatch
 
 
 def test_deepseek_posts_bearer_query_count_and_need_content(deepseek_calls) -> None:
-    from deeptutor.services.search.providers.deepseek import DeepSeekProvider
+    from learndeca.services.search.providers.deepseek import DeepSeekProvider
 
     DeepSeekProvider(api_key="k").search("attention", max_results=3)
     DeepSeekProvider(api_key="k").search("attention", max_results=3, need_content=True)
@@ -1071,7 +1071,7 @@ def test_deepseek_posts_bearer_query_count_and_need_content(deepseek_calls) -> N
 
 
 def test_deepseek_prefers_summary_and_carries_ranking_attributes(deepseek_calls) -> None:
-    from deeptutor.services.search.providers.deepseek import DeepSeekProvider
+    from learndeca.services.search.providers.deepseek import DeepSeekProvider
 
     response = DeepSeekProvider(api_key="k").search("attention", max_results=2)
 
@@ -1114,9 +1114,9 @@ def test_deepseek_keeps_page_markdown_when_present(monkeypatch) -> None:
         def post(url: str, **kwargs: Any) -> _FakeResponse:
             return _FakeResponse(body)
 
-    monkeypatch.setattr("deeptutor.services.search.providers.deepseek.requests", _FakeRequests)
+    monkeypatch.setattr("learndeca.services.search.providers.deepseek.requests", _FakeRequests)
 
-    from deeptutor.services.search.providers.deepseek import DeepSeekProvider
+    from learndeca.services.search.providers.deepseek import DeepSeekProvider
 
     response = DeepSeekProvider(api_key="k").search("q", need_content=True)
     (row,) = response.search_results
@@ -1126,9 +1126,9 @@ def test_deepseek_keeps_page_markdown_when_present(monkeypatch) -> None:
 
 
 def test_deepseek_metadata_comes_from_the_spec_table() -> None:
-    from deeptutor.services.config import SEARCH_PROVIDERS
-    from deeptutor.services.search.providers import list_providers
-    from deeptutor.services.search.providers.deepseek import DeepSeekProvider
+    from learndeca.services.config import SEARCH_PROVIDERS
+    from learndeca.services.search.providers import list_providers
+    from learndeca.services.search.providers.deepseek import DeepSeekProvider
 
     spec = SEARCH_PROVIDERS["deepseek"]
     assert "deepseek" in list_providers()
@@ -1155,9 +1155,9 @@ def test_deepseek_surfaces_http_errors(monkeypatch, status) -> None:
         def post(url: str, **kwargs: Any) -> _ErrorResponse:
             return _ErrorResponse()
 
-    monkeypatch.setattr("deeptutor.services.search.providers.deepseek.requests", _FakeRequests)
+    monkeypatch.setattr("learndeca.services.search.providers.deepseek.requests", _FakeRequests)
 
-    from deeptutor.services.search.providers.deepseek import DeepSeekProvider
+    from learndeca.services.search.providers.deepseek import DeepSeekProvider
 
     with pytest.raises(Exception, match=f"{status} - error body"):
         DeepSeekProvider(api_key="k").search("q")
@@ -1166,14 +1166,14 @@ def test_deepseek_surfaces_http_errors(monkeypatch, status) -> None:
 def test_perplexity_client_sends_integration_header() -> None:
     from perplexity._models import FinalRequestOptions
 
-    from deeptutor.services.search.providers.perplexity import PerplexityProvider
+    from learndeca.services.search.providers.perplexity import PerplexityProvider
 
     client = PerplexityProvider(api_key="test").client
     request = client._build_request(
         FinalRequestOptions.construct(method="post", url="/chat/completions", json_data={})
     )
     assert request.url.host == "api.perplexity.ai"
-    assert request.headers["X-Pplx-Integration"] == "deeptutor"
+    assert request.headers["X-Pplx-Integration"] == "learndeca"
 
 
 # --------------------------------------------------------------------------
@@ -1214,13 +1214,13 @@ def gbs(monkeypatch):
         exceptions = __import__("requests").exceptions
 
     monkeypatch.setattr(
-        "deeptutor.services.search.providers.google_browser_scraper.requests", _FakeRequests
+        "learndeca.services.search.providers.google_browser_scraper.requests", _FakeRequests
     )
     return state
 
 
 def test_gbs_queries_search_json_with_key_proxy_and_cap(gbs) -> None:
-    from deeptutor.services.search.providers.google_browser_scraper import (
+    from learndeca.services.search.providers.google_browser_scraper import (
         GoogleBrowserScraperProvider,
     )
 
@@ -1249,7 +1249,7 @@ def test_gbs_queries_search_json_with_key_proxy_and_cap(gbs) -> None:
 
 
 def test_gbs_sends_no_key_when_none_is_set(gbs) -> None:
-    from deeptutor.services.search.providers.google_browser_scraper import (
+    from learndeca.services.search.providers.google_browser_scraper import (
         GoogleBrowserScraperProvider,
     )
 
@@ -1261,7 +1261,7 @@ def test_gbs_sends_no_key_when_none_is_set(gbs) -> None:
 
 
 def test_gbs_skips_rows_without_a_web_link(gbs) -> None:
-    from deeptutor.services.search.providers.google_browser_scraper import (
+    from learndeca.services.search.providers.google_browser_scraper import (
         GoogleBrowserScraperProvider,
     )
 
@@ -1284,7 +1284,7 @@ def test_gbs_skips_rows_without_a_web_link(gbs) -> None:
 
 
 def test_gbs_reports_a_blocked_page_instead_of_no_results(gbs) -> None:
-    from deeptutor.services.search.providers.google_browser_scraper import (
+    from learndeca.services.search.providers.google_browser_scraper import (
         GoogleBrowserScraperError,
         GoogleBrowserScraperProvider,
     )
@@ -1297,7 +1297,7 @@ def test_gbs_reports_a_blocked_page_instead_of_no_results(gbs) -> None:
 def test_gbs_http_errors_keep_the_status_without_the_body(gbs) -> None:
     import requests
 
-    from deeptutor.services.search.providers.google_browser_scraper import (
+    from learndeca.services.search.providers.google_browser_scraper import (
         GoogleBrowserScraperProvider,
     )
 
@@ -1312,7 +1312,7 @@ def test_gbs_http_errors_keep_the_status_without_the_body(gbs) -> None:
 def test_gbs_requires_a_valid_base_url() -> None:
     import requests
 
-    from deeptutor.services.search.providers.google_browser_scraper import (
+    from learndeca.services.search.providers.google_browser_scraper import (
         GoogleBrowserScraperProvider,
     )
 
@@ -1324,9 +1324,9 @@ def test_gbs_requires_a_valid_base_url() -> None:
 
 
 def test_gbs_metadata_comes_from_the_spec_table() -> None:
-    from deeptutor.services.config import SEARCH_PROVIDERS, search_missing_credential
-    from deeptutor.services.search.providers import list_providers
-    from deeptutor.services.search.providers.google_browser_scraper import (
+    from learndeca.services.config import SEARCH_PROVIDERS, search_missing_credential
+    from learndeca.services.search.providers import list_providers
+    from learndeca.services.search.providers.google_browser_scraper import (
         GoogleBrowserScraperProvider,
     )
 

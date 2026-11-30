@@ -39,12 +39,12 @@ it("keeps unowned legacy records quarantined when a current-account session is d
     A: { content: "legacy", capability: "chat", requestSnapshot: {}, savedAt: Date.now() },
     B: { content: "other", capability: "chat", requestSnapshot: {}, savedAt: Date.now() },
   });
-  localStorage.setItem("deeptutor.failedSubmissions", legacy);
+  localStorage.setItem("learndeca.failedSubmissions", legacy);
   fixture.fetch.mockResolvedValue(new Response(JSON.stringify({ deleted: true }), { status: 200 }));
   await deleteSession("A");
   expect(readFailedSubmissions("A")).toEqual([]);
   expect(readFailedSubmissions("B")).toEqual([]);
-  expect(localStorage.getItem("deeptutor.failedSubmissions")).toBe(legacy);
+  expect(localStorage.getItem("learndeca.failedSubmissions")).toBe(legacy);
 });
 
 it("also clears the draft source of a tab-scoped session binding", async () => {

@@ -1,9 +1,9 @@
 {
-  "name": "open-deeptutor",
+  "name": "learn-deca",
   "productName": "Learn DECA",
   "version": "0.0.0",
   "private": true,
-  "description": "Learn DECA for MacOS and Windows: DeepTutor's local runtime in a native window",
+  "description": "Learn DECA for MacOS and Windows: Learn DECA's local runtime in a native window",
   "license": "Apache-2.0",
   "type": "module",
   "main": "src/main.mjs",

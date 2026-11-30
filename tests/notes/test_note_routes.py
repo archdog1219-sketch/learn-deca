@@ -5,11 +5,11 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 import pytest
 
-from deeptutor.api.routers import co_writer
-from deeptutor.capabilities.notes.capability import NotesCapability
-from deeptutor.capabilities.notes.tools import NoteReadTool, NoteSuggestTool
-from deeptutor.co_writer.storage import CoWriterStorage
-from deeptutor.notes.review import due_cards, grade_card
+from learndeca.api.routers import co_writer
+from learndeca.capabilities.notes.capability import NotesCapability
+from learndeca.capabilities.notes.tools import NoteReadTool, NoteSuggestTool
+from learndeca.co_writer.storage import CoWriterStorage
+from learndeca.notes.review import due_cards, grade_card
 from tests.notes.test_block_pages import Paths, block
 
 
@@ -111,7 +111,7 @@ def test_flashcard_schedule_follows_content_and_rejects_unknown_cards(storage):
 
 @pytest.mark.asyncio
 async def test_note_tools_are_server_bound_and_do_not_write_body(storage, monkeypatch):
-    import deeptutor.capabilities.notes.tools as tools
+    import learndeca.capabilities.notes.tools as tools
 
     monkeypatch.setattr(tools, "get_co_writer_storage", lambda: storage)
     page = storage.create_document(blocks=[block()])
@@ -131,7 +131,7 @@ async def test_note_tools_are_server_bound_and_do_not_write_body(storage, monkey
 
 @pytest.mark.asyncio
 async def test_model_cannot_overwrite_typing_between_read_and_suggestion(storage, monkeypatch):
-    import deeptutor.capabilities.notes.tools as tools
+    import learndeca.capabilities.notes.tools as tools
 
     monkeypatch.setattr(tools, "get_co_writer_storage", lambda: storage)
     page = storage.create_document(blocks=[block()])
@@ -235,7 +235,7 @@ def test_replayed_generation_does_not_duplicate_or_reapply_a_review(client):
 
 
 def test_companion_actions_see_the_page_and_generation_stays_server_side(storage, monkeypatch):
-    import deeptutor.capabilities.notes.capability as capability
+    import learndeca.capabilities.notes.capability as capability
 
     monkeypatch.setattr(capability, "get_co_writer_storage", lambda: storage)
     page = storage.create_document(blocks=[block()])
@@ -260,8 +260,8 @@ def test_companion_actions_see_the_page_and_generation_stays_server_side(storage
 
 
 def test_threads_anchor_conversations_to_a_line(client, storage, monkeypatch):
-    import deeptutor.capabilities.notes.capability as capability
-    from deeptutor.services import session as session_service
+    import learndeca.capabilities.notes.capability as capability
+    from learndeca.services import session as session_service
 
     class Store:
         deleted: list[str] = []
@@ -312,7 +312,7 @@ def test_threads_anchor_conversations_to_a_line(client, storage, monkeypatch):
 
 
 def test_generated_results_file_on_their_block(storage, monkeypatch):
-    import deeptutor.capabilities.notes.generation as generation
+    import learndeca.capabilities.notes.generation as generation
 
     monkeypatch.setattr(generation, "get_co_writer_storage", lambda: storage)
     target = {
@@ -346,7 +346,7 @@ def test_generated_results_file_on_their_block(storage, monkeypatch):
             turn_id="t1",
             explanation="Review",
         )
-    from deeptutor.notes.proposals import list_proposals
+    from learndeca.notes.proposals import list_proposals
 
     [proposal] = list_proposals(storage, page.id)
     assert proposal["operation"] == "replace" and proposal["block_id"] == "q"

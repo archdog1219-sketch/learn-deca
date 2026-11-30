@@ -5,8 +5,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from deeptutor.services.llm import claude_sdk
-from deeptutor.services.subagent import claude_models as module
+from learndeca.services.llm import claude_sdk
+from learndeca.services.subagent import claude_models as module
 
 ROWS = [
     {"value": "default", "resolvedModel": "claude-opus-test", "displayName": "Default"},

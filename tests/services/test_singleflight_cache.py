@@ -5,7 +5,7 @@ from dataclasses import dataclass
 
 import pytest
 
-from deeptutor.services.singleflight_cache import AsyncSingleFlightTTLCache
+from learndeca.services.singleflight_cache import AsyncSingleFlightTTLCache
 
 
 @dataclass(frozen=True)

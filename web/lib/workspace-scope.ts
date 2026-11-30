@@ -9,7 +9,7 @@ import { browserStorage } from '@/shared/storage'
  * workspace is always an explicit act. A fresh tab resumes the last workspace
  * used in this browser.
  */
-const STORAGE_KEY = 'deeptutor:workspace'
+const STORAGE_KEY = 'learndeca:workspace'
 
 let remembered: string | null = null
 
@@ -72,7 +72,7 @@ export async function selectWorkspace(
 ): Promise<void> {
   const version = ++navigationVersion
   const pending: Promise<void>[] = []
-  window.dispatchEvent(new CustomEvent('deeptutor:before-workspace-switch', { detail: pending }))
+  window.dispatchEvent(new CustomEvent('learndeca:before-workspace-switch', { detail: pending }))
   try {
     await Promise.all(pending)
     if (version !== navigationVersion) return
@@ -81,7 +81,7 @@ export async function selectWorkspace(
     const { notify } = await import('./notifications')
     const { default: i18n } = await import('i18next')
     notify(i18n.t('Could not save the draft. Free browser storage before switching workspaces.'), { tone: 'error' })
-    window.dispatchEvent(new CustomEvent('deeptutor:workspace-switch-error'))
+    window.dispatchEvent(new CustomEvent('learndeca:workspace-switch-error'))
     return
   }
   if (version !== navigationVersion) return

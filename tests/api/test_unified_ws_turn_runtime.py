@@ -5,9 +5,9 @@ from types import SimpleNamespace
 
 import pytest
 
-from deeptutor.core.stream import StreamEvent, StreamEventType
-from deeptutor.services.session.sqlite_store import SQLiteSessionStore
-from deeptutor.services.session.turn_runtime import TurnRuntimeManager
+from learndeca.core.stream import StreamEvent, StreamEventType
+from learndeca.services.session.sqlite_store import SQLiteSessionStore
+from learndeca.services.session.turn_runtime import TurnRuntimeManager
 
 
 async def _noop_async(*_args, **_kwargs):
@@ -25,20 +25,20 @@ def _fake_skill_service() -> SimpleNamespace:
 
 @pytest.fixture(autouse=True)
 def _isolate_runtime_services(monkeypatch, tmp_path):
-    from deeptutor.services.path_service import PathService
-    from deeptutor.services.task_board import TaskBoardStore
+    from learndeca.services.path_service import PathService
+    from learndeca.services.task_board import TaskBoardStore
 
     paths = PathService(workspace_root=tmp_path / "data")
-    monkeypatch.setattr("deeptutor.services.workspace.service.get_path_service", lambda: paths)
+    monkeypatch.setattr("learndeca.services.workspace.service.get_path_service", lambda: paths)
 
     board = TaskBoardStore(tmp_path / "tasks.sqlite")
     monkeypatch.setattr(
-        "deeptutor.services.task_board.get_task_board_store", lambda **_kwargs: board
+        "learndeca.services.task_board.get_task_board_store", lambda **_kwargs: board
     )
     # Runtime now resolves multiple skill libraries; these turn tests use an
     # empty catalog and must not inspect the developer's real skill folders.
     monkeypatch.setattr(
-        "deeptutor.services.skill.runtime.skill_sources",
+        "learndeca.services.skill.runtime.skill_sources",
         lambda **kwargs: [(_fake_skill_service(), None, "account")],
     )
     # Title generation has its own tests. Fake turn providers must not start
@@ -116,7 +116,7 @@ async def test_turn_runtime_replays_events_and_materializes_messages(
 ) -> None:
     store = SQLiteSessionStore(tmp_path / "chat_history.db")
     runtime = TurnRuntimeManager(store)
-    from deeptutor.services.task_board import CreateCard, UpdateCard, get_task_board_store
+    from learndeca.services.task_board import CreateCard, UpdateCard, get_task_board_store
 
     board = get_task_board_store()
     assigned = board.create(CreateCard(title="Shared workspace task")).cards[-1]
@@ -187,13 +187,13 @@ async def test_turn_runtime_replays_events_and_materializes_messages(
             )
             yield StreamEvent(type=StreamEventType.DONE, source="chat")
 
-    monkeypatch.setattr("deeptutor.services.llm.config.get_llm_config", lambda: SimpleNamespace())
+    monkeypatch.setattr("learndeca.services.llm.config.get_llm_config", lambda: SimpleNamespace())
     monkeypatch.setattr(
-        "deeptutor.services.session.context_builder.ContextBuilder", FakeContextBuilder
+        "learndeca.services.session.context_builder.ContextBuilder", FakeContextBuilder
     )
-    monkeypatch.setattr("deeptutor.runtime.orchestrator.ChatOrchestrator", FakeOrchestrator)
+    monkeypatch.setattr("learndeca.runtime.orchestrator.ChatOrchestrator", FakeOrchestrator)
     monkeypatch.setattr(
-        "deeptutor.book.context.build_book_context",
+        "learndeca.book.context.build_book_context",
         lambda *_args, **_kwargs: SimpleNamespace(
             text="## Page: Signal Basics\nA selected page.",
             references=[{"book_id": "book-1", "page_ids": ["page-1"]}],
@@ -201,18 +201,18 @@ async def test_turn_runtime_replays_events_and_materializes_messages(
         ),
     )
     monkeypatch.setattr(
-        "deeptutor.services.memory.get_memory_store",
+        "learndeca.services.memory.get_memory_store",
         lambda: SimpleNamespace(
             read_l3_concat=lambda: "",
             emit=_noop_async,
         ),
     )
     monkeypatch.setattr(
-        "deeptutor.services.skill.get_skill_service",
+        "learndeca.services.skill.get_skill_service",
         _fake_skill_service,
     )
     monkeypatch.setattr(
-        "deeptutor.services.persona.get_persona_service",
+        "learndeca.services.persona.get_persona_service",
         _fake_persona_service,
     )
 
@@ -393,22 +393,22 @@ async def test_turn_runtime_persists_private_provider_response_state(
     async def title_after_done(*_args, **_kwargs):
         return None
 
-    monkeypatch.setattr("deeptutor.services.llm.config.get_llm_config", lambda: SimpleNamespace())
+    monkeypatch.setattr("learndeca.services.llm.config.get_llm_config", lambda: SimpleNamespace())
     monkeypatch.setattr(
-        "deeptutor.services.session.context_builder.ContextBuilder", FakeContextBuilder
+        "learndeca.services.session.context_builder.ContextBuilder", FakeContextBuilder
     )
-    monkeypatch.setattr("deeptutor.runtime.orchestrator.ChatOrchestrator", FakeOrchestrator)
+    monkeypatch.setattr("learndeca.runtime.orchestrator.ChatOrchestrator", FakeOrchestrator)
     monkeypatch.setattr(runtime, "_maybe_generate_session_title", title_after_done)
     monkeypatch.setattr(
-        "deeptutor.services.memory.get_memory_store",
+        "learndeca.services.memory.get_memory_store",
         lambda: SimpleNamespace(read_l3_concat=lambda: "", emit=_noop_async),
     )
     monkeypatch.setattr(
-        "deeptutor.services.skill.get_skill_service",
+        "learndeca.services.skill.get_skill_service",
         _fake_skill_service,
     )
     monkeypatch.setattr(
-        "deeptutor.services.persona.get_persona_service",
+        "learndeca.services.persona.get_persona_service",
         _fake_persona_service,
     )
 
@@ -483,30 +483,30 @@ async def test_turn_runtime_persists_llm_selection_in_turn_snapshot(
         ), object()
 
     monkeypatch.setattr(
-        "deeptutor.services.config.get_model_catalog_service",
+        "learndeca.services.config.get_model_catalog_service",
         lambda: SimpleNamespace(load=_model_catalog),
     )
     monkeypatch.setattr(
-        "deeptutor.services.model_selection.runtime.activate_llm_selection",
+        "learndeca.services.model_selection.runtime.activate_llm_selection",
         fake_activate,
     )
     monkeypatch.setattr(
-        "deeptutor.services.model_selection.runtime.reset_llm_selection",
+        "learndeca.services.model_selection.runtime.reset_llm_selection",
         lambda _token: captured.setdefault("reset_called", True),
     )
     monkeypatch.setattr(
-        "deeptutor.services.session.context_builder.ContextBuilder", FakeContextBuilder
+        "learndeca.services.session.context_builder.ContextBuilder", FakeContextBuilder
     )
-    monkeypatch.setattr("deeptutor.runtime.orchestrator.ChatOrchestrator", FakeOrchestrator)
+    monkeypatch.setattr("learndeca.runtime.orchestrator.ChatOrchestrator", FakeOrchestrator)
     monkeypatch.setattr(
-        "deeptutor.services.memory.get_memory_store",
+        "learndeca.services.memory.get_memory_store",
         lambda: SimpleNamespace(
             read_l3_concat=lambda: "",
             emit=_noop_async,
         ),
     )
-    monkeypatch.setattr("deeptutor.services.skill.get_skill_service", _fake_skill_service)
-    monkeypatch.setattr("deeptutor.services.persona.get_persona_service", _fake_persona_service)
+    monkeypatch.setattr("learndeca.services.skill.get_skill_service", _fake_skill_service)
+    monkeypatch.setattr("learndeca.services.persona.get_persona_service", _fake_persona_service)
 
     selection = {"profile_id": "p-alt", "model_id": "m-alt"}
     session, turn = await runtime.start_turn(
@@ -557,7 +557,7 @@ async def test_turn_runtime_persists_reasoning_effort_override(
     """
     from pydantic import ValidationError
 
-    from deeptutor.api.contracts.turn_protocol import StartTurnCommand
+    from learndeca.api.contracts.turn_protocol import StartTurnCommand
 
     selection = {
         "profile_id": "p-alt",
@@ -630,30 +630,30 @@ async def test_turn_runtime_persists_reasoning_effort_override(
         ), object()
 
     monkeypatch.setattr(
-        "deeptutor.services.config.get_model_catalog_service",
+        "learndeca.services.config.get_model_catalog_service",
         lambda: SimpleNamespace(load=_model_catalog),
     )
     monkeypatch.setattr(
-        "deeptutor.services.model_selection.runtime.activate_llm_selection",
+        "learndeca.services.model_selection.runtime.activate_llm_selection",
         fake_activate,
     )
     monkeypatch.setattr(
-        "deeptutor.services.model_selection.runtime.reset_llm_selection",
+        "learndeca.services.model_selection.runtime.reset_llm_selection",
         lambda _token: captured.setdefault("reset_called", True),
     )
     monkeypatch.setattr(
-        "deeptutor.services.session.context_builder.ContextBuilder", FakeContextBuilder
+        "learndeca.services.session.context_builder.ContextBuilder", FakeContextBuilder
     )
-    monkeypatch.setattr("deeptutor.runtime.orchestrator.ChatOrchestrator", FakeOrchestrator)
+    monkeypatch.setattr("learndeca.runtime.orchestrator.ChatOrchestrator", FakeOrchestrator)
     monkeypatch.setattr(
-        "deeptutor.services.memory.get_memory_store",
+        "learndeca.services.memory.get_memory_store",
         lambda: SimpleNamespace(
             read_l3_concat=lambda: "",
             emit=_noop_async,
         ),
     )
-    monkeypatch.setattr("deeptutor.services.skill.get_skill_service", _fake_skill_service)
-    monkeypatch.setattr("deeptutor.services.persona.get_persona_service", _fake_persona_service)
+    monkeypatch.setattr("learndeca.services.skill.get_skill_service", _fake_skill_service)
+    monkeypatch.setattr("learndeca.services.persona.get_persona_service", _fake_persona_service)
 
     session, turn = await runtime.start_turn(
         {
@@ -708,17 +708,17 @@ async def test_turn_runtime_session_persona_persists_falls_back_and_clears(
             )
             yield StreamEvent(type=StreamEventType.DONE, source="chat")
 
-    monkeypatch.setattr("deeptutor.services.llm.config.get_llm_config", lambda: SimpleNamespace())
+    monkeypatch.setattr("learndeca.services.llm.config.get_llm_config", lambda: SimpleNamespace())
     monkeypatch.setattr(
-        "deeptutor.services.session.context_builder.ContextBuilder", FakeContextBuilder
+        "learndeca.services.session.context_builder.ContextBuilder", FakeContextBuilder
     )
-    monkeypatch.setattr("deeptutor.runtime.orchestrator.ChatOrchestrator", FakeOrchestrator)
+    monkeypatch.setattr("learndeca.runtime.orchestrator.ChatOrchestrator", FakeOrchestrator)
     monkeypatch.setattr(
-        "deeptutor.services.memory.get_memory_store",
+        "learndeca.services.memory.get_memory_store",
         lambda: SimpleNamespace(read_l3_concat=lambda: "", emit=_noop_async),
     )
-    monkeypatch.setattr("deeptutor.services.skill.get_skill_service", _fake_skill_service)
-    monkeypatch.setattr("deeptutor.services.persona.get_persona_service", _fake_persona_service)
+    monkeypatch.setattr("learndeca.services.skill.get_skill_service", _fake_skill_service)
+    monkeypatch.setattr("learndeca.services.persona.get_persona_service", _fake_persona_service)
 
     async def run_turn(session_id, extra):
         session, turn = await runtime.start_turn(
@@ -801,17 +801,17 @@ async def test_turn_runtime_keeps_who_answers_on_the_session(
             )
             yield StreamEvent(type=StreamEventType.DONE, source="chat")
 
-    monkeypatch.setattr("deeptutor.services.llm.config.get_llm_config", lambda: SimpleNamespace())
+    monkeypatch.setattr("learndeca.services.llm.config.get_llm_config", lambda: SimpleNamespace())
     monkeypatch.setattr(
-        "deeptutor.services.session.context_builder.ContextBuilder", FakeContextBuilder
+        "learndeca.services.session.context_builder.ContextBuilder", FakeContextBuilder
     )
-    monkeypatch.setattr("deeptutor.runtime.orchestrator.ChatOrchestrator", FakeOrchestrator)
+    monkeypatch.setattr("learndeca.runtime.orchestrator.ChatOrchestrator", FakeOrchestrator)
     monkeypatch.setattr(
-        "deeptutor.services.memory.get_memory_store",
+        "learndeca.services.memory.get_memory_store",
         lambda: SimpleNamespace(read_l3_concat=lambda: "", emit=_noop_async),
     )
-    monkeypatch.setattr("deeptutor.services.skill.get_skill_service", _fake_skill_service)
-    monkeypatch.setattr("deeptutor.services.persona.get_persona_service", _fake_persona_service)
+    monkeypatch.setattr("learndeca.services.skill.get_skill_service", _fake_skill_service)
+    monkeypatch.setattr("learndeca.services.persona.get_persona_service", _fake_persona_service)
 
     async def run_turn(session_id, extra):
         session, turn = await runtime.start_turn(
@@ -837,7 +837,7 @@ async def test_turn_runtime_keeps_who_answers_on_the_session(
     assert detail["preferences"]["answer_by"] == "partner:paul"
     assert detail["messages"][0]["metadata"]["request_snapshot"]["answerBy"] == "partner:paul"
 
-    # Handed back: a turn without an answerer is DeepTutor's, and says so.
+    # Handed back: a turn without an answerer is Learn DECA's, and says so.
     await run_turn(session["id"], {})
     detail = await store.get_session_with_messages(session["id"])
     assert detail["preferences"]["answer_by"] == ""
@@ -852,7 +852,7 @@ async def test_turn_runtime_rejects_invalid_llm_selection(
     store = SQLiteSessionStore(tmp_path / "chat_history.db")
     runtime = TurnRuntimeManager(store)
     monkeypatch.setattr(
-        "deeptutor.services.config.get_model_catalog_service",
+        "learndeca.services.config.get_model_catalog_service",
         lambda: SimpleNamespace(load=_model_catalog),
     )
 
@@ -920,30 +920,30 @@ async def test_turn_runtime_allows_model_switching_within_same_session(
         )
 
     monkeypatch.setattr(
-        "deeptutor.services.config.get_model_catalog_service",
+        "learndeca.services.config.get_model_catalog_service",
         lambda: SimpleNamespace(load=_model_catalog),
     )
     monkeypatch.setattr(
-        "deeptutor.services.model_selection.runtime.activate_llm_selection",
+        "learndeca.services.model_selection.runtime.activate_llm_selection",
         fake_activate,
     )
     monkeypatch.setattr(
-        "deeptutor.services.model_selection.runtime.reset_llm_selection",
+        "learndeca.services.model_selection.runtime.reset_llm_selection",
         lambda _token: None,
     )
     monkeypatch.setattr(
-        "deeptutor.services.session.context_builder.ContextBuilder", FakeContextBuilder
+        "learndeca.services.session.context_builder.ContextBuilder", FakeContextBuilder
     )
-    monkeypatch.setattr("deeptutor.runtime.orchestrator.ChatOrchestrator", FakeOrchestrator)
+    monkeypatch.setattr("learndeca.runtime.orchestrator.ChatOrchestrator", FakeOrchestrator)
     monkeypatch.setattr(
-        "deeptutor.services.memory.get_memory_store",
+        "learndeca.services.memory.get_memory_store",
         lambda: SimpleNamespace(
             read_l3_concat=lambda: "",
             emit=_noop_async,
         ),
     )
-    monkeypatch.setattr("deeptutor.services.skill.get_skill_service", _fake_skill_service)
-    monkeypatch.setattr("deeptutor.services.persona.get_persona_service", _fake_persona_service)
+    monkeypatch.setattr("learndeca.services.skill.get_skill_service", _fake_skill_service)
+    monkeypatch.setattr("learndeca.services.persona.get_persona_service", _fake_persona_service)
 
     first_selection = {"profile_id": "p-default", "model_id": "m-default"}
     second_selection = {"profile_id": "p-alt", "model_id": "m-alt"}
@@ -1089,20 +1089,20 @@ async def test_turn_runtime_bootstraps_question_followup_context_once(
             )
             yield StreamEvent(type=StreamEventType.DONE, source="chat")
 
-    monkeypatch.setattr("deeptutor.services.llm.config.get_llm_config", lambda: SimpleNamespace())
+    monkeypatch.setattr("learndeca.services.llm.config.get_llm_config", lambda: SimpleNamespace())
     monkeypatch.setattr(
-        "deeptutor.services.session.context_builder.ContextBuilder", FakeContextBuilder
+        "learndeca.services.session.context_builder.ContextBuilder", FakeContextBuilder
     )
-    monkeypatch.setattr("deeptutor.runtime.orchestrator.ChatOrchestrator", FakeOrchestrator)
+    monkeypatch.setattr("learndeca.runtime.orchestrator.ChatOrchestrator", FakeOrchestrator)
     monkeypatch.setattr(
-        "deeptutor.services.memory.get_memory_store",
+        "learndeca.services.memory.get_memory_store",
         lambda: SimpleNamespace(
             read_l3_concat=lambda: "",
             emit=_noop_async,
         ),
     )
-    monkeypatch.setattr("deeptutor.services.skill.get_skill_service", _fake_skill_service)
-    monkeypatch.setattr("deeptutor.services.persona.get_persona_service", _fake_persona_service)
+    monkeypatch.setattr("learndeca.services.skill.get_skill_service", _fake_skill_service)
+    monkeypatch.setattr("learndeca.services.persona.get_persona_service", _fake_persona_service)
 
     session, turn = await runtime.start_turn(
         {
@@ -1214,20 +1214,20 @@ async def test_turn_runtime_persists_deep_research_session_preference(
             )
             yield StreamEvent(type=StreamEventType.DONE, source="deep_research")
 
-    monkeypatch.setattr("deeptutor.services.llm.config.get_llm_config", lambda: SimpleNamespace())
+    monkeypatch.setattr("learndeca.services.llm.config.get_llm_config", lambda: SimpleNamespace())
     monkeypatch.setattr(
-        "deeptutor.services.session.context_builder.ContextBuilder", FakeContextBuilder
+        "learndeca.services.session.context_builder.ContextBuilder", FakeContextBuilder
     )
-    monkeypatch.setattr("deeptutor.runtime.orchestrator.ChatOrchestrator", FakeOrchestrator)
+    monkeypatch.setattr("learndeca.runtime.orchestrator.ChatOrchestrator", FakeOrchestrator)
     monkeypatch.setattr(
-        "deeptutor.services.memory.get_memory_store",
+        "learndeca.services.memory.get_memory_store",
         lambda: SimpleNamespace(
             read_l3_concat=lambda: "",
             emit=_noop_async,
         ),
     )
-    monkeypatch.setattr("deeptutor.services.skill.get_skill_service", _fake_skill_service)
-    monkeypatch.setattr("deeptutor.services.persona.get_persona_service", _fake_persona_service)
+    monkeypatch.setattr("learndeca.services.skill.get_skill_service", _fake_skill_service)
+    monkeypatch.setattr("learndeca.services.persona.get_persona_service", _fake_persona_service)
 
     session, turn = await runtime.start_turn(
         {
@@ -1308,26 +1308,26 @@ async def test_turn_runtime_injects_memory_and_refreshes_after_completion(
         emit_calls.append(event)
         return None
 
-    monkeypatch.setattr("deeptutor.services.llm.config.get_llm_config", lambda: SimpleNamespace())
+    monkeypatch.setattr("learndeca.services.llm.config.get_llm_config", lambda: SimpleNamespace())
     monkeypatch.setattr(
-        "deeptutor.services.session.context_builder.ContextBuilder", FakeContextBuilder
+        "learndeca.services.session.context_builder.ContextBuilder", FakeContextBuilder
     )
-    monkeypatch.setattr("deeptutor.runtime.orchestrator.ChatOrchestrator", FakeOrchestrator)
+    monkeypatch.setattr("learndeca.runtime.orchestrator.ChatOrchestrator", FakeOrchestrator)
     monkeypatch.setattr(
-        "deeptutor.services.memory.get_memory_store",
+        "learndeca.services.memory.get_memory_store",
         lambda: SimpleNamespace(
             read_l3_concat=lambda: "## Memory\n## Preferences\n- Prefer concise answers.",
             emit=fake_emit,
         ),
     )
     monkeypatch.setattr(
-        "deeptutor.services.learning_journal.get_learning_journal_store",
+        "learndeca.services.learning_journal.get_learning_journal_store",
         lambda: SimpleNamespace(
             injection_markdown=lambda: "# Learning journal\n## Mission\n- Topic: FFT",
         ),
     )
-    monkeypatch.setattr("deeptutor.services.skill.get_skill_service", _fake_skill_service)
-    monkeypatch.setattr("deeptutor.services.persona.get_persona_service", _fake_persona_service)
+    monkeypatch.setattr("learndeca.services.skill.get_skill_service", _fake_skill_service)
+    monkeypatch.setattr("learndeca.services.persona.get_persona_service", _fake_persona_service)
 
     _session, turn = await runtime.start_turn(
         {
@@ -1366,7 +1366,7 @@ async def test_a_null_mode_on_the_wire_keeps_the_conversation_in_the_mode_it_was
     highlighted above the transcript — and never switched, because it believed
     it already had.
     """
-    from deeptutor.capabilities.mastery.mode import enforced_mode
+    from learndeca.capabilities.mastery.mode import enforced_mode
 
     # The resolution the preparer performs, isolated: payload first, stored
     # preference when the payload said nothing.
@@ -1425,25 +1425,25 @@ async def test_prior_image_attachments_are_reattached_on_the_next_turn(
             )
             yield StreamEvent(type=StreamEventType.DONE, source="chat")
 
-    monkeypatch.setattr("deeptutor.services.llm.config.get_llm_config", lambda: SimpleNamespace())
+    monkeypatch.setattr("learndeca.services.llm.config.get_llm_config", lambda: SimpleNamespace())
     monkeypatch.setattr(
-        "deeptutor.services.session.context_builder.ContextBuilder", FakeContextBuilder
+        "learndeca.services.session.context_builder.ContextBuilder", FakeContextBuilder
     )
-    monkeypatch.setattr("deeptutor.runtime.orchestrator.ChatOrchestrator", FakeOrchestrator)
+    monkeypatch.setattr("learndeca.runtime.orchestrator.ChatOrchestrator", FakeOrchestrator)
     monkeypatch.setattr(
-        "deeptutor.book.context.build_book_context",
+        "learndeca.book.context.build_book_context",
         lambda *_args, **_kwargs: SimpleNamespace(text="", references=[], warnings=[]),
     )
     monkeypatch.setattr(
-        "deeptutor.services.memory.get_memory_store",
+        "learndeca.services.memory.get_memory_store",
         lambda: SimpleNamespace(read_l3_concat=lambda: "", emit=_noop_async),
     )
     monkeypatch.setattr(
-        "deeptutor.services.skill.get_skill_service",
+        "learndeca.services.skill.get_skill_service",
         _fake_skill_service,
     )
     monkeypatch.setattr(
-        "deeptutor.services.persona.get_persona_service",
+        "learndeca.services.persona.get_persona_service",
         _fake_persona_service,
     )
 
@@ -1530,25 +1530,25 @@ async def test_reattaching_the_same_image_does_not_duplicate_it(
             captured.append(list(context.attachments or []))
             yield StreamEvent(type=StreamEventType.DONE, source="chat")
 
-    monkeypatch.setattr("deeptutor.services.llm.config.get_llm_config", lambda: SimpleNamespace())
+    monkeypatch.setattr("learndeca.services.llm.config.get_llm_config", lambda: SimpleNamespace())
     monkeypatch.setattr(
-        "deeptutor.services.session.context_builder.ContextBuilder", FakeContextBuilder
+        "learndeca.services.session.context_builder.ContextBuilder", FakeContextBuilder
     )
-    monkeypatch.setattr("deeptutor.runtime.orchestrator.ChatOrchestrator", FakeOrchestrator)
+    monkeypatch.setattr("learndeca.runtime.orchestrator.ChatOrchestrator", FakeOrchestrator)
     monkeypatch.setattr(
-        "deeptutor.book.context.build_book_context",
+        "learndeca.book.context.build_book_context",
         lambda *_args, **_kwargs: SimpleNamespace(text="", references=[], warnings=[]),
     )
     monkeypatch.setattr(
-        "deeptutor.services.memory.get_memory_store",
+        "learndeca.services.memory.get_memory_store",
         lambda: SimpleNamespace(read_l3_concat=lambda: "", emit=_noop_async),
     )
     monkeypatch.setattr(
-        "deeptutor.services.skill.get_skill_service",
+        "learndeca.services.skill.get_skill_service",
         _fake_skill_service,
     )
     monkeypatch.setattr(
-        "deeptutor.services.persona.get_persona_service",
+        "learndeca.services.persona.get_persona_service",
         _fake_persona_service,
     )
 
@@ -1646,21 +1646,21 @@ async def test_selection_tutoring_never_mounts_the_learning_journal(
             journal_reads.append("consulted")
             return "# Learning journal\n## Mission\n- Topic: FFT"
 
-    monkeypatch.setattr("deeptutor.services.llm.config.get_llm_config", lambda: SimpleNamespace())
+    monkeypatch.setattr("learndeca.services.llm.config.get_llm_config", lambda: SimpleNamespace())
     monkeypatch.setattr(
-        "deeptutor.services.session.context_builder.ContextBuilder", FakeContextBuilder
+        "learndeca.services.session.context_builder.ContextBuilder", FakeContextBuilder
     )
-    monkeypatch.setattr("deeptutor.runtime.orchestrator.ChatOrchestrator", FakeOrchestrator)
+    monkeypatch.setattr("learndeca.runtime.orchestrator.ChatOrchestrator", FakeOrchestrator)
     monkeypatch.setattr(
-        "deeptutor.services.memory.get_memory_store",
+        "learndeca.services.memory.get_memory_store",
         lambda: SimpleNamespace(read_l3_concat=lambda: "## Preferences\n- Concise.", emit=None),
     )
     monkeypatch.setattr(
-        "deeptutor.services.learning_journal.get_learning_journal_store",
+        "learndeca.services.learning_journal.get_learning_journal_store",
         lambda: FakeJournalStore(),
     )
-    monkeypatch.setattr("deeptutor.services.skill.get_skill_service", _fake_skill_service)
-    monkeypatch.setattr("deeptutor.services.persona.get_persona_service", _fake_persona_service)
+    monkeypatch.setattr("learndeca.services.skill.get_skill_service", _fake_skill_service)
+    monkeypatch.setattr("learndeca.services.persona.get_persona_service", _fake_persona_service)
 
     _session, turn = await runtime.start_turn(
         {
@@ -1740,21 +1740,21 @@ async def test_side_chats_never_mount_the_learning_journal(
             journal_reads.append("consulted")
             return "# Learning journal\n## Mission\n- Topic: FFT"
 
-    monkeypatch.setattr("deeptutor.services.llm.config.get_llm_config", lambda: SimpleNamespace())
+    monkeypatch.setattr("learndeca.services.llm.config.get_llm_config", lambda: SimpleNamespace())
     monkeypatch.setattr(
-        "deeptutor.services.session.context_builder.ContextBuilder", FakeContextBuilder
+        "learndeca.services.session.context_builder.ContextBuilder", FakeContextBuilder
     )
-    monkeypatch.setattr("deeptutor.runtime.orchestrator.ChatOrchestrator", FakeOrchestrator)
+    monkeypatch.setattr("learndeca.runtime.orchestrator.ChatOrchestrator", FakeOrchestrator)
     monkeypatch.setattr(
-        "deeptutor.services.memory.get_memory_store",
+        "learndeca.services.memory.get_memory_store",
         lambda: SimpleNamespace(read_l3_concat=lambda: "## Preferences\n- Concise.", emit=None),
     )
     monkeypatch.setattr(
-        "deeptutor.services.learning_journal.get_learning_journal_store",
+        "learndeca.services.learning_journal.get_learning_journal_store",
         lambda: FakeJournalStore(),
     )
-    monkeypatch.setattr("deeptutor.services.skill.get_skill_service", _fake_skill_service)
-    monkeypatch.setattr("deeptutor.services.persona.get_persona_service", _fake_persona_service)
+    monkeypatch.setattr("learndeca.services.skill.get_skill_service", _fake_skill_service)
+    monkeypatch.setattr("learndeca.services.persona.get_persona_service", _fake_persona_service)
 
     parent = await store.ensure_session(None)
     await store.add_message(parent["id"], "assistant", "In Unix, fork() returns in two processes.")
@@ -1797,13 +1797,13 @@ def _patch_turn_services(monkeypatch, orchestrator) -> None:
                 budget=0,
             )
 
-    monkeypatch.setattr("deeptutor.services.llm.config.get_llm_config", lambda: SimpleNamespace())
+    monkeypatch.setattr("learndeca.services.llm.config.get_llm_config", lambda: SimpleNamespace())
     monkeypatch.setattr(
-        "deeptutor.services.session.context_builder.ContextBuilder", FakeContextBuilder
+        "learndeca.services.session.context_builder.ContextBuilder", FakeContextBuilder
     )
-    monkeypatch.setattr("deeptutor.runtime.orchestrator.ChatOrchestrator", orchestrator)
-    monkeypatch.setattr("deeptutor.services.skill.get_skill_service", _fake_skill_service)
-    monkeypatch.setattr("deeptutor.services.persona.get_persona_service", _fake_persona_service)
+    monkeypatch.setattr("learndeca.runtime.orchestrator.ChatOrchestrator", orchestrator)
+    monkeypatch.setattr("learndeca.services.skill.get_skill_service", _fake_skill_service)
+    monkeypatch.setattr("learndeca.services.persona.get_persona_service", _fake_persona_service)
 
 
 @pytest.mark.asyncio
@@ -1916,7 +1916,7 @@ async def test_side_chat_persists_its_structured_source_on_the_assistant_row(
     monkeypatch: pytest.MonkeyPatch,
     tmp_path,
 ) -> None:
-    from deeptutor.services.session.model_history import SOURCE_MESSAGE_METADATA_KEY
+    from learndeca.services.session.model_history import SOURCE_MESSAGE_METADATA_KEY
 
     store = SQLiteSessionStore(tmp_path / "chat_history.db")
     runtime = TurnRuntimeManager(store)
@@ -1950,18 +1950,18 @@ async def test_side_chat_persists_its_structured_source_on_the_assistant_row(
     async def title_after_done(*_args, **_kwargs):
         return None
 
-    monkeypatch.setattr("deeptutor.services.llm.config.get_llm_config", lambda: SimpleNamespace())
+    monkeypatch.setattr("learndeca.services.llm.config.get_llm_config", lambda: SimpleNamespace())
     monkeypatch.setattr(
-        "deeptutor.services.session.context_builder.ContextBuilder", FakeContextBuilder
+        "learndeca.services.session.context_builder.ContextBuilder", FakeContextBuilder
     )
-    monkeypatch.setattr("deeptutor.runtime.orchestrator.ChatOrchestrator", FakeOrchestrator)
+    monkeypatch.setattr("learndeca.runtime.orchestrator.ChatOrchestrator", FakeOrchestrator)
     monkeypatch.setattr(runtime, "_maybe_generate_session_title", title_after_done)
     monkeypatch.setattr(
-        "deeptutor.services.memory.get_memory_store",
+        "learndeca.services.memory.get_memory_store",
         lambda: SimpleNamespace(read_l3_concat=lambda: "", emit=_noop_async),
     )
-    monkeypatch.setattr("deeptutor.services.skill.get_skill_service", _fake_skill_service)
-    monkeypatch.setattr("deeptutor.services.persona.get_persona_service", _fake_persona_service)
+    monkeypatch.setattr("learndeca.services.skill.get_skill_service", _fake_skill_service)
+    monkeypatch.setattr("learndeca.services.persona.get_persona_service", _fake_persona_service)
 
     session, turn = await runtime.start_turn(
         {
@@ -2021,7 +2021,7 @@ async def test_attached_reading_sections_reach_non_chat_capabilities(
             )
         ]
 
-    monkeypatch.setattr("deeptutor.reading.references.resolve_reading_sources", fake_resolve)
+    monkeypatch.setattr("learndeca.reading.references.resolve_reading_sources", fake_resolve)
     _session, turn = await runtime.start_turn(
         {
             "type": "start_turn",
@@ -2050,14 +2050,14 @@ async def test_attached_reading_sections_reach_non_chat_capabilities(
 def test_reading_sections_context_keeps_attached_units_within_budget(monkeypatch) -> None:
     """24 units of 60k chars each stay within one budget: the unit that crosses
     it is cut with a marker, and the rest are named but not inlined."""
-    from deeptutor.services.session import _turn_runtime_shared as shared
+    from learndeca.services.session import _turn_runtime_shared as shared
 
     sources = [
         SimpleNamespace(name=f"Lecture — Page {page}", full_text=f"Page {page}\n\n" + "x" * 60_000)
         for page in range(1, 25)
     ]
     monkeypatch.setattr(
-        "deeptutor.reading.references.resolve_reading_sources", lambda _references: sources
+        "learndeca.reading.references.resolve_reading_sources", lambda _references: sources
     )
 
     context = shared._reading_sections_context([{"material_id": "0123456789abcdef"}])

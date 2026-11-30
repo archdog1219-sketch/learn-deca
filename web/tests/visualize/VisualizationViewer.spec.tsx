@@ -130,7 +130,7 @@ function canvasResult(
   overrides: Partial<VisualizeCanvasResult> = {},
 ): VisualizeCanvasResult {
   return {
-    schema_version: "deeptutor.visualization/v1",
+    schema_version: "learndeca.visualization/v1",
     response: "",
     render_type: "mermaid",
     renderer: {

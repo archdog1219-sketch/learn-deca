@@ -12,19 +12,19 @@ import { WINDOWS, agentMarker, edition, targetId } from './platform.mjs';
 import { killTree } from './processes.mjs';
 
 app.setName('Learn DECA');
-if (WINDOWS) app.setAppUserModelId('org.deeptutor.open-desktop');
+if (WINDOWS) app.setAppUserModelId('org.learndeca.open-desktop');
 const EDITION = edition();
 const sourceDirectory = path.dirname(fileURLToPath(import.meta.url));
 const shellURL = pathToFileURL(path.join(sourceDirectory, 'index.html')).href;
 // Runtimes are large and machine-specific, so Windows keeps them out of the roaming profile.
-const userRoot = process.env.OPEN_DEEPTUTOR_TEST_HOME
+const userRoot = process.env.LEARN_DECA_TEST_HOME
   || path.join(WINDOWS ? process.env.LOCALAPPDATA ?? app.getPath('appData') : app.getPath('appData'), 'DECA Tutor'); // the data folder keeps its old name so nothing is lost
 app.setPath('userData', userRoot);
 const runtimeHome = path.join(userRoot, 'workspace');
 const logPath = path.join(userRoot, 'logs/runtime.log');
 const activeFile = path.join(userRoot, 'active.json');
 const transactionFile = path.join(userRoot, 'upgrade.json');
-// DeepTutor's own Settings page writes the interface language and theme here.
+// Learn DECA's own Settings page writes the interface language and theme here.
 const interfaceFile = path.join(runtimeHome, 'data/user/settings/interface.json');
 const seed = app.isPackaged ? path.join(process.resourcesPath, 'seed/runtime.json') : path.join(sourceDirectory, '../.local', targetId(), 'seed/runtime.json');
 const publicKey = await readFile(path.join(sourceDirectory, '../assets/runtime-public.pem'), 'utf8');
@@ -130,7 +130,7 @@ async function openContent(url) {
   const origin = new URL(url).origin;
   view = new WebContentsView({ webPreferences: {
     contextIsolation: true, sandbox: true, nodeIntegration: false, webSecurity: true, devTools: !app.isPackaged,
-    partition: 'persist:deeptutor',
+    partition: 'persist:learndeca',
   } });
   const content = view.webContents;
   content.setWindowOpenHandler(({ url: target }) => {
@@ -392,7 +392,7 @@ else {
   app.whenReady().then(async () => {
   ui = await readInterface();
   nativeTheme.on('updated', () => void refreshInterface());
-  const coreSession = session.fromPartition('persist:deeptutor');
+  const coreSession = session.fromPartition('persist:learndeca');
   // The web UI reads this marker to name the client, e.g. "Learn DECA for MacOS with Apple Silicon".
   coreSession.setUserAgent(`${coreSession.getUserAgent()} ${agentMarker(app.getVersion())}`);
   // Pages from the app's own server get extra security headers, and every page the app ever creates (now or later) is locked down:

@@ -53,6 +53,6 @@ it("keeps bare task navigation in the current workspace", () => {
 
 it("records the last workspace for the next fresh tab", () => {
   rememberWorkspaceId("ws_last");
-  expect(localStorage.getItem("deeptutor:workspace")).toBe("ws_last");
-  expect(sessionStorage.getItem("deeptutor:workspace")).toBe("ws_last");
+  expect(localStorage.getItem("learndeca:workspace")).toBe("ws_last");
+  expect(sessionStorage.getItem("learndeca:workspace")).toBe("ws_last");
 });

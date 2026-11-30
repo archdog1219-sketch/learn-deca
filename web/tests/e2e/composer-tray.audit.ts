@@ -5,9 +5,9 @@ const SESSION = 'tray-overlap'
 
 async function openConversation(page: Page) {
   await page.addInitScript(() => {
-    localStorage.setItem('deeptutor.ui-layout', 'modern')
-    localStorage.setItem('deeptutor-language', 'en')
-    localStorage.setItem('deeptutor-theme', 'light')
+    localStorage.setItem('learndeca.ui-layout', 'modern')
+    localStorage.setItem('learndeca-language', 'en')
+    localStorage.setItem('learndeca-theme', 'light')
   })
   await page.route('**/api/**', route => {
     const path = new URL(route.request().url()).pathname

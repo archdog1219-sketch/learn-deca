@@ -1,4 +1,4 @@
-from deeptutor.sat.attempts import Attempt, AttemptStore
+from learndeca.sat.attempts import Attempt, AttemptStore
 
 
 def a(**kw):

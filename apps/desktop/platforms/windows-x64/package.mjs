@@ -17,7 +17,7 @@ async function findMakensis() {
 /** Windows file versions are four numbers; 1.7.1rc2 becomes 1.7.1.0. */
 const fileVersion = version => [...(version.match(/^\d+\.\d+\.\d+/)?.[0] ?? '0.0.0').split('.'), '0'].join('.');
 
-// DECA-Tutor-Windows-v<version>-Setup.exe and DECA-Tutor-Windows-v<version>-Portable.zip
+// Learn-DECA-Windows-v<version>-Setup.exe and Learn-DECA-Windows-v<version>-Portable.zip
 export default async function packageWindows(target) {
   const { stage, version, pkg, out } = await stageApp(target);
   const [built] = await packager({
@@ -25,11 +25,11 @@ export default async function packageWindows(target) {
     appVersion: version, buildVersion: fileVersion(version), electronVersion: pkg.devDependencies.electron,
     platform: 'win32', arch: target.arch, icon: path.join(appRoot, 'assets/icon.ico'),
     extraResource: [target.seed],
-    appCopyright: 'Copyright HKUDS. Licensed under Apache-2.0.',
+    appCopyright: 'Copyright the Learn DECA authors. Licensed under Apache-2.0.',
     win32metadata: {
-      CompanyName: 'HKUDS', ProductName: 'DECA Tutor',
-      FileDescription: 'DECA Tutor for Windows', InternalName: 'DECA Tutor',
-      OriginalFilename: 'DECA Tutor.exe', 'requested-execution-level': 'asInvoker',
+      CompanyName: 'Learn DECA authors', ProductName: 'Learn DECA',
+      FileDescription: 'Learn DECA for Windows', InternalName: 'Learn DECA',
+      OriginalFilename: 'Learn DECA.exe', 'requested-execution-level': 'asInvoker',
     },
   });
 

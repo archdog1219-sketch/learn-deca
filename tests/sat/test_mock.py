@@ -1,6 +1,6 @@
 """The timed mock exam: area-weighted draw and a stored result."""
 
-from deeptutor.sat.mock import MockStore, allocate
+from learndeca.sat.mock import MockStore, allocate
 
 
 def test_allocation_follows_the_banks_mix_and_always_adds_up():

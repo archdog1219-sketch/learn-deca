@@ -5,8 +5,8 @@ import sqlite3
 
 import pytest
 
-from deeptutor.reading.catalog_store import ReadingCatalogStore
-from deeptutor.reading.store import ReadingStore
+from learndeca.reading.catalog_store import ReadingCatalogStore
+from learndeca.reading.store import ReadingStore
 
 
 @pytest.mark.parametrize("operation", ["manifest", "annotations", "exists"])

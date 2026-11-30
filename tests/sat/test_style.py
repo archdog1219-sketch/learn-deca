@@ -1,9 +1,9 @@
 import pytest
 
-from deeptutor.sat.bank import BankQuestion, Choice
-from deeptutor.sat.explain import SYSTEM, ExplanationService
-from deeptutor.sat.llm import Completion
-from deeptutor.sat.style import DEFAULT_STYLE, STYLES, style_system
+from learndeca.sat.bank import BankQuestion, Choice
+from learndeca.sat.explain import SYSTEM, ExplanationService
+from learndeca.sat.llm import Completion
+from learndeca.sat.style import DEFAULT_STYLE, STYLES, style_system
 
 
 class Recorder:

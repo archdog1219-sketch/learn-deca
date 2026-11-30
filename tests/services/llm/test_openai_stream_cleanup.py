@@ -11,8 +11,8 @@ import httpx
 import openai
 import pytest
 
-from deeptutor.services.llm.provider_core.azure_openai_provider import AzureOpenAIProvider
-from deeptutor.services.llm.provider_core.openai_compat_provider import OpenAICompatProvider
+from learndeca.services.llm.provider_core.azure_openai_provider import AzureOpenAIProvider
+from learndeca.services.llm.provider_core.openai_compat_provider import OpenAICompatProvider
 
 
 class WireBody(httpx.AsyncByteStream):
@@ -38,14 +38,14 @@ def make_provider(kind, client):
     # Inject the real SDK client without creating a second HTTP client.
     if kind == "azure":
         with patch(
-            "deeptutor.services.llm.provider_core.azure_openai_provider.AsyncOpenAI",
+            "learndeca.services.llm.provider_core.azure_openai_provider.AsyncOpenAI",
             return_value=client,
         ):
             return AzureOpenAIProvider(
                 api_key="fixture", api_base="https://fixture.invalid", default_model="fixture"
             )
     with patch(
-        "deeptutor.services.llm.provider_core.openai_compat_provider.AsyncOpenAI",
+        "learndeca.services.llm.provider_core.openai_compat_provider.AsyncOpenAI",
         return_value=client,
     ):
         return OpenAICompatProvider(
@@ -213,7 +213,7 @@ async def test_timeout_closes_stream_before_returning_the_stall_error(kind):
         ),
     )
     if kind == "responses":
-        from deeptutor.services.llm.exceptions import LLMOperationPaused
+        from learndeca.services.llm.exceptions import LLMOperationPaused
 
         with pytest.raises(LLMOperationPaused):
             await provider.chat_stream(messages=[])

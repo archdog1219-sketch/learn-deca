@@ -1,8 +1,8 @@
 from pathlib import Path
 
-from deeptutor.learning.storage import LearningStore
-from deeptutor.multi_user.context import reset_current_user, set_current_user
-from deeptutor.multi_user.models import CurrentUser, UserScope
+from learndeca.learning.storage import LearningStore
+from learndeca.multi_user.context import reset_current_user, set_current_user
+from learndeca.multi_user.models import CurrentUser, UserScope
 
 
 def _user(root: Path, user_id: str) -> CurrentUser:
