@@ -164,3 +164,23 @@ def test_the_cooldown_ends():
     fallback.mark_limit(now=100.0)
     assert fallback.limit_active(now=101.0) and not fallback.limit_active(now=100.0 + fallback.COOLDOWN_SECONDS + 1)
     assert fallback.looks_like_usage_limit("Claude AI usage limit reached|1700") and not fallback.looks_like_usage_limit("The answer is 4")
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("url,key", [("file:///etc/passwd", ""), ("ftp://x/v1", ""), ("not a url", ""), ("http://example.com/v1", "sk-secret-1234567890")])
+async def test_unsafe_helper_addresses_are_refused_before_any_request(url, key):
+    def never(req):
+        raise AssertionError("no request should be made")
+
+    with pytest.raises(HelperError):
+        await call_helper(HelperModel(base_url=url, model="m", api_key=key), "s", MSGS, http=mock(never))
+
+
+def test_the_routing_file_with_a_key_is_readable_only_by_its_owner(tmp_path):
+    import stat
+
+    from deeptutor.sat.llm import save_routing
+
+    path = tmp_path / "routing.json"
+    save_routing(Routing(helper=HelperModel(base_url="https://x/v1", model="m", api_key="sk-secret-1234567890")), path)
+    assert stat.S_IMODE(path.stat().st_mode) == 0o600

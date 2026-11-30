@@ -22,6 +22,11 @@ Do not open a public issue for a vulnerability. You should hear back within a we
 - **The tutor cannot run commands.** The Claude connection runs with no tools, no plugins and no settings files, and the
   shell-execution tool needs a sandbox that is not configured here.
 - **Uploads are handled safely.** Uploaded PDFs go to a private temporary folder under a sanitised file name.
+- **Your AI keys are kept private.** A helper-model key is saved in a file only your user account can read, is never sent
+  back to the web page, never written to logs, and is only ever sent over https (or to a server on your own computer).
+- **A helper model sees your prompts.** If you set up a free hosted helper (Gemini, Groq, NVIDIA, OpenRouter), the hints
+  and explanations it answers are sent to that company, and some free tiers let them use prompts to improve their
+  products. Use Ollama on your own computer if that matters to you.
 - **Releases are clean.** No exam content, personal data, API keys or signing keys are in the repository, and installers
   are built from it. Secret scanning and CodeQL run on the repository, and Dependabot watches the dependencies.
 

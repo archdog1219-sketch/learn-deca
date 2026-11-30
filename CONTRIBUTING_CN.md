@@ -40,7 +40,7 @@
 - **Triager：** 已经参与了一段时间，比如回答 issue、复现 bug，或者有几个 PR 被合并。
 - **Maintainer：** 做过 Triager，或者在某个模块合并过几个有分量的 PR。
 
-如果你符合条件，请发邮件到 [bingxizhao39@gmail.com](mailto:bingxizhao39@gmail.com)，并附上：
+如果你符合条件，请在本仓库提交一个标题为 "Maintainer request" 的 issue，并附上：
 
 - 你在 DeepTutor 开过的 PR 链接
 - 你维护过的其他开源项目
