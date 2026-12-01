@@ -132,7 +132,7 @@ _TEMPLATES_V2: dict[ContentType, list[tuple[BlockType, dict[str, Any]]]] = {
         (BlockType.SECTION, {"role": "walkthrough", "target_words": 1200}),
         (
             BlockType.INTERACTIVE,
-            {"interaction": "guided exercise", "transition_in": "Practise interactively"},
+            {"interaction": "guided exercise", "transition_in": "Practice interactively"},
         ),
         (
             BlockType.QUIZ,
