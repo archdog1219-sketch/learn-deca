@@ -82,7 +82,7 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "@types/react-syntax-highlighter": "^15.5.13",
-    "autoprefixer": "^10.4.20",
+    "autoprefixer": "^10.7.1",
     "dependency-cruiser": "^17.4.3",
     "eslint": "^9",
     "eslint-config-next": "16.2.3",
